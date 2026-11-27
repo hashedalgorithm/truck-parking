@@ -11,7 +11,7 @@ export const TRUCK_TYPES = ['solo', 'semi', 'tanker'] as const;
 export type TruckType = (typeof TRUCK_TYPES)[number];
 
 /** All datetimes are ISO 8601 strings. */
-export interface ParkingRequest {
+export type ParkingRequest = {
   id: string;
   driverName: string;
   licensePlate: string;
@@ -21,24 +21,24 @@ export interface ParkingRequest {
   status: ParkingRequestStatus;
   parkingSpotId?: string;
   note?: string;
-}
+};
 
-export interface CreateParkingRequestInput {
+export type CreateParkingRequestInput = {
   driverName: string;
   licensePlate: string;
   truckType: TruckType;
   requestedFrom: string;
   requestedUntil: string;
   note?: string;
-}
+};
 
-export interface UpdateStatusInput {
+export type UpdateStatusInput = {
   status: ParkingRequestStatus;
   parkingSpotId?: string;
-}
+};
 
-export interface ApiError {
+export type ApiError = {
   code: string;
   message: string;
   details?: unknown;
-}
+};
