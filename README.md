@@ -75,7 +75,7 @@ routes -> middleware (withErrorHandling) -> services -> domain + repositories
 - `domain`: pure rules (transitions, time window).
 - `repositories`: `ParkingRequestRepository` type with an in-memory implementation, wired once in `lib/container.ts` so persistence is replaceable.
 - `middleware`: maps typed errors to HTTP responses; unknown errors become a logged 500 with no internals leaked.
-- `packages/shared`: types, error codes and the status transition table. The API enforces it and the app will use `getAllowedTransitions` to show only valid actions, so both sides share one rule set.
+- `packages/shared`: types, error codes and the status transition table. The API enforces it and the app uses `getAllowedTransitions` to show only valid actions, so both sides share one rule set.
 
 ## Assumptions and trade-offs
 
