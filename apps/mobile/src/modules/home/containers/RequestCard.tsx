@@ -25,10 +25,10 @@ export const RequestCard = memo(function RequestCard({
   return (
     <Pressable
       role="button"
-      accessibilityState={{ selected }}
+      aria-current={selected ? 'true' : undefined}
       disabled={!onPress}
       onPress={() => onPress?.(id)}
-      style={(state) => [styles.card, interaction(state), selected && styles.selected]}
+      style={(state) => [styles.card, interaction(state, !onPress), selected && styles.selected]}
     >
       <View style={styles.row}>
         <Text numberOfLines={1} style={styles.name}>

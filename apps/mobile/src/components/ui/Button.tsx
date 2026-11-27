@@ -52,7 +52,7 @@ export function Button({
       style={(state) => [
         styles.base,
         container,
-        interaction(state),
+        interaction(state, inactive),
         inactive && styles.dimmed,
         style,
       ]}

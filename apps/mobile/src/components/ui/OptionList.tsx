@@ -25,12 +25,13 @@ export function OptionList({ options, selectedId, onSelect }: OptionListProps) {
           <Pressable
             key={id}
             accessibilityRole="radio"
-            accessibilityState={{ selected, disabled }}
+            accessibilityState={{ disabled }}
+            aria-checked={selected}
             disabled={disabled}
             onPress={() => onSelect(id)}
             style={(state) => [
               styles.row,
-              !disabled && interaction(state),
+              interaction(state, disabled),
               selected && styles.selected,
               disabled && styles.disabled,
             ]}

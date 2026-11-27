@@ -1,15 +1,16 @@
 import Head from 'expo-router/head';
-import { Platform } from 'react-native';
+import { useLayout } from '@/hooks/useLayout';
 import HomeScreen from '@/modules/home/HomeScreen';
 import { SelectPlaceholder } from '@/modules/shell/containers/SelectPlaceholder';
 
 export default function IndexRoute() {
+  const { isWeb } = useLayout();
   return (
     <>
       <Head>
         <title>Parking requests · Truck Parking</title>
       </Head>
-      {Platform.OS === 'web' ? <SelectPlaceholder /> : <HomeScreen />}
+      {isWeb ? <SelectPlaceholder /> : <HomeScreen />}
     </>
   );
 }

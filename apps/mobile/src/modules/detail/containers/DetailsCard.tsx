@@ -14,18 +14,16 @@ interface RowProps {
   value: string;
   muted?: boolean;
   last?: boolean;
-  singleLine?: boolean;
+  compact?: boolean;
 }
 
-function Row({ label, value, muted = false, last = false, singleLine = false }: RowProps) {
+function Row({ label, value, muted = false, last = false, compact = false }: RowProps) {
   return (
     <View style={[styles.row, !last && styles.divider]}>
       <Text style={styles.label}>{label}</Text>
       <Text
-        ellipsizeMode="middle"
-        numberOfLines={singleLine ? 1 : undefined}
-        selectable={singleLine}
-        style={[styles.value, muted && styles.muted]}
+        selectable={compact}
+        style={[styles.value, muted && styles.muted, compact && styles.compact]}
       >
         {value}
       </Text>
@@ -44,7 +42,7 @@ export function DetailsCard({ request }: DetailsCardProps) {
       <Row label="Requested from" value={formatFullDateTime(request.requestedFrom)} />
       <Row label="Requested until" value={formatFullDateTime(request.requestedUntil)} />
       <Row label="Parking spot" value={spotLabel ?? 'Not assigned'} muted={!spotLabel} />
-      <Row label="Request ID" value={request.id} last singleLine />
+      <Row label="Request ID" value={request.id} last compact />
     </View>
   );
 }
@@ -61,5 +59,6 @@ const styles = StyleSheet.create({
   divider: { borderBottomWidth: 1, borderBottomColor: colors.border },
   label: { ...typography.meta, color: colors.text2, flex: 2 },
   value: { ...typography.body, color: colors.text, flex: 3 },
+  compact: typography.caption,
   muted: { color: colors.text3 },
 });
