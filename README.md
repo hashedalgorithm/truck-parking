@@ -4,12 +4,10 @@ A small full-stack app for managing truck parking requests: an Azure Functions A
 
 ## Features
 
-- Create, list, read and delete parking requests; update status through a validated lifecycle.
-- Status transitions enforced by the API and shown as the only allowed actions in the app.
-- Parking spots with availability computed for a time window; an approval reserves the spot for the request's window.
-- Request list with status filter, pull to refresh, loading, empty and error states.
-- Detail screen with confirmation before final states, toasts for success and failure.
-- Responsive web: list and detail side by side on wide screens.
+- API: create, list, read, update status, delete; app: list, detail, status updates, spot selection.
+- Validated status lifecycle; the app shows only the allowed actions and confirms final states.
+- Spot availability computed per time window; approval reserves the spot.
+- List with status filter, pull to refresh (Refresh button on wide web), loading, empty and error states; list and detail side by side on wide web.
 
 ## Layout
 
@@ -36,7 +34,7 @@ npm run dev:mobile     # Expo dev server; press i for the iOS simulator
 npm run dev:web        # web at http://localhost:8081
 ```
 
-- `EXPO_PUBLIC_API_URL` (see `apps/mobile/.env.example`) is the only app setting. Default `http://localhost:7071/api` works on the iOS simulator and web; use `http://10.0.2.2:7071/api` on the Android emulator or `http://<LAN IP>:7071/api` on a device.
+- `EXPO_PUBLIC_API_URL` (see `apps/mobile/.env.example`) is the only app setting. `localhost` works on the iOS simulator and web; Android emulator: `10.0.2.2`, device: LAN IP.
 - `local.settings.json` sets `Host.CORS` to `*` so Expo web can call the API. This is local only; configure CORS on the Function App in production.
 - Scripts (run from the root for all workspaces): `npm test`, `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm run build`.
 
@@ -91,14 +89,14 @@ routes -> withErrorHandling -> services -> domain (pure) + repositories
 **Frontend** (`apps/mobile/src`):
 
 - `app/`: expo-router routes. On web a shell shows list and detail side by side from 768px; on native, stack navigation.
-- `modules/<screen>/`: a screen plus `containers/` (parts that own state or data), `hooks/`, `utils/`.
+- `modules/<screen>/`: a screen plus, where needed, `containers/` (parts that own state or data), `hooks/`, `utils/`.
 - `components/` and `components/ui/`: reusable presentational pieces.
 - `api/`: fetch wrapper (timeout, backend `message` surfaced as is), response guards, React Query keys, query functions and hooks.
 - State lives in the container that uses it; server state is React Query, no global store.
 
 **Shared**: types, `API_ERROR_CODES` and the transition table with `getAllowedTransitions` / `canTransition`. The API enforces the table and the app uses it to show only valid actions.
 
-**Conventions**: flat files; `@/` imports in the app; `type` everywhere except component props, which use `interface` (ESLint-enforced); no `any`, no `as` outside tests.
+**Conventions**: flat files; `@/` imports in the app; object types are `type`, except in mobile `.tsx` where they are `interface` (ESLint-enforced); no `any`, no type assertions except `as const` (tests may cast fakes).
 
 ## Decisions, assumptions and trade-offs
 
@@ -112,6 +110,8 @@ routes -> withErrorHandling -> services -> domain (pure) + repositories
 - Unknown routes get the Functions host's plain 404 without a JSON body.
 
 ## Missing and next steps
+
+Instead of the AI assistant I prioritised correct validated status transitions, strict time-overlap spot reservations, and the two required screens on web and iOS.
 
 - **AI assistant (optional extension) is not built.** Planned approach:
   - a deterministic query parser, or an LLM with structured output, turning questions into filters;
