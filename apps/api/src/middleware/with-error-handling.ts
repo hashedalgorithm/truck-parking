@@ -1,6 +1,11 @@
 import type { HttpRequest, HttpResponseInit, InvocationContext } from '@azure/functions';
 import type { ApiError } from '@truck-parking/shared';
-import { InvalidTransitionError, NotFoundError, ValidationError } from '../errors';
+import {
+  InvalidTransitionError,
+  NotFoundError,
+  SpotUnavailableError,
+  ValidationError,
+} from '../errors';
 
 type Handler = (request: HttpRequest, context: InvocationContext) => Promise<HttpResponseInit>;
 
@@ -16,6 +21,9 @@ function toErrorResponse(error: unknown): HttpResponseInit & { jsonBody: ApiErro
   }
   if (error instanceof InvalidTransitionError) {
     return { status: 409, jsonBody: { code: 'INVALID_TRANSITION', message: error.message } };
+  }
+  if (error instanceof SpotUnavailableError) {
+    return { status: 409, jsonBody: { code: 'SPOT_UNAVAILABLE', message: error.message } };
   }
   return {
     status: 500,

@@ -58,8 +58,9 @@ Base `http://localhost:7071/api`. Full contract: [apps/api/docs/api.md](apps/api
 | POST   | `/requests`             | 201     |
 | PATCH  | `/requests/{id}/status` | 200     |
 | DELETE | `/requests/{id}`        | 204     |
+| GET    | `/parking-spots`        | 200     |
 
-Errors share one shape, `{ code, message, details? }`: 400 `VALIDATION_ERROR`, 404 `NOT_FOUND`, 409 `INVALID_TRANSITION`, 500 `INTERNAL_ERROR`.
+Errors share one shape, `{ code, message, details? }`: 400 `VALIDATION_ERROR`, 404 `NOT_FOUND`, 409 `INVALID_TRANSITION` or `SPOT_UNAVAILABLE`, 500 `INTERNAL_ERROR`.
 
 ## Architecture
 
@@ -81,6 +82,8 @@ routes -> middleware (withErrorHandling) -> services -> domain + repositories
 - The in-memory store is seeded on start, resets on restart and is per instance.
 - DELETE is allowed in any status.
 - A PATCH to the current status returns 409.
+- `createdAt` is an addition to the case-study data model; the list is newest first.
+- `ParkingSpot` is an addition too: approving needs an existing spot, and a spot is unavailable while held by an approved or checked-in request.
 - No duplicate-plate or time-overlap checks.
 - CORS: `Host.CORS: "*"` in `apps/api/local.settings.json` (copied from the sample) lets Expo web call the API locally. It applies only to `func start`; configure CORS on the Function App in production.
 - No auth, as specified.

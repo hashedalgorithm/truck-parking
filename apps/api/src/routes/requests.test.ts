@@ -1,7 +1,9 @@
 import type { HttpRequest, InvocationContext } from '@azure/functions';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { InMemoryParkingRequestRepository } from '../repositories/in-memory-parking-request-repository';
+import { InMemoryParkingSpotRepository } from '../repositories/in-memory-parking-spot-repository';
 import { seedRequests } from '../repositories/seed';
+import { seedSpots } from '../repositories/seed-spots';
 import { createParkingRequestService } from '../services/parking-request-service';
 import { createRequestHandlers } from './requests';
 
@@ -32,11 +34,15 @@ const body = {
 
 let handlers: ReturnType<typeof createRequestHandlers>;
 const pendingId = seedRequests.find((r) => r.status === 'pending')!.id;
+const heldSpotId = seedRequests.find((r) => r.status === 'approved')!.parkingSpotId!;
 const finalId = seedRequests.find((r) => r.status === 'rejected')!.id;
 
 beforeEach(() => {
   handlers = createRequestHandlers(
-    createParkingRequestService(new InMemoryParkingRequestRepository(seedRequests)),
+    createParkingRequestService(
+      new InMemoryParkingRequestRepository(seedRequests),
+      new InMemoryParkingSpotRepository(seedSpots),
+    ),
   );
 });
 
@@ -85,12 +91,46 @@ describe('request routes', () => {
     const res = await handlers.updateStatus(
       fakeRequest({
         params: { id: pendingId },
-        body: { status: 'approved', parkingSpotId: 'A-1' },
+        body: { status: 'approved', parkingSpotId: 'spot_a01' },
       }),
       context,
     );
     expect(res.status).toBe(200);
-    expect(res.jsonBody).toMatchObject({ status: 'approved', parkingSpotId: 'A-1' });
+    expect(res.jsonBody).toMatchObject({ status: 'approved', parkingSpotId: 'spot_a01' });
+  });
+
+  it('PATCH approve with an unknown spot returns 400', async () => {
+    const res = await handlers.updateStatus(
+      fakeRequest({
+        method: 'PATCH',
+        params: { id: pendingId },
+        body: { status: 'approved', parkingSpotId: 'spot_nope' },
+      }),
+      context,
+    );
+    expect(res.status).toBe(400);
+    expect(res.jsonBody).toMatchObject({ code: 'VALIDATION_ERROR' });
+  });
+
+  it('PATCH approve with a held spot returns 409 SPOT_UNAVAILABLE', async () => {
+    const res = await handlers.updateStatus(
+      fakeRequest({
+        method: 'PATCH',
+        params: { id: pendingId },
+        body: { status: 'approved', parkingSpotId: heldSpotId },
+      }),
+      context,
+    );
+    expect(res.status).toBe(409);
+    expect(res.jsonBody).toMatchObject({ code: 'SPOT_UNAVAILABLE' });
+  });
+
+  it('POST with a client-set createdAt returns 400', async () => {
+    const res = await handlers.create(
+      fakeRequest({ method: 'POST', body: { ...body, createdAt: '2020-01-01T00:00:00Z' } }),
+      context,
+    );
+    expect(res.status).toBe(400);
   });
 
   it('PATCH approve without a spot returns 400', async () => {
@@ -122,7 +162,7 @@ describe('request routes', () => {
       fakeRequest({
         method: 'PATCH',
         params: { id: pendingId },
-        body: { status: 'rejected', parkingSpotId: 'A-1' },
+        body: { status: 'rejected', parkingSpotId: 'spot_a01' },
       }),
       context,
     );
@@ -157,7 +197,10 @@ describe('request routes', () => {
 
   it('maps unexpected errors to 500 without leaking details', async () => {
     const broken = createRequestHandlers({
-      ...createParkingRequestService(new InMemoryParkingRequestRepository()),
+      ...createParkingRequestService(
+        new InMemoryParkingRequestRepository(),
+        new InMemoryParkingSpotRepository(),
+      ),
       list: async () => {
         throw new Error('db password is hunter2');
       },

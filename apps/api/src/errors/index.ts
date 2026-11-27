@@ -16,3 +16,9 @@ export class NotFoundError extends Error {
 }
 
 export class InvalidTransitionError extends Error {}
+
+export class SpotUnavailableError extends Error {
+  constructor(spotId: string) {
+    super(`Parking spot '${spotId}' is already assigned`);
+  }
+}

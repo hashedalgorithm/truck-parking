@@ -27,6 +27,7 @@ describe('createParkingRequestSchema', () => {
     ['bad date', { ...valid, requestedFrom: 'tomorrow' }],
     ['client-set id', { ...valid, id: 'parking_x' }],
     ['client-set status', { ...valid, status: 'approved' }],
+    ['client-set createdAt', { ...valid, createdAt: '2020-01-01T00:00:00Z' }],
     ['not an object', 'nope'],
   ])('rejects %s', (_name, body) => {
     expect(() => parseInput(createParkingRequestSchema, body)).toThrow(ValidationError);
