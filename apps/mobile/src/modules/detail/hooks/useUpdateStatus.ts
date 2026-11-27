@@ -13,6 +13,9 @@ export function useUpdateStatus(id: string) {
       queryClient.setQueryData<ParkingRequest[]>(requestKeys.list(), (list) =>
         list?.map((request) => (request.id === id ? updated : request)),
       );
+    },
+    onSettled: () => {
+      void queryClient.invalidateQueries({ queryKey: requestKeys.detail(id) });
       void queryClient.invalidateQueries({ queryKey: requestKeys.list() });
     },
   });

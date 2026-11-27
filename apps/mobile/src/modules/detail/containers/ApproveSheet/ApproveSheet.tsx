@@ -19,13 +19,19 @@ export function ApproveSheet() {
     submit({ status: 'approved', parkingSpotId });
   };
 
+  const close = () => {
+    setSpot('');
+    setError(undefined);
+    closeDialog();
+  };
+
   const handleChange = (text: string) => {
     setSpot(text);
     setError(undefined);
   };
 
   return (
-    <BottomSheet visible={dialog === 'approve'} onClose={closeDialog}>
+    <BottomSheet visible={dialog === 'approve'} onClose={close}>
       <Text style={styles.title}>Approve request</Text>
       <Text style={styles.message}>
         Assign a parking spot for {request.driverName} ({request.licensePlate}). It is required to
@@ -36,11 +42,12 @@ export function ApproveSheet() {
         value={spot}
         onChangeText={handleChange}
         placeholder="e.g. B-12"
+        autoCapitalize="characters"
         error={error}
         editable={!isUpdating}
       />
       <View style={styles.actions}>
-        <Button label="Cancel" variant="secondary" onPress={closeDialog} style={styles.action} />
+        <Button label="Cancel" variant="secondary" onPress={close} style={styles.action} />
         <Button label="Approve" loading={isUpdating} onPress={confirm} style={styles.action} />
       </View>
     </BottomSheet>

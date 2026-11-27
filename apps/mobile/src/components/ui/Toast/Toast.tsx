@@ -19,7 +19,7 @@ export function Toast({ tone, message, actionLabel, onAction, onDismiss }: Toast
   useEffect(() => {
     const timer = setTimeout(onDismiss, TOAST_DURATION_MS);
     return () => clearTimeout(timer);
-  }, [onDismiss]);
+  }, [message, onDismiss]);
 
   const Icon = tone === 'success' ? Check : X;
 

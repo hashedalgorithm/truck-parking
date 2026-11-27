@@ -1,4 +1,4 @@
-import { StyleSheet, Text, TextInput, View } from 'react-native';
+import { StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
 import { colors, radii, sizes, spacing, typography } from '@/constants/theme';
 
 type InputProps = {
@@ -8,15 +8,24 @@ type InputProps = {
   placeholder?: string;
   error?: string;
   editable?: boolean;
+  autoCapitalize?: TextInputProps['autoCapitalize'];
 };
 
-export function Input({ label, value, onChangeText, placeholder, error, editable }: InputProps) {
+export function Input({
+  label,
+  value,
+  onChangeText,
+  placeholder,
+  error,
+  editable,
+  autoCapitalize = 'none',
+}: InputProps) {
   return (
     <View style={styles.container}>
       <Text style={styles.label}>{label}</Text>
       <TextInput
         accessibilityLabel={label}
-        autoCapitalize="characters"
+        autoCapitalize={autoCapitalize}
         editable={editable}
         onChangeText={onChangeText}
         placeholder={placeholder}

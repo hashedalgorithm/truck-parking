@@ -19,5 +19,5 @@ export function successMessage({ status, parkingSpotId }: ParkingRequest): strin
 export function failureMessage(error: Error): string {
   return error instanceof ApiRequestError && error.error.code !== 'INTERNAL_ERROR'
     ? error.message
-    : 'Network error. The request was not changed.';
+    : 'Couldn’t confirm the update. Check the current status.';
 }
