@@ -2,7 +2,7 @@
 
 How the pieces map in `apps/api`:
 
-- `host.json`: settings for the Functions host (the server process), e.g. extension bundle.
+- `host.json`: settings for the Functions host (the server process), no extension bundle is configured (plain HTTP triggers do not need one).
 - `local.settings.json`: local-only env vars (`FUNCTIONS_WORKER_RUNTIME=node`, CORS). Not deployed; copy from `local.settings.sample.json`.
 - `app.http(name, {...})`: registers a function (route, methods, auth, handler). It does not start anything.
 - `package.json` `main`: glob (`dist/src/routes/*.js`) of compiled files the host loads to find registrations. New route files must live in `src/routes/`.

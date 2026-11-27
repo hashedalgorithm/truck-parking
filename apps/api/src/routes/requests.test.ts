@@ -1,0 +1,121 @@
+import type { HttpRequest, InvocationContext } from '@azure/functions';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { InMemoryParkingRequestRepository } from '../repositories/in-memory-parking-request-repository';
+import { seedRequests } from '../repositories/seed';
+import { createParkingRequestService } from '../services/parking-request-service';
+import { createRequestHandlers } from './requests';
+
+const context = { log: vi.fn(), error: vi.fn() } as unknown as InvocationContext;
+
+function fakeRequest(opts: { params?: Record<string, string>; body?: unknown; rawBody?: string }) {
+  return {
+    params: opts.params ?? {},
+    json: async () => (opts.rawBody !== undefined ? JSON.parse(opts.rawBody) : opts.body),
+  } as unknown as HttpRequest;
+}
+
+const body = {
+  driverName: 'Ada',
+  licensePlate: 'X-1',
+  truckType: 'solo',
+  requestedFrom: '2026-12-01T08:00:00Z',
+  requestedUntil: '2026-12-01T10:00:00Z',
+};
+
+let handlers: ReturnType<typeof createRequestHandlers>;
+const pendingId = seedRequests.find((r) => r.status === 'pending')!.id;
+
+beforeEach(() => {
+  handlers = createRequestHandlers(
+    createParkingRequestService(new InMemoryParkingRequestRepository(seedRequests)),
+  );
+});
+
+describe('request routes', () => {
+  it('GET list returns 200 with an array', async () => {
+    const res = await handlers.list(fakeRequest({}), context);
+    expect(res.status).toBe(200);
+    expect(res.jsonBody).toHaveLength(seedRequests.length);
+  });
+
+  it('GET unknown id returns 404 NOT_FOUND', async () => {
+    const res = await handlers.get(fakeRequest({ params: { id: 'nope' } }), context);
+    expect(res.status).toBe(404);
+    expect(res.jsonBody).toMatchObject({ code: 'NOT_FOUND' });
+  });
+
+  it('POST creates and returns 201', async () => {
+    const res = await handlers.create(fakeRequest({ body }), context);
+    expect(res.status).toBe(201);
+    expect(res.jsonBody).toMatchObject({ ...body, status: 'pending' });
+  });
+
+  it('POST invalid body returns 400 with details', async () => {
+    const res = await handlers.create(
+      fakeRequest({ body: { ...body, truckType: 'van' } }),
+      context,
+    );
+    expect(res.status).toBe(400);
+    expect(res.jsonBody).toMatchObject({ code: 'VALIDATION_ERROR' });
+  });
+
+  it('POST malformed JSON returns 400', async () => {
+    const res = await handlers.create(fakeRequest({ rawBody: '{oops' }), context);
+    expect(res.status).toBe(400);
+  });
+
+  it('POST with requestedUntil before requestedFrom returns 400', async () => {
+    const res = await handlers.create(
+      fakeRequest({ body: { ...body, requestedUntil: '2026-12-01T07:00:00Z' } }),
+      context,
+    );
+    expect(res.status).toBe(400);
+  });
+
+  it('PATCH approves with a parking spot', async () => {
+    const res = await handlers.updateStatus(
+      fakeRequest({
+        params: { id: pendingId },
+        body: { status: 'approved', parkingSpotId: 'A-1' },
+      }),
+      context,
+    );
+    expect(res.status).toBe(200);
+    expect(res.jsonBody).toMatchObject({ status: 'approved', parkingSpotId: 'A-1' });
+  });
+
+  it('PATCH approve without a spot returns 400', async () => {
+    const res = await handlers.updateStatus(
+      fakeRequest({ params: { id: pendingId }, body: { status: 'approved' } }),
+      context,
+    );
+    expect(res.status).toBe(400);
+  });
+
+  it('PATCH invalid transition returns 409', async () => {
+    const res = await handlers.updateStatus(
+      fakeRequest({ params: { id: pendingId }, body: { status: 'checked_out' } }),
+      context,
+    );
+    expect(res.status).toBe(409);
+    expect(res.jsonBody).toMatchObject({ code: 'INVALID_TRANSITION' });
+  });
+
+  it('DELETE returns 204, then 404', async () => {
+    const req = fakeRequest({ params: { id: pendingId } });
+    expect((await handlers.remove(req, context)).status).toBe(204);
+    expect((await handlers.remove(req, context)).status).toBe(404);
+  });
+
+  it('maps unexpected errors to 500 without leaking details', async () => {
+    const broken = createRequestHandlers({
+      ...createParkingRequestService(new InMemoryParkingRequestRepository()),
+      list: async () => {
+        throw new Error('db password is hunter2');
+      },
+    });
+    const res = await broken.list(fakeRequest({}), context);
+    expect(res.status).toBe(500);
+    expect(res.jsonBody).toEqual({ code: 'INTERNAL_ERROR', message: 'Internal server error' });
+  });
+});

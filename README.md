@@ -19,7 +19,7 @@ cp apps/api/local.settings.sample.json apps/api/local.settings.json   # Windows:
 
 ## Run
 
-API (http://localhost:7071/api/health):
+API (http://localhost:7071/api/requests, contract in `apps/api/docs/api.md`):
 
 ```
 npm run dev:api
@@ -46,6 +46,20 @@ One npm-workspaces monorepo so the API and the app share a single source of trut
 
 Note: `@truck-parking/shared` is compiled with `tsc` to `dist` (CommonJS) so the Functions runtime can load it.
 The api and mobile scripts build it first automatically; `npm run build` builds everything.
+
+## API architecture
+
+Layered, dependencies point inward:
+
+```
+routes -> middleware (withErrorHandling) -> services -> domain + repositories
+               schemas (zod) validate input at the route edge
+```
+
+- `domain`: pure rules (transitions, request creation); the transition table itself lives in shared so the app reuses it.
+- `repositories`: `ParkingRequestRepository` type plus in-memory implementation; wired once in `lib/container.ts`.
+- `errors`: typed domain errors, mapped to `{ code, message, details? }` responses by the middleware.
+- Data is in memory and seeded on start; it resets when the host restarts.
 
 ## Conventions
 
