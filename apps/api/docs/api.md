@@ -35,18 +35,18 @@ Body `{ "status": "...", "parkingSpotId"?: "..." }`.
 
 ## Parking spots
 
-`GET /parking-spots` returns `ParkingSpot[]` sorted by `label`: `{ id, label, zone, available }`. `available` is false while the spot is assigned to an `approved` or `checked_in` request. Optional filter `?available=true|false`; other values give 400.
+`GET /parking-spots` returns `ParkingSpot[]` sorted by `label`: `{ id, label, zone, available }`. `available` is false while the spot is assigned to an `approved` or `checked_in` request. Optional filter `?available=true|false`; other values give 400. Spot lookups never return 404: an unknown spot id on approval is a 400.
 
 ## Errors
 
 Body: `{ "code": string, "message": string, "details"?: unknown }` (`ApiError`).
 
-| HTTP | `code`               | When                                                                                                          |
-| ---- | -------------------- | ------------------------------------------------------------------------------------------------------------- |
-| 400  | `VALIDATION_ERROR`   | Malformed JSON, missing or invalid fields, `requestedUntil <= requestedFrom`, approve without `parkingSpotId` |
-| 404  | `NOT_FOUND`          | Unknown request id                                                                                            |
-| 409  | `SPOT_UNAVAILABLE`   | Approving with a spot held by an approved or checked-in request                                               |
-| 409  | `INVALID_TRANSITION` | Transition not allowed, including from a final state                                                          |
-| 500  | `INTERNAL_ERROR`     | Unexpected failure (no internals leaked)                                                                      |
+| HTTP | `code`               | When                                                                                                                                |
+| ---- | -------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| 400  | `VALIDATION_ERROR`   | Malformed JSON, missing or invalid fields, `requestedUntil <= requestedFrom`, approve without `parkingSpotId`, unknown parking spot |
+| 404  | `NOT_FOUND`          | Unknown request id                                                                                                                  |
+| 409  | `SPOT_UNAVAILABLE`   | Approving with a spot held by an approved or checked-in request                                                                     |
+| 409  | `INVALID_TRANSITION` | Transition not allowed, including from a final state                                                                                |
+| 500  | `INTERNAL_ERROR`     | Unexpected failure (no internals leaked)                                                                                            |
 
 `details` on validation errors is a list of `{ path, message }`.

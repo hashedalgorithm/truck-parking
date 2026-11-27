@@ -10,7 +10,7 @@ export class InMemoryParkingRequestRepository implements ParkingRequestRepositor
 
   async findAll(): Promise<ParkingRequest[]> {
     return [...this.store.values()].sort(
-      (a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt),
+      (a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt) || a.id.localeCompare(b.id),
     );
   }
 

@@ -80,6 +80,16 @@ describe('ParkingRequestService', () => {
     }
   });
 
+  it('serializes parallel approvals so a spot is never double-booked', async () => {
+    const [first, second] = seedRequests.filter((r) => r.status === 'pending');
+    const approve = (id: string) =>
+      service.updateStatus(id, { status: 'approved', parkingSpotId: 'spot_a01' });
+    const results = await Promise.allSettled([approve(first!.id), approve(second!.id)]);
+    expect(results.map((r) => r.status)).toEqual(['fulfilled', 'rejected']);
+    const [, rejected] = results;
+    expect(rejected).toMatchObject({ reason: expect.any(SpotUnavailableError) });
+  });
+
   it('frees a spot once its request is checked out', async () => {
     const released = seedRequests.find((r) => r.status === 'checked_out')!.parkingSpotId!;
     const { id } = await service.create(input);

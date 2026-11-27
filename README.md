@@ -82,6 +82,7 @@ routes -> middleware (withErrorHandling) -> services -> domain + repositories
 - The in-memory store is seeded on start, resets on restart and is per instance.
 - DELETE is allowed in any status.
 - A PATCH to the current status returns 409.
+- Spot holding rules (approved and checked_in hold a spot) live in the API domain. The approval check is serialized per process, which is an in-memory limit; a real store needs an atomic or transactional check.
 - `createdAt` is an addition to the case-study data model; the list is newest first.
 - `ParkingSpot` is an addition too: approving needs an existing spot, and a spot is unavailable while held by an approved or checked-in request.
 - No duplicate-plate or time-overlap checks.
