@@ -1,6 +1,7 @@
 import {
   ActivityIndicator,
   Pressable,
+  type PressableProps,
   StyleSheet,
   Text,
   type StyleProp,
@@ -10,13 +11,11 @@ import { colors, radii, sizes, spacing, typography } from '@/constants/theme';
 
 type Variant = 'primary' | 'secondary' | 'danger' | 'dangerOutline';
 
-interface ButtonProps {
+interface ButtonProps extends Omit<PressableProps, 'style'> {
+  style?: StyleProp<ViewStyle>;
   label: string;
-  onPress: () => void;
   variant?: Variant;
   loading?: boolean;
-  disabled?: boolean;
-  style?: StyleProp<ViewStyle>;
 }
 
 const VARIANTS: Record<Variant, { container: ViewStyle; text: string }> = {

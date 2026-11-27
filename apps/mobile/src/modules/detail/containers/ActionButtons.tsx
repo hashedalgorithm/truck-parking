@@ -1,13 +1,17 @@
 import { StyleSheet, View } from 'react-native';
 import { Button } from '@/components/ui/Button';
 import { spacing } from '@/constants/theme';
-import { useDetail } from '../hooks/useDetail';
-import { actionFor } from '../utils/actions';
-import { ActionError } from './ActionError';
+import type { StatusActions } from '@/modules/detail/hooks/useStatusActions';
+import { actionFor } from '@/modules/detail/utils/actions';
+import { ActionError } from '@/modules/detail/containers/ActionError';
 
-export function ActionButtons() {
+interface ActionButtonsProps {
+  actions: StatusActions;
+}
+
+export function ActionButtons({ actions }: ActionButtonsProps) {
   const { allowedActions, isUpdating, pendingStatus, failedInput, openAction, submit, dialog } =
-    useDetail();
+    actions;
 
   return (
     <View style={styles.container}>

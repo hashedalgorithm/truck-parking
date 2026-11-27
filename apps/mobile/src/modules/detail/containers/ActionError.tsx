@@ -2,7 +2,7 @@ import type { UpdateStatusInput } from '@truck-parking/shared';
 import { TriangleAlert } from 'lucide-react-native';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { colors, radii, sizes, spacing, typography } from '@/constants/theme';
-import { actionFor } from '../utils/actions';
+import { actionFor } from '@/modules/detail/utils/actions';
 
 interface ActionErrorProps {
   input: UpdateStatusInput;

@@ -8,7 +8,7 @@ import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
 import { useLayout } from '@/hooks/useLayout';
-import { queryClient } from '@/lib/queryClient';
+import { queryClient } from '@/api/queryClient';
 import { ShellLayout } from '@/modules/shell/ShellLayout';
 
 void SplashScreen.preventAutoHideAsync();

@@ -4,20 +4,26 @@ import { BottomSheet } from '@/components/ui/BottomSheet';
 import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
 import { colors, spacing, typography } from '@/constants/theme';
-import { useParkingSpots, useWindowSpots } from '@/hooks/useParkingSpots';
 import { useLayout } from '@/hooks/useLayout';
-import { useDetail } from '../hooks/useDetail';
-import { SpotPicker } from './SpotPicker';
+import { useGetParkingSpots, useGetWindowSpots } from '@/api/queries';
+import type { ParkingRequest } from '@truck-parking/shared';
+import type { StatusActions } from '@/modules/detail/hooks/useStatusActions';
+import { SpotPicker } from '@/modules/detail/containers/SpotPicker';
 
 const REQUIRED_MESSAGE = 'Select a parking spot.';
 
-export function ApproveSheet() {
-  const { request, dialog, isUpdating, spotError, closeDialog, submit } = useDetail();
+interface ApproveSheetProps {
+  request: ParkingRequest;
+  actions: StatusActions;
+}
+
+export function ApproveSheet({ request, actions }: ApproveSheetProps) {
+  const { dialog, isUpdating, spotError, closeDialog, submit } = actions;
   const { isWide } = useLayout();
   const Surface = isWide ? Dialog : BottomSheet;
-  const { data: allSpots } = useParkingSpots();
+  const { data: allSpots } = useGetParkingSpots();
   const [zone, setZone] = useState<string>();
-  const windowSpots = useWindowSpots(
+  const windowSpots = useGetWindowSpots(
     { from: request.requestedFrom, until: request.requestedUntil, zone },
     dialog === 'approve',
   );

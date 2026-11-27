@@ -1,9 +1,15 @@
 import { ConfirmDialog } from '@/components/ConfirmDialog';
-import { useSpotLabel } from '@/hooks/useParkingSpots';
-import { useDetail } from '../hooks/useDetail';
+import { useSpotLabel } from '@/api/queries';
+import type { ParkingRequest } from '@truck-parking/shared';
+import type { StatusActions } from '@/modules/detail/hooks/useStatusActions';
 
-export function ConfirmActionDialog() {
-  const { request, dialog, isUpdating, closeDialog, submit } = useDetail();
+interface ConfirmActionDialogProps {
+  request: ParkingRequest;
+  actions: StatusActions;
+}
+
+export function ConfirmActionDialog({ request, actions }: ConfirmActionDialogProps) {
+  const { dialog, isUpdating, closeDialog, submit } = actions;
   const spotLabel = useSpotLabel(request.parkingSpotId);
   const who = `${request.driverName} (${request.licensePlate})`;
 

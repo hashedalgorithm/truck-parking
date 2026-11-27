@@ -1,21 +1,20 @@
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StyleSheet } from 'react-native';
 import { isNotFound } from '@/api/errors';
+import { useGetRequest } from '@/api/queries';
 import { colors } from '@/constants/theme';
-import { DetailBody } from './containers/DetailBody';
-import { DetailError } from './containers/DetailError';
-import { DetailHeader } from './containers/DetailHeader';
-import { DetailNotFound } from './containers/DetailNotFound';
-import { DetailSkeleton } from './containers/DetailSkeleton';
-import { DetailProvider } from './context/DetailContext';
-import { useRequest } from './hooks/useRequest';
+import { DetailBody } from '@/modules/detail/containers/DetailBody';
+import { DetailError } from '@/modules/detail/containers/DetailError';
+import { DetailHeader } from '@/modules/detail/containers/DetailHeader';
+import { DetailNotFound } from '@/modules/detail/containers/DetailNotFound';
+import { DetailSkeleton } from '@/modules/detail/containers/DetailSkeleton';
 
 interface DetailScreenProps {
   id: string;
 }
 
 export default function DetailScreen({ id }: DetailScreenProps) {
-  const { data, isPending, error, refetch } = useRequest(id);
+  const { data, isPending, error, refetch } = useGetRequest(id);
 
   return (
     <SafeAreaView edges={['top']} style={styles.safe}>
@@ -28,11 +27,7 @@ export default function DetailScreen({ id }: DetailScreenProps) {
           <DetailError onRetry={() => void refetch()} />
         )
       ) : null}
-      {data ? (
-        <DetailProvider key={data.id} request={data}>
-          <DetailBody />
-        </DetailProvider>
-      ) : null}
+      {data ? <DetailBody key={data.id} request={data} /> : null}
     </SafeAreaView>
   );
 }

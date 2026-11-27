@@ -1,13 +1,13 @@
 import { StyleSheet, View } from 'react-native';
 import { colors, spacing } from '@/constants/theme';
-import { ActionButtons } from './ActionButtons';
+import type { ReactNode } from 'react';
 
-export function ActionBar() {
-  return (
-    <View style={styles.bar}>
-      <ActionButtons />
-    </View>
-  );
+interface ActionBarProps {
+  children: ReactNode;
+}
+
+export function ActionBar({ children }: ActionBarProps) {
+  return <View style={styles.bar}>{children}</View>;
 }
 
 const styles = StyleSheet.create({

@@ -2,17 +2,24 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { Toast } from '@/components/ui/Toast';
 import { layout, spacing } from '@/constants/theme';
 import { useLayout } from '@/hooks/useLayout';
-import { useDetail } from '../hooks/useDetail';
-import { ActionBar } from './ActionBar';
-import { ActionsCard } from './ActionsCard';
-import { ApproveSheet } from './ApproveSheet';
-import { ConfirmActionDialog } from './ConfirmActionDialog';
-import { DetailsCard } from './DetailsCard';
-import { FinalInfoBox } from './FinalInfoBox';
-import { StatusBanner } from './StatusBanner';
+import type { ParkingRequest } from '@truck-parking/shared';
+import { useStatusActions } from '@/modules/detail/hooks/useStatusActions';
+import { ActionButtons } from '@/modules/detail/containers/ActionButtons';
+import { ActionBar } from '@/modules/detail/containers/ActionBar';
+import { ActionsCard } from '@/modules/detail/containers/ActionsCard';
+import { ApproveSheet } from '@/modules/detail/containers/ApproveSheet';
+import { ConfirmActionDialog } from '@/modules/detail/containers/ConfirmActionDialog';
+import { DetailsCard } from '@/modules/detail/containers/DetailsCard';
+import { FinalInfoBox } from '@/modules/detail/containers/FinalInfoBox';
+import { StatusBanner } from '@/modules/detail/containers/StatusBanner';
 
-export function DetailBody() {
-  const { request, allowedActions, toast, dismissToast } = useDetail();
+interface DetailBodyProps {
+  request: ParkingRequest;
+}
+
+export function DetailBody({ request }: DetailBodyProps) {
+  const actions = useStatusActions(request);
+  const { allowedActions, toast, dismissToast } = actions;
   const { isWide } = useLayout();
   const isFinal = allowedActions.length === 0;
 
@@ -22,16 +29,24 @@ export function DetailBody() {
         <StatusBanner status={request.status} />
         <DetailsCard request={request} />
         {isFinal ? <FinalInfoBox status={request.status} /> : null}
-        {isWide && !isFinal ? <ActionsCard /> : null}
+        {isWide && !isFinal ? (
+          <ActionsCard>
+            <ActionButtons actions={actions} />
+          </ActionsCard>
+        ) : null}
       </ScrollView>
-      {isWide || isFinal ? null : <ActionBar />}
+      {isWide || isFinal ? null : (
+        <ActionBar>
+          <ActionButtons actions={actions} />
+        </ActionBar>
+      )}
       {toast ? (
         <View style={isWide ? styles.toastWide : styles.toast}>
           <Toast tone={toast.tone} message={toast.message} onDismiss={dismissToast} />
         </View>
       ) : null}
-      <ApproveSheet />
-      <ConfirmActionDialog />
+      <ApproveSheet request={request} actions={actions} />
+      <ConfirmActionDialog request={request} actions={actions} />
     </View>
   );
 }

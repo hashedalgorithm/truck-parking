@@ -1,12 +1,16 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { colors, radii, spacing, typography } from '@/constants/theme';
-import { ActionButtons } from './ActionButtons';
+import type { ReactNode } from 'react';
 
-export function ActionsCard() {
+interface ActionsCardProps {
+  children: ReactNode;
+}
+
+export function ActionsCard({ children }: ActionsCardProps) {
   return (
     <View style={styles.card}>
       <Text style={styles.title}>Actions</Text>
-      <ActionButtons />
+      {children}
     </View>
   );
 }

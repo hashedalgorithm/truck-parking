@@ -2,8 +2,8 @@ import type { ParkingRequest } from '@truck-parking/shared';
 import { StyleSheet, Text, View } from 'react-native';
 import { TRUCK_TYPE_NAMES } from '@/constants/labels';
 import { colors, radii, spacing, typography } from '@/constants/theme';
-import { useSpotLabel } from '@/hooks/useParkingSpots';
 import { formatFullDateTime } from '@/lib/format';
+import { useSpotLabel } from '@/api/queries';
 
 interface DetailsCardProps {
   request: ParkingRequest;
