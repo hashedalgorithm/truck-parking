@@ -40,6 +40,16 @@ export function createParkingRequestService(
     return request;
   }
 
+  async function saveApproved(request: ParkingRequest, spotId: string): Promise<ParkingRequest> {
+    await reservations.save(toReservation(request, spotId));
+    try {
+      return await repository.save(request);
+    } catch (error) {
+      await reservations.deleteByRequestId(request.id).catch(() => undefined);
+      throw error;
+    }
+  }
+
   return {
     list: () => repository.findAll(),
     get,
@@ -65,13 +75,10 @@ export function createParkingRequestService(
             id,
           );
         }
-        if (change.status === 'approved') {
-          await reservations.save(toReservation(updated, change.parkingSpotId));
-        }
-        const saved = await repository.save(updated).catch(async (error: unknown) => {
-          await reservations.deleteByRequestId(id);
-          throw error;
-        });
+        const saved =
+          change.status === 'approved'
+            ? await saveApproved(updated, change.parkingSpotId)
+            : await repository.save(updated);
         if (change.status === 'checked_out') await reservations.deleteByRequestId(id);
         return saved;
       }),

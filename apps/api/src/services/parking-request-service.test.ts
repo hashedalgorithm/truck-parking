@@ -127,32 +127,73 @@ describe('ParkingRequestService', () => {
     await expect(approve(candidate.id, 'spot_a01')).resolves.toMatchObject({ status: 'approved' });
   });
 
-  it('releases the reservation when saving the approved request fails', async () => {
-    class FlakyRepository extends InMemoryParkingRequestRepository {
+  describe('store failures', () => {
+    class FlakyRequests extends InMemoryParkingRequestRepository {
       failSaves = false;
       override async save(request: ParkingRequest) {
         if (this.failSaves) throw new Error('store down');
         return super.save(request);
       }
     }
-    const flaky = new FlakyRepository(seedRequests);
-    let n = 0;
-    const flakyService = createParkingRequestService(
-      flaky,
-      new InMemoryParkingSpotRepository(seedSpots),
-      new InMemorySpotReservationRepository(seedReservations),
-      () => `parking_flaky_${++n}`,
-    );
-    const first = await flakyService.create({ ...input });
-    const second = await flakyService.create({ ...input });
-    flaky.failSaves = true;
-    await expect(
-      flakyService.updateStatus(first.id, { status: 'approved', parkingSpotId: 'spot_a01' }),
-    ).rejects.toThrow('store down');
-    flaky.failSaves = false;
-    await expect(
-      flakyService.updateStatus(second.id, { status: 'approved', parkingSpotId: 'spot_a01' }),
-    ).resolves.toMatchObject({ status: 'approved' });
+    class FlakyReservations extends InMemorySpotReservationRepository {
+      failDeletes = false;
+      override async deleteByRequestId(requestId: string) {
+        if (this.failDeletes) throw new Error('delete failed');
+        return super.deleteByRequestId(requestId);
+      }
+    }
+
+    function setup() {
+      const requests = new FlakyRequests(seedRequests);
+      const held = new FlakyReservations(seedReservations);
+      let n = 0;
+      const flakyService = createParkingRequestService(
+        requests,
+        new InMemoryParkingSpotRepository(seedSpots),
+        held,
+        () => `parking_flaky_${++n}`,
+      );
+      return { requests, held, flakyService };
+    }
+
+    it('releases the reservation when saving the approved request fails', async () => {
+      const { requests, flakyService } = setup();
+      const first = await flakyService.create(input);
+      const second = await flakyService.create(input);
+      requests.failSaves = true;
+      await expect(
+        flakyService.updateStatus(first.id, { status: 'approved', parkingSpotId: 'spot_a01' }),
+      ).rejects.toThrow('store down');
+      requests.failSaves = false;
+      await expect(
+        flakyService.updateStatus(second.id, { status: 'approved', parkingSpotId: 'spot_a01' }),
+      ).resolves.toMatchObject({ status: 'approved' });
+    });
+
+    it('keeps the holder reservation when a later status change fails to save', async () => {
+      const { requests, flakyService } = setup();
+      const first = await flakyService.create(input);
+      const second = await flakyService.create(input);
+      await flakyService.updateStatus(first.id, { status: 'approved', parkingSpotId: 'spot_a01' });
+      requests.failSaves = true;
+      await expect(flakyService.updateStatus(first.id, { status: 'checked_in' })).rejects.toThrow(
+        'store down',
+      );
+      requests.failSaves = false;
+      await expect(
+        flakyService.updateStatus(second.id, { status: 'approved', parkingSpotId: 'spot_a01' }),
+      ).rejects.toThrow(SpotUnavailableError);
+    });
+
+    it('rethrows the original error when the rollback itself fails', async () => {
+      const { requests, held, flakyService } = setup();
+      const first = await flakyService.create(input);
+      requests.failSaves = true;
+      held.failDeletes = true;
+      await expect(
+        flakyService.updateStatus(first.id, { status: 'approved', parkingSpotId: 'spot_a01' }),
+      ).rejects.toThrow('store down');
+    });
   });
 
   it('frees the spot when the reservation holder is checked out', async () => {
