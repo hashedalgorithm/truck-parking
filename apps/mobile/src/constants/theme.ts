@@ -70,4 +70,5 @@ export const layout = {
   detailMaxWidth: 600,
   dialogMaxWidth: 440,
   toastWidth: 400,
+  optionListMaxHeight: 240,
 } as const;

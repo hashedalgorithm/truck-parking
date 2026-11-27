@@ -1,10 +1,10 @@
 import type { ParkingRequest } from '@truck-parking/shared';
 import { ApiRequestError } from '@/api/errors';
 
-export function successMessage({ status, parkingSpotId }: ParkingRequest): string {
+export function successMessage({ status }: ParkingRequest, spotLabel: string | undefined): string {
   switch (status) {
     case 'approved':
-      return `Request approved. Spot ${parkingSpotId ?? ''} assigned.`;
+      return `Request approved. Spot ${spotLabel ?? ''} assigned.`;
     case 'rejected':
       return 'Request rejected.';
     case 'checked_in':

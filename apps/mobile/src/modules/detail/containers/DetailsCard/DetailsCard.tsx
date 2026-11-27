@@ -2,6 +2,7 @@ import type { ParkingRequest } from '@truck-parking/shared';
 import { StyleSheet, Text, View } from 'react-native';
 import { TRUCK_TYPE_NAMES } from '@/constants/labels';
 import { colors, radii, spacing, typography } from '@/constants/theme';
+import { useSpotLabel } from '@/hooks/useParkingSpots';
 import { formatFullDateTime } from '@/lib/format';
 
 type DetailsCardProps = { request: ParkingRequest };
@@ -18,7 +19,7 @@ function Row({ label, value, muted = false, last = false }: RowProps) {
 }
 
 export function DetailsCard({ request }: DetailsCardProps) {
-  const { parkingSpotId } = request;
+  const spotLabel = useSpotLabel(request.parkingSpotId);
 
   return (
     <View style={styles.card}>
@@ -27,7 +28,7 @@ export function DetailsCard({ request }: DetailsCardProps) {
       <Row label="Truck type" value={TRUCK_TYPE_NAMES[request.truckType]} />
       <Row label="Requested from" value={formatFullDateTime(request.requestedFrom)} />
       <Row label="Requested until" value={formatFullDateTime(request.requestedUntil)} />
-      <Row label="Parking spot" value={parkingSpotId ?? 'Not assigned'} muted={!parkingSpotId} />
+      <Row label="Parking spot" value={spotLabel ?? 'Not assigned'} muted={!spotLabel} />
       <Row label="Request ID" value={request.id} last />
     </View>
   );

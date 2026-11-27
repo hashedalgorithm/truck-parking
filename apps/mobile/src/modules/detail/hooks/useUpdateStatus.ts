@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type { ParkingRequest, UpdateStatusInput } from '@truck-parking/shared';
-import { requestKeys } from '@/api/queryKeys';
+import { requestKeys, spotKeys } from '@/api/queryKeys';
 import { updateRequestStatus } from '@/api/requests';
 
 export function useUpdateStatus(id: string) {
@@ -17,6 +17,7 @@ export function useUpdateStatus(id: string) {
     onSettled: () => {
       void queryClient.invalidateQueries({ queryKey: requestKeys.detail(id) });
       void queryClient.invalidateQueries({ queryKey: requestKeys.list() });
+      void queryClient.invalidateQueries({ queryKey: spotKeys.list() });
     },
   });
 }

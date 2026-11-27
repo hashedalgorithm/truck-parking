@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { StatusBadge } from '@/components/StatusBadge/StatusBadge';
 import { TRUCK_TYPE_LABELS } from '@/constants/labels';
 import { colors, radii, spacing, typography } from '@/constants/theme';
+import { useSpotLabel } from '@/hooks/useParkingSpots';
 import { formatDateTime } from '@/lib/format';
 
 type RequestCardProps = {
@@ -17,7 +18,8 @@ export const RequestCard = memo(function RequestCard({
   onPress,
   selected = false,
 }: RequestCardProps) {
-  const { id, driverName, licensePlate, truckType, parkingSpotId, status } = request;
+  const { id, driverName, licensePlate, truckType, status } = request;
+  const spotLabel = useSpotLabel(request.parkingSpotId);
 
   return (
     <Pressable
@@ -35,7 +37,7 @@ export const RequestCard = memo(function RequestCard({
           <Text style={styles.plateText}>{licensePlate}</Text>
         </View>
         <Text style={styles.truck}>{TRUCK_TYPE_LABELS[truckType]}</Text>
-        {parkingSpotId ? <Text style={styles.spot}>Spot {parkingSpotId}</Text> : null}
+        {spotLabel ? <Text style={styles.spot}>Spot {spotLabel}</Text> : null}
       </View>
       <Text style={styles.time}>
         {formatDateTime(request.requestedFrom)} → {formatDateTime(request.requestedUntil)}

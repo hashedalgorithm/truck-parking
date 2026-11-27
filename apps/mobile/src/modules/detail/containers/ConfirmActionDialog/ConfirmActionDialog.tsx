@@ -1,8 +1,10 @@
 import { ConfirmDialog } from '@/components/ConfirmDialog/ConfirmDialog';
+import { useSpotLabel } from '@/hooks/useParkingSpots';
 import { useDetail } from '../../hooks/useDetail';
 
 export function ConfirmActionDialog() {
   const { request, dialog, isUpdating, closeDialog, submit } = useDetail();
+  const spotLabel = useSpotLabel(request.parkingSpotId);
   const who = `${request.driverName} (${request.licensePlate})`;
 
   if (dialog === 'reject') {
@@ -24,7 +26,7 @@ export function ConfirmActionDialog() {
       <ConfirmDialog
         visible
         title="Check out this truck?"
-        message={`${who} will be checked out of spot ${request.parkingSpotId ?? '-'}. This is final and cannot be undone.`}
+        message={`${who} will be checked out of spot ${spotLabel ?? '-'}. This is final and cannot be undone.`}
         confirmLabel="Check out"
         loading={isUpdating}
         onConfirm={() => submit({ status: 'checked_out' })}

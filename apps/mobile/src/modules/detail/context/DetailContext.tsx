@@ -4,6 +4,8 @@ import {
   type ParkingRequestStatus,
   type UpdateStatusInput,
 } from '@truck-parking/shared';
+import { isSpotUnavailable } from '@/api/errors';
+import { useParkingSpots } from '@/hooks/useParkingSpots';
 import { createContext, useCallback, useMemo, useState, type ReactNode } from 'react';
 import { useUpdateStatus } from '../hooks/useUpdateStatus';
 import type { DialogKind, ToastState } from '../types';
@@ -16,6 +18,7 @@ export type DetailContextValue = {
   isUpdating: boolean;
   pendingStatus: ParkingRequestStatus | null;
   failedInput: UpdateStatusInput | null;
+  spotError: string | undefined;
   toast: ToastState | null;
   openAction: (target: ParkingRequestStatus) => void;
   closeDialog: () => void;
@@ -28,7 +31,8 @@ export const DetailContext = createContext<DetailContextValue | null>(null);
 type DetailProviderProps = { request: ParkingRequest; children: ReactNode };
 
 export function DetailProvider({ request, children }: DetailProviderProps) {
-  const { mutate, isPending, isError, variables } = useUpdateStatus(request.id);
+  const { mutate, isPending, isError, error, variables } = useUpdateStatus(request.id);
+  const { data: spots } = useParkingSpots();
   const [dialog, setDialog] = useState<DialogKind | null>(null);
   const [toast, setToast] = useState<ToastState | null>(null);
 
@@ -37,15 +41,17 @@ export function DetailProvider({ request, children }: DetailProviderProps) {
       mutate(input, {
         onSuccess: (updated) => {
           setDialog(null);
-          setToast({ tone: 'success', message: successMessage(updated) });
+          const label = spots?.find((spot) => spot.id === updated.parkingSpotId)?.label;
+          setToast({ tone: 'success', message: successMessage(updated, label) });
         },
-        onError: (error) => {
+        onError: (failure) => {
+          if (isSpotUnavailable(failure)) return;
           setDialog(null);
-          setToast({ tone: 'error', message: failureMessage(error) });
+          setToast({ tone: 'error', message: failureMessage(failure) });
         },
       });
     },
-    [mutate],
+    [mutate, spots],
   );
 
   const openAction = useCallback(
@@ -74,7 +80,8 @@ export function DetailProvider({ request, children }: DetailProviderProps) {
       dialog,
       isUpdating: isPending,
       pendingStatus: isPending && variables ? variables.status : null,
-      failedInput: isError && variables ? variables : null,
+      failedInput: isError && variables && !isSpotUnavailable(error) ? variables : null,
+      spotError: isError && isSpotUnavailable(error) ? error.message : undefined,
       toast,
       openAction,
       closeDialog,
@@ -86,6 +93,7 @@ export function DetailProvider({ request, children }: DetailProviderProps) {
       dialog,
       isPending,
       isError,
+      error,
       variables,
       toast,
       openAction,
