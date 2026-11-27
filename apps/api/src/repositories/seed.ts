@@ -10,6 +10,7 @@ export const seedRequests: ParkingRequest[] = [
     requestedUntil: '2026-12-01T16:00:00Z',
     status: 'pending',
     note: 'Arrives from Hamburg',
+    createdAt: '2026-11-27T09:15:00Z',
   },
   {
     id: 'parking_0b0e3f0e-1a52-4c53-9a6e-5f1c1d9a0002',
@@ -19,7 +20,8 @@ export const seedRequests: ParkingRequest[] = [
     requestedFrom: '2026-12-01T20:00:00Z',
     requestedUntil: '2026-12-02T06:00:00Z',
     status: 'approved',
-    parkingSpotId: 'A-12',
+    parkingSpotId: 'spot_a03',
+    createdAt: '2026-11-26T14:40:00Z',
   },
   {
     id: 'parking_0b0e3f0e-1a52-4c53-9a6e-5f1c1d9a0003',
@@ -29,8 +31,9 @@ export const seedRequests: ParkingRequest[] = [
     requestedFrom: '2026-11-30T22:00:00Z',
     requestedUntil: '2026-12-01T07:00:00Z',
     status: 'checked_in',
-    parkingSpotId: 'T-03',
+    parkingSpotId: 'spot_t01',
     note: 'Hazardous goods',
+    createdAt: '2026-11-25T21:05:00Z',
   },
   {
     id: 'parking_0b0e3f0e-1a52-4c53-9a6e-5f1c1d9a0004',
@@ -40,7 +43,8 @@ export const seedRequests: ParkingRequest[] = [
     requestedFrom: '2026-11-29T06:00:00Z',
     requestedUntil: '2026-11-29T14:00:00Z',
     status: 'checked_out',
-    parkingSpotId: 'B-07',
+    parkingSpotId: 'spot_b02',
+    createdAt: '2026-11-24T07:30:00Z',
   },
   {
     id: 'parking_0b0e3f0e-1a52-4c53-9a6e-5f1c1d9a0005',
@@ -51,6 +55,7 @@ export const seedRequests: ParkingRequest[] = [
     requestedUntil: '2026-12-10T00:00:00Z',
     status: 'rejected',
     note: 'Requested a full week',
+    createdAt: '2026-11-23T16:20:00Z',
   },
   {
     id: 'parking_0b0e3f0e-1a52-4c53-9a6e-5f1c1d9a0006',
@@ -60,5 +65,6 @@ export const seedRequests: ParkingRequest[] = [
     requestedFrom: '2026-12-02T18:00:00Z',
     requestedUntil: '2026-12-03T05:00:00Z',
     status: 'pending',
+    createdAt: '2026-11-27T11:50:00Z',
   },
 ];
