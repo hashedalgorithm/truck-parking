@@ -19,6 +19,12 @@ export function useStatusActions(request: ParkingRequest) {
   const [dialog, setDialog] = useState<DialogKind | null>(null);
   const [toast, setToast] = useState<ToastState | null>(null);
 
+  const allowedActions = getAllowedTransitions(request.status);
+  if (dialog === 'approve' && !allowedActions.includes('approved')) {
+    setDialog(null);
+    if (isError) setToast({ tone: 'error', message: error.message });
+  }
+
   const submit = useCallback(
     (input: UpdateStatusInput) => {
       mutate(input, {
@@ -56,7 +62,7 @@ export function useStatusActions(request: ParkingRequest) {
   };
 
   return {
-    allowedActions: getAllowedTransitions(request.status),
+    allowedActions,
     dialog,
     isUpdating: isPending,
     pendingStatus: isPending && variables ? variables.status : null,
