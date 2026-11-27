@@ -1,5 +1,5 @@
 import { API_URL, REQUEST_TIMEOUT_MS } from './config';
-import { ApiRequestError, internalError, isApiError } from './errors';
+import { ApiRequestError, errorFromStatus, internalError, isApiError } from './errors';
 
 async function readJson(response: Response): Promise<unknown> {
   try {
@@ -23,7 +23,5 @@ export async function requestJson(path: string, init?: RequestInit): Promise<unk
 
   const body = await readJson(response);
   if (response.ok) return body;
-  throw isApiError(body)
-    ? new ApiRequestError(body)
-    : internalError(`Request failed with status ${response.status}`);
+  throw isApiError(body) ? new ApiRequestError(body) : errorFromStatus(response.status);
 }

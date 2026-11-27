@@ -1,4 +1,4 @@
-import { API_ERROR_CODES, type ApiError } from '@truck-parking/shared';
+import { API_ERROR_CODES, type ApiError, type ApiErrorCode } from '@truck-parking/shared';
 import { isOneOf, isRecord } from './guards';
 
 export class ApiRequestError extends Error {
@@ -13,5 +13,20 @@ export function isApiError(value: unknown): value is ApiError {
   );
 }
 
+export const apiError = (code: ApiErrorCode, message: string): ApiRequestError =>
+  new ApiRequestError({ code, message });
+
 export const internalError = (message: string): ApiRequestError =>
-  new ApiRequestError({ code: 'INTERNAL_ERROR', message });
+  apiError('INTERNAL_ERROR', message);
+
+export const isNotFound = (error: unknown): boolean =>
+  error instanceof ApiRequestError && error.error.code === 'NOT_FOUND';
+
+const STATUS_CODES: Record<number, ApiErrorCode> = {
+  400: 'VALIDATION_ERROR',
+  404: 'NOT_FOUND',
+  409: 'INVALID_TRANSITION',
+};
+
+export const errorFromStatus = (status: number): ApiRequestError =>
+  apiError(STATUS_CODES[status] ?? 'INTERNAL_ERROR', `Request failed with status ${status}`);

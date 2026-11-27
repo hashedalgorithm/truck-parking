@@ -1,4 +1,6 @@
 import type { ParkingRequest } from '@truck-parking/shared';
+import { useRouter } from 'expo-router';
+import { useCallback } from 'react';
 import { FlatList, type ListRenderItemInfo, RefreshControl, StyleSheet, View } from 'react-native';
 import { colors, spacing } from '@/constants/theme';
 import { useHome } from '../../hooks/useHome';
@@ -7,6 +9,17 @@ import { RequestCard } from '../RequestCard/RequestCard';
 
 export function RequestList() {
   const { visibleRequests, refreshing, refresh } = useHome();
+  const router = useRouter();
+
+  const renderItem = useCallback(
+    ({ item }: ListRenderItemInfo<ParkingRequest>) => (
+      <RequestCard
+        request={item}
+        onPress={(id) => router.push({ pathname: '/requests/[id]', params: { id } })}
+      />
+    ),
+    [router],
+  );
 
   return (
     <FlatList
@@ -22,8 +35,6 @@ export function RequestList() {
     />
   );
 }
-
-const renderItem = ({ item }: ListRenderItemInfo<ParkingRequest>) => <RequestCard request={item} />;
 
 const Separator = () => <View style={styles.separator} />;
 

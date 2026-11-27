@@ -6,6 +6,6 @@ const parseScenario = (value: string | undefined): MockScenario =>
 
 export const API_URL = process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:7071/api';
 export const REQUEST_TIMEOUT_MS = 10_000;
-export const USE_MOCK = process.env.EXPO_PUBLIC_USE_MOCK !== 'false';
+export const USE_MOCK = process.env.EXPO_PUBLIC_USE_MOCK === 'true';
 export const MOCK_SCENARIO = parseScenario(process.env.EXPO_PUBLIC_MOCK_SCENARIO);
 export const MOCK_LATENCY_MS = Number(process.env.EXPO_PUBLIC_MOCK_LATENCY_MS ?? 600);

@@ -28,7 +28,7 @@ export const statusColors: Record<ParkingRequestStatus, { bg: string; text: stri
 
 export const spacing = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 } as const;
 
-export const radii = { pill: 999, card: 12, control: 8, tag: 6 } as const;
+export const radii = { pill: 999, card: 12, control: 8, tag: 6, dialog: 16, sheet: 20 } as const;
 
 export const sizes = {
   control: 48,
@@ -39,6 +39,9 @@ export const sizes = {
   iconSm: 20,
   iconLg: 32,
   stateGlyph: 72,
+  sheetHandle: 40,
+  badgeIcon: 24,
+  iconXs: 16,
 } as const;
 
 export const fonts = {
@@ -57,5 +60,6 @@ export const typography = {
   labelStrong: { fontFamily: fonts.semibold, fontSize: 14, lineHeight: 20 },
   labelBold: { fontFamily: fonts.bold, fontSize: 14, lineHeight: 20 },
   meta: { fontFamily: fonts.regular, fontSize: 14, lineHeight: 20 },
+  overline: { fontFamily: fonts.bold, fontSize: 13, lineHeight: 18, letterSpacing: 1 },
   caption: { fontFamily: fonts.regular, fontSize: 13, lineHeight: 18 },
 } as const;
