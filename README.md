@@ -82,7 +82,7 @@ routes -> middleware (withErrorHandling) -> services -> domain + repositories
 - The in-memory store is seeded on start, resets on restart and is per instance.
 - DELETE is allowed in any status.
 - A PATCH to the current status returns 409.
-- Spot reservation rules live in the API domain: approval reserves the spot for the request's window, `checked_out` and DELETE release it, and overlap uses half-open intervals (back-to-back slots are fine). `GET /parking-spots?from&until[&zone][&available]` computes availability for a window. The approval check is serialized per process, which is an in-memory limit; a real store needs an atomic or transactional check. On approval the reservation is saved before the request, so a partial failure blocks a spot rather than double-booking it.
+- Spot reservation rules live in the API domain: approval reserves the spot for the request's window, `checked_out` and DELETE release it, and overlap uses half-open intervals (back-to-back slots are fine). `GET /parking-spots?from&until[&zone][&available]` computes availability for a window. The approval check is serialized per process, which is an in-memory limit; a real store needs an atomic or transactional check. On approval the reservation is saved before the request and removed again if saving the request fails.
 - `createdAt` is an addition to the case-study data model; the list is newest first.
 - `ParkingSpot` is an addition too: approving needs an existing spot that has no overlapping reservation.
 - No duplicate-plate checks, and no overlap checks between requests of the same truck.

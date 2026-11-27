@@ -1,3 +1,4 @@
+import type { ParkingRequest } from '@truck-parking/shared';
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
   InvalidTransitionError,
@@ -113,15 +114,44 @@ describe('ParkingRequestService', () => {
     expect(results.map((r) => r.status)).toEqual(['fulfilled', 'fulfilled']);
   });
 
-  it('rejects and deletes requests that hold no reservation', async () => {
-    const pending = await book('2026-12-06T08:00:00Z', '2026-12-06T12:00:00Z');
-    const other = await book('2026-12-06T08:00:00Z', '2026-12-06T12:00:00Z');
-    await expect(service.updateStatus(pending.id, { status: 'rejected' })).resolves.toMatchObject({
-      status: 'rejected',
-    });
-    await expect(service.remove(other.id)).resolves.toBeUndefined();
+  it('only a held reservation blocks a spot: rejected and deleted holders do not', async () => {
+    const holder = await book('2026-12-06T08:00:00Z', '2026-12-06T12:00:00Z');
+    const rejected = await book('2026-12-06T09:00:00Z', '2026-12-06T11:00:00Z');
+    const deleted = await book('2026-12-06T09:00:00Z', '2026-12-06T11:00:00Z');
+    const candidate = await book('2026-12-06T10:00:00Z', '2026-12-06T11:00:00Z');
+    await approve(holder.id, 'spot_a01');
+    await service.updateStatus(rejected.id, { status: 'rejected' });
+    await service.remove(deleted.id);
+    await expect(approve(candidate.id, 'spot_a01')).rejects.toThrow(SpotUnavailableError);
+    await service.remove(holder.id);
+    await expect(approve(candidate.id, 'spot_a01')).resolves.toMatchObject({ status: 'approved' });
+  });
+
+  it('releases the reservation when saving the approved request fails', async () => {
+    class FlakyRepository extends InMemoryParkingRequestRepository {
+      failSaves = false;
+      override async save(request: ParkingRequest) {
+        if (this.failSaves) throw new Error('store down');
+        return super.save(request);
+      }
+    }
+    const flaky = new FlakyRepository(seedRequests);
+    let n = 0;
+    const flakyService = createParkingRequestService(
+      flaky,
+      new InMemoryParkingSpotRepository(seedSpots),
+      new InMemorySpotReservationRepository(seedReservations),
+      () => `parking_flaky_${++n}`,
+    );
+    const first = await flakyService.create({ ...input });
+    const second = await flakyService.create({ ...input });
+    flaky.failSaves = true;
     await expect(
-      approve((await book('2026-12-06T09:00:00Z', '2026-12-06T10:00:00Z')).id, 'spot_a01'),
+      flakyService.updateStatus(first.id, { status: 'approved', parkingSpotId: 'spot_a01' }),
+    ).rejects.toThrow('store down');
+    flaky.failSaves = false;
+    await expect(
+      flakyService.updateStatus(second.id, { status: 'approved', parkingSpotId: 'spot_a01' }),
     ).resolves.toMatchObject({ status: 'approved' });
   });
 
