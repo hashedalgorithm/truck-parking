@@ -48,7 +48,7 @@ const styles = StyleSheet.create({
     gap: spacing.md,
   },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  name: { ...typography.title, color: colors.text, flexShrink: 1 },
+  name: { ...typography.heading, color: colors.text, flexShrink: 1 },
   meta: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   plate: {
     backgroundColor: colors.bg,
@@ -58,8 +58,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.sm,
     paddingVertical: spacing.xs,
   },
-  plateText: { ...typography.body, fontWeight: '700', color: colors.text },
-  truck: { ...typography.body, color: colors.text2 },
-  spot: { ...typography.body, fontWeight: '600', color: colors.text2 },
-  time: { ...typography.body, color: colors.text2 },
+  plateText: { ...typography.label, fontSize: 15, fontWeight: '700', color: colors.text },
+  truck: { ...typography.label, fontWeight: '400', color: colors.text2 },
+  spot: { ...typography.label, fontWeight: '600', color: colors.text2 },
+  time: { ...typography.label, fontWeight: '400', color: colors.text2 },
 });

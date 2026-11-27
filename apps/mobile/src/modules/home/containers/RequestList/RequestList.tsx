@@ -25,6 +25,6 @@ export function RequestList() {
 const Separator = () => <View style={styles.separator} />;
 
 const styles = StyleSheet.create({
-  content: { paddingHorizontal: spacing.lg, paddingBottom: spacing.xl },
+  content: { paddingTop: spacing.md, paddingHorizontal: spacing.lg, paddingBottom: spacing.xl },
   separator: { height: spacing.md },
 });

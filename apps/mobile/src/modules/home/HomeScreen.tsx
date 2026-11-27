@@ -7,7 +7,7 @@ import { HomeContent } from './containers/HomeContent/HomeContent';
 export default function HomeScreen() {
   return (
     <HomeProvider>
-      <SafeAreaView style={styles.safe}>
+      <SafeAreaView edges={['top']} style={styles.safe}>
         <HomeContent />
       </SafeAreaView>
     </HomeProvider>
