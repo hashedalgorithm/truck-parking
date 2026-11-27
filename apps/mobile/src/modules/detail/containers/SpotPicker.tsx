@@ -1,8 +1,8 @@
 import type { ParkingSpot } from '@truck-parking/shared';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { Button } from '@/components/ui/Button/Button';
-import { Chip } from '@/components/ui/Chip/Chip';
-import { OptionList, type Option } from '@/components/ui/OptionList/OptionList';
+import { Button } from '@/components/ui/Button';
+import { Chip } from '@/components/ui/Chip';
+import { OptionList, type Option } from '@/components/ui/OptionList';
 import { colors, spacing, typography } from '@/constants/theme';
 
 interface SpotPickerProps {

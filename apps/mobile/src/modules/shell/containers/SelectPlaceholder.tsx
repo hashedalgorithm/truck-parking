@@ -1,5 +1,5 @@
 import { ArrowLeft } from 'lucide-react-native';
-import { StateMessage } from '@/components/StateMessage/StateMessage';
+import { StateMessage } from '@/components/StateMessage';
 import { colors, sizes } from '@/constants/theme';
 
 export function SelectPlaceholder() {

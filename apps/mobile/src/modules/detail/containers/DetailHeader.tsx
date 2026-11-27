@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router';
 import { ArrowLeft } from 'lucide-react-native';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { StatusBadge } from '@/components/StatusBadge/StatusBadge';
+import { StatusBadge } from '@/components/StatusBadge';
 import { colors, sizes, spacing, typography } from '@/constants/theme';
 import { useLayout } from '@/hooks/useLayout';
 import type { ParkingRequestStatus } from '@truck-parking/shared';

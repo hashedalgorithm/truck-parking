@@ -1,5 +1,5 @@
 import { StyleSheet, View } from 'react-native';
-import { Button } from '@/components/ui/Button/Button';
+import { Button } from '@/components/ui/Button';
 import { spacing } from '@/constants/theme';
 import { useDetail } from '../hooks/useDetail';
 import { actionFor } from '../utils/actions';

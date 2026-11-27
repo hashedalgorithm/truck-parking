@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
-import { Button } from '@/components/ui/Button/Button';
-import { Dialog } from '@/components/ui/Dialog/Dialog';
+import { Button } from '@/components/ui/Button';
+import { Dialog } from '@/components/ui/Dialog';
 import { colors, spacing, typography } from '@/constants/theme';
 
 interface ConfirmDialogProps {

@@ -1,6 +1,6 @@
 import { TriangleAlert } from 'lucide-react-native';
-import { StateMessage } from '@/components/StateMessage/StateMessage';
-import { Button } from '@/components/ui/Button/Button';
+import { StateMessage } from '@/components/StateMessage';
+import { Button } from '@/components/ui/Button';
 import { colors, sizes } from '@/constants/theme';
 
 interface DetailErrorProps {

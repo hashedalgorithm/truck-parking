@@ -1,7 +1,7 @@
 import type { ParkingRequest } from '@truck-parking/shared';
 import { memo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { StatusBadge } from '@/components/StatusBadge/StatusBadge';
+import { StatusBadge } from '@/components/StatusBadge';
 import { TRUCK_TYPE_LABELS } from '@/constants/labels';
 import { colors, radii, spacing, typography } from '@/constants/theme';
 import { useSpotLabel } from '@/hooks/useParkingSpots';

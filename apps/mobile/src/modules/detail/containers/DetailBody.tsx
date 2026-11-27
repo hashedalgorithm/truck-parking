@@ -1,5 +1,5 @@
 import { ScrollView, StyleSheet, View } from 'react-native';
-import { Toast } from '@/components/ui/Toast/Toast';
+import { Toast } from '@/components/ui/Toast';
 import { layout, spacing } from '@/constants/theme';
 import { useLayout } from '@/hooks/useLayout';
 import { useDetail } from '../hooks/useDetail';

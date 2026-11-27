@@ -1,5 +1,5 @@
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
-import { Skeleton } from '@/components/ui/Skeleton/Skeleton';
+import { Skeleton } from '@/components/ui/Skeleton';
 import { colors, radii, spacing, typography } from '@/constants/theme';
 
 const PLACEHOLDER_COUNT = 4;

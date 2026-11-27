@@ -1,4 +1,4 @@
-import { ConfirmDialog } from '@/components/ConfirmDialog/ConfirmDialog';
+import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { useSpotLabel } from '@/hooks/useParkingSpots';
 import { useDetail } from '../hooks/useDetail';
 

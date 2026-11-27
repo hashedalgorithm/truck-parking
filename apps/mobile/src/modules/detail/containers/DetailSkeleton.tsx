@@ -1,5 +1,5 @@
 import { StyleSheet, View } from 'react-native';
-import { Skeleton } from '@/components/ui/Skeleton/Skeleton';
+import { Skeleton } from '@/components/ui/Skeleton';
 import { colors, radii, spacing } from '@/constants/theme';
 
 const ROW_COUNT = 7;

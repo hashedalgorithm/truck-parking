@@ -3,7 +3,7 @@ import type {
   ParkingRequestStatus,
   UpdateStatusInput,
 } from '@truck-parking/shared';
-import type { ToastTone } from '@/components/ui/Toast/Toast';
+import type { ToastTone } from '@/components/ui/Toast';
 
 export type DialogKind = 'approve' | 'reject' | 'check_out';
 

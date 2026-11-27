@@ -1,6 +1,6 @@
 import { TriangleAlert } from 'lucide-react-native';
-import { Button } from '@/components/ui/Button/Button';
-import { StateMessage } from '@/components/StateMessage/StateMessage';
+import { Button } from '@/components/ui/Button';
+import { StateMessage } from '@/components/StateMessage';
 import { colors, sizes } from '@/constants/theme';
 import { useHome } from '../hooks/useHome';
 
