@@ -24,7 +24,6 @@ const HOLDING_STATUSES = ['approved', 'checked_in'];
 
 type Window = { from: string; until: string };
 
-// Half-open [from, until): back-to-back slots do not overlap.
 const overlaps = (request: ParkingRequest, { from, until }: Window): boolean =>
   Date.parse(request.requestedFrom) < Date.parse(until) &&
   Date.parse(from) < Date.parse(request.requestedUntil);

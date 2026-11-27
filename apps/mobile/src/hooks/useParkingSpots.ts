@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { listParkingSpots } from '@/api/parkingSpots';
 import { spotKeys } from '@/api/queryKeys';
 import type { SpotQuery } from '@/api/spotQuery';
@@ -12,6 +12,7 @@ export const useWindowSpots = (query: SpotQuery, enabled: boolean) =>
     queryFn: () => listParkingSpots(query),
     enabled,
     staleTime: 0,
+    placeholderData: keepPreviousData,
   });
 
 export function useSpotLabel(spotId: string | undefined): string | undefined {
