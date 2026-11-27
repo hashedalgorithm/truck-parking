@@ -9,6 +9,7 @@ export const MOCK_REQUESTS: ParkingRequest[] = [
     requestedFrom: '2026-11-27T08:00:00Z',
     requestedUntil: '2026-11-28T18:00:00Z',
     status: 'pending',
+    createdAt: '2026-11-26T12:00:00Z',
   },
   {
     id: 'parking_2',
@@ -18,6 +19,7 @@ export const MOCK_REQUESTS: ParkingRequest[] = [
     requestedFrom: '2026-11-27T10:30:00Z',
     requestedUntil: '2026-11-27T22:00:00Z',
     status: 'approved',
+    createdAt: '2026-11-26T10:00:00Z',
     parkingSpotId: 'B-12',
   },
   {
@@ -28,6 +30,7 @@ export const MOCK_REQUESTS: ParkingRequest[] = [
     requestedFrom: '2026-11-27T06:00:00Z',
     requestedUntil: '2026-11-27T20:00:00Z',
     status: 'checked_in',
+    createdAt: '2026-11-26T08:00:00Z',
     parkingSpotId: 'A-03',
   },
   {
@@ -38,6 +41,7 @@ export const MOCK_REQUESTS: ParkingRequest[] = [
     requestedFrom: '2026-11-28T07:00:00Z',
     requestedUntil: '2026-11-29T07:00:00Z',
     status: 'pending',
+    createdAt: '2026-11-25T16:00:00Z',
   },
   {
     id: 'parking_5',
@@ -47,6 +51,7 @@ export const MOCK_REQUESTS: ParkingRequest[] = [
     requestedFrom: '2026-11-26T09:00:00Z',
     requestedUntil: '2026-11-26T17:00:00Z',
     status: 'rejected',
+    createdAt: '2026-11-25T12:00:00Z',
   },
   {
     id: 'parking_6',
@@ -56,6 +61,7 @@ export const MOCK_REQUESTS: ParkingRequest[] = [
     requestedFrom: '2026-11-25T08:00:00Z',
     requestedUntil: '2026-11-26T08:00:00Z',
     status: 'checked_out',
+    createdAt: '2026-11-25T08:00:00Z',
     parkingSpotId: 'A-07',
   },
 ];

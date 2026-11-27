@@ -20,6 +20,7 @@ export const isParkingRequest = (value: unknown): value is ParkingRequest =>
   isOneOf(TRUCK_TYPES, value.truckType) &&
   isIsoDate(value.requestedFrom) &&
   isIsoDate(value.requestedUntil) &&
+  isIsoDate(value.createdAt) &&
   isOneOf(PARKING_REQUEST_STATUSES, value.status) &&
   isOptionalString(value.parkingSpotId) &&
   isOptionalString(value.note);
