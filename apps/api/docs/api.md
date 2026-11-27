@@ -40,7 +40,7 @@ Body `{ "status": "...", "parkingSpotId"?: "..." }`.
 | Query                   | Meaning                                                                                                                                        |
 | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
 | `from`, `until`         | ISO 8601 window; both or neither, `until` later than `from`. `available` is computed for it. Without a window every spot is `available: true`. |
-| `zone`                  | Only spots of that zone (exact match).                                                                                                         |
+| `zone`                  | Only spots of that zone (exact, case-sensitive match); an unknown or differently cased zone returns 200 with an empty list.                    |
 | `available=true\|false` | Only spots with that availability (for the given window).                                                                                      |
 
 Invalid or incomplete parameters give 400. Spot lookups never return 404: an unknown spot id on approval is a 400.

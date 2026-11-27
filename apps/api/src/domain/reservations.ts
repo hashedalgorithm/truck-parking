@@ -6,7 +6,6 @@ export type SpotReservation = TimeWindow & {
   requestId: string;
 };
 
-// Half-open [from, until): back-to-back windows do not conflict.
 export function overlaps(a: TimeWindow, b: TimeWindow): boolean {
   return Date.parse(a.from) < Date.parse(b.until) && Date.parse(b.from) < Date.parse(a.until);
 }

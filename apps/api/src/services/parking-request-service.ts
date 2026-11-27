@@ -65,9 +65,9 @@ export function createParkingRequestService(
             id,
           );
         }
-        const saved = await repository.save(updated);
         if (change.status === 'approved')
-          await reservations.save(toReservation(saved, change.parkingSpotId));
+          await reservations.save(toReservation(updated, change.parkingSpotId));
+        const saved = await repository.save(updated);
         if (change.status === 'checked_out') await reservations.deleteByRequestId(id);
         return saved;
       }),

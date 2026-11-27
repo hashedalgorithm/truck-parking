@@ -103,6 +103,28 @@ describe('ParkingRequestService', () => {
     expect(results[1]).toMatchObject({ reason: expect.any(SpotUnavailableError) });
   });
 
+  it('lets parallel approvals of adjacent windows on the same spot both succeed', async () => {
+    const first = await book('2026-12-06T08:00:00Z', '2026-12-06T12:00:00Z');
+    const second = await book('2026-12-06T12:00:00Z', '2026-12-06T14:00:00Z');
+    const results = await Promise.allSettled([
+      approve(first.id, 'spot_a01'),
+      approve(second.id, 'spot_a01'),
+    ]);
+    expect(results.map((r) => r.status)).toEqual(['fulfilled', 'fulfilled']);
+  });
+
+  it('rejects and deletes requests that hold no reservation', async () => {
+    const pending = await book('2026-12-06T08:00:00Z', '2026-12-06T12:00:00Z');
+    const other = await book('2026-12-06T08:00:00Z', '2026-12-06T12:00:00Z');
+    await expect(service.updateStatus(pending.id, { status: 'rejected' })).resolves.toMatchObject({
+      status: 'rejected',
+    });
+    await expect(service.remove(other.id)).resolves.toBeUndefined();
+    await expect(
+      approve((await book('2026-12-06T09:00:00Z', '2026-12-06T10:00:00Z')).id, 'spot_a01'),
+    ).resolves.toMatchObject({ status: 'approved' });
+  });
+
   it('frees the spot when the reservation holder is checked out', async () => {
     const first = await book('2026-12-06T08:00:00Z', '2026-12-06T12:00:00Z');
     const second = await book('2026-12-06T10:00:00Z', '2026-12-06T14:00:00Z');
