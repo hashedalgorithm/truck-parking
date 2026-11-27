@@ -1,10 +1,15 @@
 import type { ParkingRequest } from '@truck-parking/shared';
-import { MOCK_REQUESTS } from './mock/requests';
+import { USE_MOCK } from './config';
+import { internalError } from './errors';
+import { isParkingRequestList } from './guards';
+import { requestJson } from './http';
+import { listMockRequests } from './mock/listRequests';
 
-const MOCK_LATENCY_MS = 600;
-
-// Replace with fetch(`${API_URL}/requests`) once the backend is wired.
-export async function listRequests(): Promise<ParkingRequest[]> {
-  await new Promise((resolve) => setTimeout(resolve, MOCK_LATENCY_MS));
-  return MOCK_REQUESTS;
+async function listApiRequests(): Promise<ParkingRequest[]> {
+  const body = await requestJson('/requests');
+  if (!isParkingRequestList(body)) throw internalError('Unexpected response shape');
+  return body;
 }
+
+export const listRequests = (): Promise<ParkingRequest[]> =>
+  USE_MOCK ? listMockRequests() : listApiRequests();

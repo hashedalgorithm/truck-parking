@@ -1,0 +1,25 @@
+import { PARKING_REQUEST_STATUSES, TRUCK_TYPES, type ParkingRequest } from '@truck-parking/shared';
+
+export const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null;
+
+export const isOneOf = <T extends string>(values: readonly T[], value: unknown): value is T =>
+  typeof value === 'string' && values.some((candidate) => candidate === value);
+
+const isOptionalString = (value: unknown): value is string | undefined =>
+  value === undefined || typeof value === 'string';
+
+export const isParkingRequest = (value: unknown): value is ParkingRequest =>
+  isRecord(value) &&
+  typeof value.id === 'string' &&
+  typeof value.driverName === 'string' &&
+  typeof value.licensePlate === 'string' &&
+  isOneOf(TRUCK_TYPES, value.truckType) &&
+  typeof value.requestedFrom === 'string' &&
+  typeof value.requestedUntil === 'string' &&
+  isOneOf(PARKING_REQUEST_STATUSES, value.status) &&
+  isOptionalString(value.parkingSpotId) &&
+  isOptionalString(value.note);
+
+export const isParkingRequestList = (value: unknown): value is ParkingRequest[] =>
+  Array.isArray(value) && value.every(isParkingRequest);
