@@ -47,19 +47,55 @@ One npm-workspaces monorepo so the API and the app share a single source of trut
 Note: `@truck-parking/shared` is compiled with `tsc` to `dist` (CommonJS) so the Functions runtime can load it.
 The api and mobile scripts build it first automatically; `npm run build` builds everything.
 
-## API architecture
+## API
 
-Layered, dependencies point inward:
+Base `http://localhost:7071/api`. Full contract: [apps/api/docs/api.md](apps/api/docs/api.md).
+
+| Method | Route                   | Success |
+| ------ | ----------------------- | ------- |
+| GET    | `/requests`             | 200     |
+| GET    | `/requests/{id}`        | 200     |
+| POST   | `/requests`             | 201     |
+| PATCH  | `/requests/{id}/status` | 200     |
+| DELETE | `/requests/{id}`        | 204     |
+
+Errors share one shape, `{ code, message, details? }`: 400 `VALIDATION_ERROR`, 404 `NOT_FOUND`, 409 `INVALID_TRANSITION`, 500 `INTERNAL_ERROR`.
+
+## Architecture
 
 ```
 routes -> middleware (withErrorHandling) -> services -> domain + repositories
-               schemas (zod) validate input at the route edge
+                 schemas (zod) parse input at the route edge
 ```
 
-- `domain`: pure rules (transitions, request creation); the transition table itself lives in shared so the app reuses it.
-- `repositories`: `ParkingRequestRepository` type plus in-memory implementation; wired once in `lib/container.ts`.
-- `errors`: typed domain errors, mapped to `{ code, message, details? }` responses by the middleware.
-- Data is in memory and seeded on start; it resets when the host restarts.
+- `routes`: thin HTTP handlers; parse, call the service, shape the response.
+- `schemas`: zod parses `unknown` bodies into typed input; no casts.
+- `services`: orchestrate repository and domain; throw typed errors.
+- `domain`: pure rules (transitions, time window).
+- `repositories`: `ParkingRequestRepository` type with an in-memory implementation, wired once in `lib/container.ts` so persistence is replaceable.
+- `middleware`: maps typed errors to HTTP responses; unknown errors become a logged 500 with no internals leaked.
+- `packages/shared`: types, error codes and the status transition table. The API enforces it and the app uses `getAllowedTransitions` to show only valid actions, so both sides share one rule set.
+
+## Assumptions and trade-offs
+
+- The in-memory store is seeded on start, resets on restart and is per instance.
+- DELETE is allowed in any status.
+- A PATCH to the current status returns 409.
+- No duplicate-plate or time-overlap checks.
+- CORS is `*`, local only.
+- No auth, as specified.
+
+## Missing and next steps
+
+- Real persistence behind `ParkingRequestRepository` (e.g. Cosmos DB or Postgres), with optimistic concurrency on status changes.
+- Parking spot capacity and overlap checks.
+- Pagination and status filtering on the list endpoint.
+- Optional AI assistant not built.
+- Auth, deployment and CI.
+
+## AI-assisted development
+
+Claude Code agents wrote and reviewed much of the code. The author reviews and approves every change and can explain it.
 
 ## Conventions
 
