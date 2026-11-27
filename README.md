@@ -4,7 +4,7 @@ Monorepo for a truck parking request manager: Azure Functions API, Expo mobile a
 
 ## Prerequisites
 
-- Node.js 22 (`.nvmrc`; `nvm use`), npm 10+
+- Node.js 22 (`.nvmrc`; `nvm use`), npm 10+ (enforced via `engine-strict` in `.npmrc`)
 - Azure Functions Core Tools v4 is installed as a devDependency of `apps/api` (downloaded on `npm install`).
   If the ~600MB download is interrupted, `func` will be missing; run `npm rebuild azure-functions-core-tools` to retry, or install it manually: https://learn.microsoft.com/azure/azure-functions/functions-run-local
 - Mobile native: Expo Go on a device, or Xcode / Android Studio for simulators
@@ -82,7 +82,7 @@ routes -> middleware (withErrorHandling) -> services -> domain + repositories
 - DELETE is allowed in any status.
 - A PATCH to the current status returns 409.
 - No duplicate-plate or time-overlap checks.
-- CORS is `*`, local only.
+- CORS: `Host.CORS: "*"` in `apps/api/local.settings.json` (copied from the sample) lets Expo web call the API locally. It applies only to `func start`; configure CORS on the Function App in production.
 - No auth, as specified.
 
 ## Missing and next steps

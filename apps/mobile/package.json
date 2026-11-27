@@ -47,5 +47,9 @@
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },
-  "private": true
+  "private": true,
+  "engines": {
+    "node": ">=22",
+    "npm": ">=10"
+  }
 }
