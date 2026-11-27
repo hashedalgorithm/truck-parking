@@ -7,6 +7,7 @@ import {
 import { MOCK_LATENCY_MS, MOCK_SCENARIO } from '../config';
 import { apiError, internalError } from '../errors';
 import { MOCK_REQUESTS } from './requests';
+import type { SpotQuery } from '../spotQuery';
 import { MOCK_SPOTS } from './spots';
 
 let store: ParkingRequest[] = MOCK_REQUESTS;
@@ -21,9 +22,20 @@ async function simulate(): Promise<void> {
 
 const HOLDING_STATUSES = ['approved', 'checked_in'];
 
-const isHeld = (spotId: string): boolean =>
+type Window = { from: string; until: string };
+
+// Half-open [from, until): back-to-back slots do not overlap.
+const overlaps = (request: ParkingRequest, { from, until }: Window): boolean =>
+  Date.parse(request.requestedFrom) < Date.parse(until) &&
+  Date.parse(from) < Date.parse(request.requestedUntil);
+
+const isHeld = (spotId: string, window: Window, ignoreId?: string): boolean =>
   store.some(
-    (request) => request.parkingSpotId === spotId && HOLDING_STATUSES.includes(request.status),
+    (request) =>
+      request.id !== ignoreId &&
+      request.parkingSpotId === spotId &&
+      HOLDING_STATUSES.includes(request.status) &&
+      overlaps(request, window),
   );
 
 const find = (id: string): ParkingRequest => {
@@ -37,9 +49,12 @@ export async function listMockRequests(): Promise<ParkingRequest[]> {
   return MOCK_SCENARIO === 'empty' ? [] : store;
 }
 
-export async function listMockSpots(): Promise<ParkingSpot[]> {
+export async function listMockSpots({ from, until, zone }: SpotQuery): Promise<ParkingSpot[]> {
   await simulate();
-  return MOCK_SPOTS.map((spot) => ({ ...spot, available: !isHeld(spot.id) }));
+  return MOCK_SPOTS.filter((spot) => !zone || spot.zone === zone).map((spot) => ({
+    ...spot,
+    available: !from || !until || !isHeld(spot.id, { from, until }),
+  }));
 }
 
 export async function getMockRequest(id: string): Promise<ParkingRequest> {
@@ -60,7 +75,13 @@ export async function updateMockStatus(
     if (!MOCK_SPOTS.some((spot) => spot.id === input.parkingSpotId)) {
       throw apiError('VALIDATION_ERROR', 'Unknown parking spot');
     }
-    if (isHeld(input.parkingSpotId)) {
+    if (
+      isHeld(
+        input.parkingSpotId,
+        { from: current.requestedFrom, until: current.requestedUntil },
+        id,
+      )
+    ) {
       throw apiError('SPOT_UNAVAILABLE', 'That parking spot is no longer available');
     }
   }

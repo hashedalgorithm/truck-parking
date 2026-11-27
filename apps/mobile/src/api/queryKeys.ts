@@ -1,5 +1,8 @@
+import type { SpotQuery } from './spotQuery';
+
 export const spotKeys = {
-  list: () => ['parking-spots'] as const,
+  all: ['parking-spots'] as const,
+  list: (query: SpotQuery = {}) => [...spotKeys.all, query] as const,
 };
 
 export const requestKeys = {
