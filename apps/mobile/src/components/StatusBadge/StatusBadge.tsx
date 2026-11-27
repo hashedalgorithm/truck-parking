@@ -17,8 +17,8 @@ export function StatusBadge({ status }: StatusBadgeProps) {
 const styles = StyleSheet.create({
   badge: {
     paddingHorizontal: spacing.md,
-    paddingVertical: spacing.xs + 2,
+    paddingVertical: spacing.xs,
     borderRadius: radii.pill,
   },
-  label: { ...typography.label, fontWeight: '600' },
+  label: typography.labelStrong,
 });
