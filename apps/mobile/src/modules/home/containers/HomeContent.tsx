@@ -1,23 +1,41 @@
+import { useGetRequests } from '@/api/queries';
+import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { useHome } from '../hooks/useHome';
-import { ErrorState } from './ErrorState';
-import { HomeHeader } from './HomeHeader';
-import { RefreshErrorBanner } from './RefreshErrorBanner';
-import { RequestList } from './RequestList';
-import { RequestListSkeleton } from './RequestListSkeleton';
-import { StatusFilterBar } from './StatusFilterBar';
+import type { StatusFilter } from '@/modules/home/types';
+import { ErrorState } from '@/modules/home/containers/ErrorState';
+import { HomeHeader } from '@/modules/home/containers/HomeHeader';
+import { RefreshErrorBanner } from '@/modules/home/containers/RefreshErrorBanner';
+import { RequestList } from '@/modules/home/containers/RequestList';
+import { RequestListSkeleton } from '@/modules/home/containers/RequestListSkeleton';
+import { StatusFilterBar } from '@/modules/home/containers/StatusFilterBar';
 
 export function HomeContent() {
-  const { state, refreshFailed } = useHome();
+  const { data, status, isRefetching, isRefetchError, refetch } = useGetRequests();
+  const [filter, setFilter] = useState<StatusFilter>('all');
+
+  const visible = (data ?? []).filter((request) => filter === 'all' || request.status === filter);
 
   return (
     <View style={styles.container}>
-      <HomeHeader />
-      <StatusFilterBar />
-      {state === 'success' && refreshFailed && <RefreshErrorBanner />}
-      {state === 'loading' && <RequestListSkeleton />}
-      {state === 'error' && <ErrorState />}
-      {state === 'success' && <RequestList />}
+      <HomeHeader
+        filter={filter}
+        refetch={() => void refetch()}
+        requestsLength={visible.length}
+        status={data ? 'success' : status}
+      />
+      <StatusFilterBar filter={filter} setFilter={setFilter} />
+      {isRefetchError && <RefreshErrorBanner />}
+      {status === 'pending' && <RequestListSkeleton />}
+      {status === 'error' && !data && <ErrorState onRetry={() => void refetch()} />}
+      {data && (
+        <RequestList
+          requests={visible}
+          isRefetching={isRefetching}
+          refetch={() => void refetch()}
+          filter={filter}
+          onShowAll={() => setFilter('all')}
+        />
+      )}
     </View>
   );
 }

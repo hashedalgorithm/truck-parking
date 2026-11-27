@@ -104,6 +104,8 @@ Claude Code agents wrote and reviewed much of the code. The author reviews and a
 ## Conventions
 
 - Lint/format per package: `npm run lint`, `npm run format:check` (each package has its own ESLint flat config and Prettier config).
-- Mobile files are flat: one file per component (`components/`, `components/ui/`), and `modules/<screen>/containers/` holds plain files, never a folder per file.
+- Mobile files are flat: one file per component (`components/`, `components/ui/`) and `modules/<screen>/containers/` holds plain files, never a folder per file.
+- Mobile state lives in the container that uses it (no screen context providers). React Query hooks and query functions live in `apps/mobile/src/api/` (`queries.ts`, `queryFunctions.ts`, `api.ts`); responses are read as `unknown` and validated by guards.
+- Mobile imports use the `@/` alias only (relative imports fail lint). The only mobile env var is `EXPO_PUBLIC_API_URL` (see `apps/mobile/.env.example`).
 - Component props are `interface`; everything else is `type` (enforced by `@typescript-eslint/consistent-type-definitions`: `interface` for mobile `.tsx`, `type` elsewhere).
 - API tests live next to the code (`src/**/*.test.ts`); the Functions entry glob is `dist/src/routes/*.js`.

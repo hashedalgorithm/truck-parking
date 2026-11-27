@@ -2,24 +2,21 @@ import { Slot } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 import { colors, layout } from '@/constants/theme';
 import { HomeContent } from '@/modules/home/containers/HomeContent';
-import { HomeProvider } from '@/modules/home/context/HomeContext';
-import { AppBar } from './containers/AppBar';
+import { AppBar } from '@/modules/shell/containers/AppBar';
 
 export function ShellLayout() {
   return (
-    <HomeProvider>
-      <View style={styles.root}>
-        <AppBar />
-        <View style={styles.body}>
-          <View style={styles.list}>
-            <HomeContent />
-          </View>
-          <View style={styles.detail}>
-            <Slot />
-          </View>
+    <View style={styles.root}>
+      <AppBar />
+      <View style={styles.body}>
+        <View style={styles.list}>
+          <HomeContent />
+        </View>
+        <View style={styles.detail}>
+          <Slot />
         </View>
       </View>
-    </HomeProvider>
+    </View>
   );
 }
 

@@ -1,16 +1,13 @@
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { StyleSheet } from 'react-native';
 import { colors } from '@/constants/theme';
-import { HomeProvider } from './context/HomeContext';
-import { HomeContent } from './containers/HomeContent';
+import { StyleSheet } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { HomeContent } from '@/modules/home/containers/HomeContent';
 
 export default function HomeScreen() {
   return (
-    <HomeProvider>
-      <SafeAreaView edges={['top']} style={styles.safe}>
-        <HomeContent />
-      </SafeAreaView>
-    </HomeProvider>
+    <SafeAreaView edges={['top']} style={styles.safe}>
+      <HomeContent />
+    </SafeAreaView>
   );
 }
 

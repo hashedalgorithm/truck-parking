@@ -1,26 +1,31 @@
-import { RotateCw } from 'lucide-react-native';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { STATUS_LABELS } from '@/constants/labels';
 import { colors, radii, sizes, spacing, typography } from '@/constants/theme';
 import { useLayout } from '@/hooks/useLayout';
-import { useHome } from '../hooks/useHome';
-import type { LoadState, StatusFilter } from '../types';
+import type { UseQueryResult } from '@tanstack/react-query';
+import { RotateCw } from 'lucide-react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import type { StatusFilter } from '@/modules/home/types';
 
-export function HomeHeader() {
-  const { filter, state, visibleRequests, refresh } = useHome();
+interface HomeHeaderProps {
+  status: UseQueryResult['status'];
+  refetch: () => void;
+  filter: StatusFilter;
+  requestsLength: number;
+}
+export function HomeHeader({ refetch, status, filter, requestsLength }: HomeHeaderProps) {
   const { isWide } = useLayout();
 
   return (
     <View style={styles.row}>
       <View style={styles.titles}>
         <Text style={styles.title}>Parking requests</Text>
-        <Text style={styles.subtitle}>{subtitle(state, filter, visibleRequests.length)}</Text>
+        <Text style={styles.subtitle}>{subtitle(status, filter, requestsLength)}</Text>
       </View>
       <Pressable
         accessibilityLabel="Refresh"
         accessibilityRole="button"
         hitSlop={(sizes.touchTarget - sizes.iconButton) / 2}
-        onPress={refresh}
+        onPress={refetch}
         style={isWide ? styles.refreshWide : styles.refresh}
       >
         <RotateCw size={sizes.iconSm} color={colors.text} />
@@ -30,8 +35,8 @@ export function HomeHeader() {
   );
 }
 
-function subtitle(state: LoadState, filter: StatusFilter, count: number): string {
-  if (state === 'loading') return 'Loading...';
+function subtitle(state: HomeHeaderProps['status'], filter: StatusFilter, count: number): string {
+  if (state === 'pending') return 'Loading...';
   if (state === 'error') return 'Unable to load';
   if (filter === 'all') return `${count} ${count === 1 ? 'request' : 'requests'}`;
   return `${count} ${STATUS_LABELS[filter].toLowerCase()}`;

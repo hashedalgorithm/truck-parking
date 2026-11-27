@@ -1,19 +1,20 @@
-import { TriangleAlert } from 'lucide-react-native';
-import { Button } from '@/components/ui/Button';
 import { StateMessage } from '@/components/StateMessage';
+import { Button } from '@/components/ui/Button';
 import { colors, sizes } from '@/constants/theme';
-import { useHome } from '../hooks/useHome';
+import { TriangleAlert } from 'lucide-react-native';
 
-export function ErrorState() {
-  const { retry } = useHome();
+interface ErrorStateProps {
+  onRetry: () => void;
+}
 
+export function ErrorState({ onRetry }: ErrorStateProps) {
   return (
     <StateMessage
       icon={<TriangleAlert size={sizes.iconLg} color={colors.danger} />}
       iconBackground={colors.dangerBg}
       title="Couldn’t load requests"
       message="Check your connection and try again."
-      action={<Button label="Retry" onPress={retry} />}
+      action={<Button label="Retry" onPress={onRetry} />}
     />
   );
 }

@@ -1,15 +1,28 @@
+import { Separator } from '@/components/ui/Separator';
+import { colors, spacing } from '@/constants/theme';
+import { useLayout } from '@/hooks/useLayout';
 import type { ParkingRequest } from '@truck-parking/shared';
 import { useGlobalSearchParams, useRouter } from 'expo-router';
 import { useCallback } from 'react';
-import { FlatList, type ListRenderItemInfo, RefreshControl, StyleSheet, View } from 'react-native';
-import { colors, spacing } from '@/constants/theme';
-import { useLayout } from '@/hooks/useLayout';
-import { useHome } from '../hooks/useHome';
-import { EmptyState } from './EmptyState';
-import { RequestCard } from './RequestCard';
+import { FlatList, type ListRenderItemInfo, RefreshControl, StyleSheet } from 'react-native';
+import type { StatusFilter } from '@/modules/home/types';
+import { EmptyState } from '@/modules/home/containers/EmptyState';
+import { RequestCard } from '@/modules/home/containers/RequestCard';
+interface RequestListProps {
+  requests: ParkingRequest[];
+  isRefetching: boolean;
+  refetch: () => void;
+  filter: StatusFilter;
+  onShowAll: () => void;
+}
 
-export function RequestList() {
-  const { visibleRequests, refreshing, refresh } = useHome();
+export function RequestList({
+  requests,
+  isRefetching,
+  refetch,
+  filter,
+  onShowAll,
+}: RequestListProps) {
   const router = useRouter();
   const { isWide } = useLayout();
   const { id: selectedId } = useGlobalSearchParams<{ id?: string }>();
@@ -31,24 +44,24 @@ export function RequestList() {
 
   return (
     <FlatList
-      data={visibleRequests}
+      data={requests}
       keyExtractor={(request) => request.id}
       renderItem={renderItem}
       ItemSeparatorComponent={Separator}
-      ListEmptyComponent={EmptyState}
+      ListEmptyComponent={<EmptyState filter={filter} onShowAll={onShowAll} />}
       contentContainerStyle={styles.content}
       refreshControl={
         isWide ? undefined : (
-          <RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.primary} />
+          <RefreshControl
+            refreshing={isRefetching}
+            onRefresh={refetch}
+            tintColor={colors.primary}
+          />
         )
       }
     />
   );
 }
-
-const Separator = () => <View style={styles.separator} />;
-
 const styles = StyleSheet.create({
   content: { paddingTop: spacing.md, paddingHorizontal: spacing.lg, paddingBottom: spacing.xl },
-  separator: { height: spacing.md },
 });

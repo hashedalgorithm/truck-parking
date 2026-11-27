@@ -1,12 +1,16 @@
-import { Inbox } from 'lucide-react-native';
-import { Button } from '@/components/ui/Button';
 import { StateMessage } from '@/components/StateMessage';
+import { Button } from '@/components/ui/Button';
 import { STATUS_LABELS } from '@/constants/labels';
 import { colors, sizes } from '@/constants/theme';
-import { useHome } from '../hooks/useHome';
+import { Inbox } from 'lucide-react-native';
+import type { StatusFilter } from '@/modules/home/types';
 
-export function EmptyState() {
-  const { filter, setFilter } = useHome();
+interface EmptyStateProps {
+  filter: StatusFilter;
+  onShowAll: () => void;
+}
+
+export function EmptyState({ filter, onShowAll }: EmptyStateProps) {
   const filtered = filter !== 'all';
 
   return (
@@ -21,7 +25,7 @@ export function EmptyState() {
       }
       action={
         filtered ? (
-          <Button label="Show all requests" variant="secondary" onPress={() => setFilter('all')} />
+          <Button label="Show all requests" variant="secondary" onPress={onShowAll} />
         ) : null
       }
     />
