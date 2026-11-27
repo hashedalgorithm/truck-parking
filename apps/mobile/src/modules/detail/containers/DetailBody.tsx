@@ -2,14 +2,14 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { Toast } from '@/components/ui/Toast/Toast';
 import { layout, spacing } from '@/constants/theme';
 import { useLayout } from '@/hooks/useLayout';
-import { useDetail } from '../../hooks/useDetail';
-import { ActionBar } from '../ActionBar/ActionBar';
-import { ActionsCard } from '../ActionsCard/ActionsCard';
-import { ApproveSheet } from '../ApproveSheet/ApproveSheet';
-import { ConfirmActionDialog } from '../ConfirmActionDialog/ConfirmActionDialog';
-import { DetailsCard } from '../DetailsCard/DetailsCard';
-import { FinalInfoBox } from '../FinalInfoBox/FinalInfoBox';
-import { StatusBanner } from '../StatusBanner/StatusBanner';
+import { useDetail } from '../hooks/useDetail';
+import { ActionBar } from './ActionBar';
+import { ActionsCard } from './ActionsCard';
+import { ApproveSheet } from './ApproveSheet';
+import { ConfirmActionDialog } from './ConfirmActionDialog';
+import { DetailsCard } from './DetailsCard';
+import { FinalInfoBox } from './FinalInfoBox';
+import { StatusBanner } from './StatusBanner';
 
 export function DetailBody() {
   const { request, allowedActions, toast, dismissToast } = useDetail();

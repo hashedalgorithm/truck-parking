@@ -1,9 +1,9 @@
 import { StyleSheet, View } from 'react-native';
 import { Button } from '@/components/ui/Button/Button';
 import { spacing } from '@/constants/theme';
-import { useDetail } from '../../hooks/useDetail';
-import { actionFor } from '../../utils/actions';
-import { ActionError } from '../ActionError/ActionError';
+import { useDetail } from '../hooks/useDetail';
+import { actionFor } from '../utils/actions';
+import { ActionError } from './ActionError';
 
 export function ActionButtons() {
   const { allowedActions, isUpdating, pendingStatus, failedInput, openAction, submit, dialog } =

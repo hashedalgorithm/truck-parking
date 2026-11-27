@@ -4,9 +4,9 @@ import { useCallback } from 'react';
 import { FlatList, type ListRenderItemInfo, RefreshControl, StyleSheet, View } from 'react-native';
 import { colors, spacing } from '@/constants/theme';
 import { useLayout } from '@/hooks/useLayout';
-import { useHome } from '../../hooks/useHome';
-import { EmptyState } from '../EmptyState/EmptyState';
-import { RequestCard } from '../RequestCard/RequestCard';
+import { useHome } from '../hooks/useHome';
+import { EmptyState } from './EmptyState';
+import { RequestCard } from './RequestCard';
 
 export function RequestList() {
   const { visibleRequests, refreshing, refresh } = useHome();

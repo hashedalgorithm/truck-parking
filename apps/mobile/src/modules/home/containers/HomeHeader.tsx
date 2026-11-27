@@ -3,8 +3,8 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { STATUS_LABELS } from '@/constants/labels';
 import { colors, radii, sizes, spacing, typography } from '@/constants/theme';
 import { useLayout } from '@/hooks/useLayout';
-import { useHome } from '../../hooks/useHome';
-import type { LoadState, StatusFilter } from '../../types';
+import { useHome } from '../hooks/useHome';
+import type { LoadState, StatusFilter } from '../types';
 
 export function HomeHeader() {
   const { filter, state, visibleRequests, refresh } = useHome();

@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/Button/Button';
 import { StateMessage } from '@/components/StateMessage/StateMessage';
 import { STATUS_LABELS } from '@/constants/labels';
 import { colors, sizes } from '@/constants/theme';
-import { useHome } from '../../hooks/useHome';
+import { useHome } from '../hooks/useHome';
 
 export function EmptyState() {
   const { filter, setFilter } = useHome();

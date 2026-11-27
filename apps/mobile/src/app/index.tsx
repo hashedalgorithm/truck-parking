@@ -1,6 +1,6 @@
 import { useLayout } from '@/hooks/useLayout';
 import HomeScreen from '@/modules/home/HomeScreen';
-import { SelectPlaceholder } from '@/modules/shell/containers/SelectPlaceholder/SelectPlaceholder';
+import { SelectPlaceholder } from '@/modules/shell/containers/SelectPlaceholder';
 
 export default function IndexRoute() {
   const { isWide } = useLayout();

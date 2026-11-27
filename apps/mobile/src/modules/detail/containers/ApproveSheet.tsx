@@ -6,8 +6,8 @@ import { Dialog } from '@/components/ui/Dialog/Dialog';
 import { colors, spacing, typography } from '@/constants/theme';
 import { useParkingSpots, useWindowSpots } from '@/hooks/useParkingSpots';
 import { useLayout } from '@/hooks/useLayout';
-import { useDetail } from '../../hooks/useDetail';
-import { SpotPicker } from '../SpotPicker/SpotPicker';
+import { useDetail } from '../hooks/useDetail';
+import { SpotPicker } from './SpotPicker';
 
 const REQUIRED_MESSAGE = 'Select a parking spot.';
 

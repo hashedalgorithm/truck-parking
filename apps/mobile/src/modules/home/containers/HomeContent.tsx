@@ -1,11 +1,11 @@
 import { StyleSheet, View } from 'react-native';
-import { useHome } from '../../hooks/useHome';
-import { ErrorState } from '../ErrorState/ErrorState';
-import { HomeHeader } from '../HomeHeader/HomeHeader';
-import { RefreshErrorBanner } from '../RefreshErrorBanner/RefreshErrorBanner';
-import { RequestList } from '../RequestList/RequestList';
-import { RequestListSkeleton } from '../RequestListSkeleton/RequestListSkeleton';
-import { StatusFilterBar } from '../StatusFilterBar/StatusFilterBar';
+import { useHome } from '../hooks/useHome';
+import { ErrorState } from './ErrorState';
+import { HomeHeader } from './HomeHeader';
+import { RefreshErrorBanner } from './RefreshErrorBanner';
+import { RequestList } from './RequestList';
+import { RequestListSkeleton } from './RequestListSkeleton';
+import { StatusFilterBar } from './StatusFilterBar';
 
 export function HomeContent() {
   const { state, refreshFailed } = useHome();

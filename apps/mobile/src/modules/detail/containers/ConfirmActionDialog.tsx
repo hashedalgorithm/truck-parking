@@ -1,6 +1,6 @@
 import { ConfirmDialog } from '@/components/ConfirmDialog/ConfirmDialog';
 import { useSpotLabel } from '@/hooks/useParkingSpots';
-import { useDetail } from '../../hooks/useDetail';
+import { useDetail } from '../hooks/useDetail';
 
 export function ConfirmActionDialog() {
   const { request, dialog, isUpdating, closeDialog, submit } = useDetail();

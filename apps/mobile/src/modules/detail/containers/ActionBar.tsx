@@ -1,6 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 import { colors, spacing } from '@/constants/theme';
-import { ActionButtons } from '../ActionButtons/ActionButtons';
+import { ActionButtons } from './ActionButtons';
 
 export function ActionBar() {
   return (

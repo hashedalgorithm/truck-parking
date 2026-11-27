@@ -2,11 +2,11 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { StyleSheet } from 'react-native';
 import { isNotFound } from '@/api/errors';
 import { colors } from '@/constants/theme';
-import { DetailBody } from './containers/DetailBody/DetailBody';
-import { DetailError } from './containers/DetailError/DetailError';
-import { DetailHeader } from './containers/DetailHeader/DetailHeader';
-import { DetailNotFound } from './containers/DetailNotFound/DetailNotFound';
-import { DetailSkeleton } from './containers/DetailSkeleton/DetailSkeleton';
+import { DetailBody } from './containers/DetailBody';
+import { DetailError } from './containers/DetailError';
+import { DetailHeader } from './containers/DetailHeader';
+import { DetailNotFound } from './containers/DetailNotFound';
+import { DetailSkeleton } from './containers/DetailSkeleton';
 import { DetailProvider } from './context/DetailContext';
 import { useRequest } from './hooks/useRequest';
 

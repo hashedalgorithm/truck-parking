@@ -2,7 +2,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { StyleSheet } from 'react-native';
 import { colors } from '@/constants/theme';
 import { HomeProvider } from './context/HomeContext';
-import { HomeContent } from './containers/HomeContent/HomeContent';
+import { HomeContent } from './containers/HomeContent';
 
 export default function HomeScreen() {
   return (

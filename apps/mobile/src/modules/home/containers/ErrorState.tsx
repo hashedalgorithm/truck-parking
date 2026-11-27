@@ -2,7 +2,7 @@ import { TriangleAlert } from 'lucide-react-native';
 import { Button } from '@/components/ui/Button/Button';
 import { StateMessage } from '@/components/StateMessage/StateMessage';
 import { colors, sizes } from '@/constants/theme';
-import { useHome } from '../../hooks/useHome';
+import { useHome } from '../hooks/useHome';
 
 export function ErrorState() {
   const { retry } = useHome();

@@ -4,8 +4,8 @@ import { Chip } from '@/components/ui/Chip/Chip';
 import { STATUS_LABELS } from '@/constants/labels';
 import { spacing } from '@/constants/theme';
 import { useLayout } from '@/hooks/useLayout';
-import { useHome } from '../../hooks/useHome';
-import type { StatusFilter } from '../../types';
+import { useHome } from '../hooks/useHome';
+import type { StatusFilter } from '../types';
 
 const FILTERS: { value: StatusFilter; label: string }[] = [
   { value: 'all', label: 'All' },
