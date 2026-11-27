@@ -6,4 +6,8 @@ export default defineConfig([
   globalIgnores(['dist/**', '.expo/**', 'node_modules/**']),
   expoConfig,
   prettier,
+  {
+    files: ['**/*.{ts,tsx}'],
+    rules: { '@typescript-eslint/consistent-type-definitions': ['error', 'type'] },
+  },
 ]);

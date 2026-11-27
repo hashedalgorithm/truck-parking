@@ -50,4 +50,5 @@ The api and mobile scripts build it first automatically; `npm run build` builds 
 ## Conventions
 
 - Lint/format per package: `npm run lint`, `npm run format:check` (each package has its own ESLint flat config and Prettier config).
+- Use `type` aliases, not `interface` (enforced by `@typescript-eslint/consistent-type-definitions` in every package's ESLint config).
 - API tests live next to the code (`src/**/*.test.ts`); the Functions entry glob is `dist/src/routes/*.js`.

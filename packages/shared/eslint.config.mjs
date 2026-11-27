@@ -7,4 +7,7 @@ export default tseslint.config(
   js.configs.recommended,
   ...tseslint.configs.recommended,
   prettier,
+  {
+    rules: { '@typescript-eslint/consistent-type-definitions': ['error', 'type'] },
+  },
 );
