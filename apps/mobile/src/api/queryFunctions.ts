@@ -1,11 +1,10 @@
 import { apiFetch } from '@/api/api';
-import { internalError } from '@/api/errors';
 import { isParkingRequest, isParkingRequestList, isParkingSpotList } from '@/api/guards';
 import { toQueryString, type SpotQuery } from '@/api/spotQuery';
 import type { ParkingRequest, ParkingSpot, UpdateStatusInput } from '@truck-parking/shared';
 
 function expect<T>(body: unknown, guard: (value: unknown) => value is T): T {
-  if (!guard(body)) throw internalError('Unexpected response shape');
+  if (!guard(body)) throw new Error('Unexpected response from the server');
   return body;
 }
 
