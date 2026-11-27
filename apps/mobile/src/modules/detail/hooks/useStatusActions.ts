@@ -1,4 +1,6 @@
+import { requestKeys } from '@/api/queryKeys';
 import { useGetParkingSpots, useUpdateRequestStatus } from '@/api/queries';
+import { useQueryClient } from '@tanstack/react-query';
 import {
   getAllowedTransitions,
   type ParkingRequest,
@@ -16,14 +18,11 @@ export function useStatusActions(request: ParkingRequest) {
     request.id,
   );
   const { data: spots } = useGetParkingSpots();
+  const queryClient = useQueryClient();
   const [dialog, setDialog] = useState<DialogKind | null>(null);
   const [toast, setToast] = useState<ToastState | null>(null);
 
   const allowedActions = getAllowedTransitions(request.status);
-  if (dialog === 'approve' && !allowedActions.includes('approved')) {
-    setDialog(null);
-    if (isError) setToast({ tone: 'error', message: error.message });
-  }
 
   const submit = useCallback(
     (input: UpdateStatusInput) => {
@@ -38,9 +37,17 @@ export function useStatusActions(request: ParkingRequest) {
           setDialog(null);
           setToast({ tone: 'error', message: failure.message });
         },
+        onSettled: (_updated, failure, failed) => {
+          if (!failure || failed.status !== 'approved') return;
+          const fresh = queryClient.getQueryData<ParkingRequest>(requestKeys.detail(request.id));
+          if (!fresh || getAllowedTransitions(fresh.status).includes('approved')) return;
+          setDialog(null);
+          setToast({ tone: 'error', message: failure.message });
+          reset();
+        },
       });
     },
-    [mutate, spots],
+    [mutate, reset, spots, queryClient, request.id],
   );
 
   const openAction = (target: ParkingRequestStatus) => {

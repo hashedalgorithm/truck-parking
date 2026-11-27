@@ -48,10 +48,11 @@ export function useUpdateRequestStatus(id: string) {
         list?.map((request) => (request.id === id ? updated : request)),
       );
     },
-    onSettled: () => {
-      void queryClient.invalidateQueries({ queryKey: requestKeys.detail(id) });
-      void queryClient.invalidateQueries({ queryKey: requestKeys.list() });
-      void queryClient.invalidateQueries({ queryKey: spotKeys.all });
-    },
+    onSettled: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: requestKeys.detail(id) }),
+        queryClient.invalidateQueries({ queryKey: requestKeys.list() }),
+        queryClient.invalidateQueries({ queryKey: spotKeys.all }),
+      ]),
   });
 }
