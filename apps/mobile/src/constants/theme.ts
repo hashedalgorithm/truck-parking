@@ -15,6 +15,7 @@ export const colors = {
   disabled: '#C9D1DA',
   skeleton: '#E3E8ED',
   onPrimary: '#FFFFFF',
+  scrim: 'rgba(20, 32, 43, 0.4)',
 } as const;
 
 export const statusColors: Record<ParkingRequestStatus, { bg: string; text: string }> = {
@@ -27,14 +28,33 @@ export const statusColors: Record<ParkingRequestStatus, { bg: string; text: stri
 
 export const spacing = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 } as const;
 
-export const radii = { pill: 999, card: 12, control: 8 } as const;
+export const radii = { pill: 999, card: 12, control: 8, tag: 6 } as const;
 
-export const controlHeight = 48;
+export const sizes = {
+  control: 48,
+  touchTarget: 48,
+  chip: 36,
+  iconButton: 44,
+  iconSm: 20,
+  iconLg: 32,
+  stateGlyph: 72,
+} as const;
+
+export const fonts = {
+  regular: 'Inter_400Regular',
+  medium: 'Inter_500Medium',
+  semibold: 'Inter_600SemiBold',
+  bold: 'Inter_700Bold',
+} as const;
 
 export const typography = {
-  display: { fontSize: 24, fontWeight: '700' },
-  heading: { fontSize: 20, fontWeight: '600' },
-  body: { fontSize: 16, fontWeight: '400' },
-  label: { fontSize: 14, fontWeight: '500' },
-  caption: { fontSize: 13, fontWeight: '400' },
+  display: { fontFamily: fonts.bold, fontSize: 24, lineHeight: 32 },
+  heading: { fontFamily: fonts.semibold, fontSize: 20, lineHeight: 28 },
+  body: { fontFamily: fonts.regular, fontSize: 16, lineHeight: 22 },
+  bodyStrong: { fontFamily: fonts.semibold, fontSize: 16, lineHeight: 22 },
+  label: { fontFamily: fonts.medium, fontSize: 14, lineHeight: 20 },
+  labelStrong: { fontFamily: fonts.semibold, fontSize: 14, lineHeight: 20 },
+  labelBold: { fontFamily: fonts.bold, fontSize: 14, lineHeight: 20 },
+  meta: { fontFamily: fonts.regular, fontSize: 14, lineHeight: 20 },
+  caption: { fontFamily: fonts.regular, fontSize: 13, lineHeight: 18 },
 } as const;
