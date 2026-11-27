@@ -14,10 +14,12 @@ Base URL `http://localhost:7071/api`. JSON in, JSON out. No auth.
 
 Types come from `@truck-parking/shared`. There is no general edit endpoint.
 
+`GET /requests` is ordered by `requestedFrom` ascending.
+
 ## Create
 
 - Required: `driverName`, `licensePlate`, `truckType` (`solo` | `semi` | `tanker`), `requestedFrom`, `requestedUntil`.
-- Optional: `note`.
+- Optional: `note`; an empty note is accepted and stored as an empty string.
 - `requestedFrom` / `requestedUntil`: ISO 8601 strings; `requestedUntil` must be later than `requestedFrom`.
 - `id` (`parking_<uuid>`) and `status` (`pending`) are server-set; any client value is rejected.
 

@@ -8,7 +8,7 @@ Monorepo for a truck parking request manager: Azure Functions API, Expo mobile a
 - Azure Functions Core Tools v4 is installed as a devDependency of `apps/api` (downloaded on `npm install`).
   If the ~600MB download is interrupted, `func` will be missing; run `npm rebuild azure-functions-core-tools` to retry, or install it manually: https://learn.microsoft.com/azure/azure-functions/functions-run-local
 - Mobile native: Expo Go on a device, or Xcode / Android Studio for simulators
-- No Azure account or storage emulator needed for the health endpoint (`AzureWebJobsStorage` is empty).
+- No Azure account or storage emulator needed for the API (`AzureWebJobsStorage` is empty).
 
 ## Install
 
@@ -32,7 +32,7 @@ npm run dev:web      # browser
 npm run dev:mobile   # Expo dev server; press i / a, or scan the QR code with Expo Go
 ```
 
-Other: `npm test`, `npm run typecheck`, `npm run format`.
+Other: `npm test`, `npm run typecheck`, `npm run lint`, `npm run format`, `npm run format:check`, `npm run build`.
 
 ## Layout
 
@@ -74,7 +74,7 @@ routes -> middleware (withErrorHandling) -> services -> domain + repositories
 - `domain`: pure rules (transitions, time window).
 - `repositories`: `ParkingRequestRepository` type with an in-memory implementation, wired once in `lib/container.ts` so persistence is replaceable.
 - `middleware`: maps typed errors to HTTP responses; unknown errors become a logged 500 with no internals leaked.
-- `packages/shared`: types, error codes and the status transition table. The API enforces it and the app uses `getAllowedTransitions` to show only valid actions, so both sides share one rule set.
+- `packages/shared`: types, error codes and the status transition table. The API enforces it and the app will use `getAllowedTransitions` to show only valid actions, so both sides share one rule set.
 
 ## Assumptions and trade-offs
 
