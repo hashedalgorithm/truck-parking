@@ -32,6 +32,7 @@ export const radii = { pill: 999, card: 12, control: 8, tag: 6 } as const;
 
 export const sizes = {
   control: 48,
+  buttonMinWidth: 160,
   touchTarget: 48,
   chip: 36,
   iconButton: 44,

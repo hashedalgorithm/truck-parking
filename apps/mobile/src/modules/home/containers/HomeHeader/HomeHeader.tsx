@@ -1,4 +1,4 @@
-import { RefreshCw } from 'lucide-react-native';
+import { RotateCw } from 'lucide-react-native';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { STATUS_LABELS } from '@/constants/labels';
 import { colors, sizes, spacing, typography } from '@/constants/theme';
@@ -21,7 +21,7 @@ export function HomeHeader() {
         onPress={refresh}
         style={styles.refresh}
       >
-        <RefreshCw size={sizes.iconSm} color={colors.text} />
+        <RotateCw size={sizes.iconSm} color={colors.text} />
       </Pressable>
     </View>
   );

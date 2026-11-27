@@ -29,6 +29,7 @@ export function Button({ label, onPress, variant = 'primary' }: ButtonProps) {
 const styles = StyleSheet.create({
   base: {
     height: sizes.control,
+    minWidth: sizes.buttonMinWidth,
     paddingHorizontal: spacing.xl,
     borderRadius: radii.control,
     alignItems: 'center',
