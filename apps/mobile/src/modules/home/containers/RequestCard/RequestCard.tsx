@@ -1,4 +1,5 @@
 import type { ParkingRequest } from '@truck-parking/shared';
+import { memo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { StatusBadge } from '@/components/StatusBadge/StatusBadge';
 import { TRUCK_TYPE_LABELS } from '@/constants/labels';
@@ -10,7 +11,7 @@ type RequestCardProps = {
   onPress?: (id: string) => void;
 };
 
-export function RequestCard({ request, onPress }: RequestCardProps) {
+export const RequestCard = memo(function RequestCard({ request, onPress }: RequestCardProps) {
   const { id, driverName, licensePlate, truckType, parkingSpotId, status } = request;
 
   return (
@@ -36,7 +37,7 @@ export function RequestCard({ request, onPress }: RequestCardProps) {
       </Text>
     </Pressable>
   );
-}
+});
 
 const styles = StyleSheet.create({
   card: {
@@ -54,12 +55,12 @@ const styles = StyleSheet.create({
     backgroundColor: colors.bg,
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: 6,
+    borderRadius: radii.tag,
     paddingHorizontal: spacing.sm,
     paddingVertical: spacing.xs,
   },
-  plateText: { ...typography.label, fontSize: 15, fontWeight: '700', color: colors.text },
-  truck: { ...typography.label, fontWeight: '400', color: colors.text2 },
-  spot: { ...typography.label, fontWeight: '600', color: colors.text2 },
-  time: { ...typography.label, fontWeight: '400', color: colors.text2 },
+  plateText: { ...typography.labelBold, color: colors.text },
+  truck: { ...typography.meta, color: colors.text2 },
+  spot: { ...typography.labelStrong, color: colors.text2 },
+  time: { ...typography.meta, color: colors.text2 },
 });

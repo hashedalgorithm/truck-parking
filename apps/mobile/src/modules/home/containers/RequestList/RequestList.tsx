@@ -1,4 +1,5 @@
-import { FlatList, RefreshControl, StyleSheet, View } from 'react-native';
+import type { ParkingRequest } from '@truck-parking/shared';
+import { FlatList, type ListRenderItemInfo, RefreshControl, StyleSheet, View } from 'react-native';
 import { colors, spacing } from '@/constants/theme';
 import { useHome } from '../../hooks/useHome';
 import { EmptyState } from '../EmptyState/EmptyState';
@@ -11,7 +12,7 @@ export function RequestList() {
     <FlatList
       data={visibleRequests}
       keyExtractor={(request) => request.id}
-      renderItem={({ item }) => <RequestCard request={item} />}
+      renderItem={renderItem}
       ItemSeparatorComponent={Separator}
       ListEmptyComponent={EmptyState}
       contentContainerStyle={styles.content}
@@ -21,6 +22,8 @@ export function RequestList() {
     />
   );
 }
+
+const renderItem = ({ item }: ListRenderItemInfo<ParkingRequest>) => <RequestCard request={item} />;
 
 const Separator = () => <View style={styles.separator} />;
 

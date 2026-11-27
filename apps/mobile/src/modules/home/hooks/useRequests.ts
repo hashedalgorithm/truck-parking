@@ -7,6 +7,7 @@ export function useRequests() {
   const [requests, setRequests] = useState<ParkingRequest[]>([]);
   const [state, setState] = useState<LoadState>('loading');
   const [refreshing, setRefreshing] = useState(false);
+  const [refreshFailed, setRefreshFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
@@ -16,8 +17,13 @@ export function useRequests() {
         if (!active) return;
         setRequests(result);
         setState('success');
+        setRefreshFailed(false);
       })
-      .catch(() => active && setState('error'))
+      .catch(() => {
+        if (!active) return;
+        setState((current) => (current === 'success' ? current : 'error'));
+        setRefreshFailed(true);
+      })
       .finally(() => active && setRefreshing(false));
     return () => {
       active = false;
@@ -26,13 +32,15 @@ export function useRequests() {
 
   const refresh = useCallback(() => {
     setRefreshing(true);
+    setRefreshFailed(false);
     setAttempt((n) => n + 1);
   }, []);
 
   const retry = useCallback(() => {
     setState('loading');
+    setRefreshFailed(false);
     setAttempt((n) => n + 1);
   }, []);
 
-  return { requests, state, refreshing, refresh, retry };
+  return { requests, state, refreshing, refreshFailed, refresh, retry };
 }

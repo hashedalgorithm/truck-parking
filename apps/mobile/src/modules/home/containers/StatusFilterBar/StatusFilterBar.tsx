@@ -1,6 +1,6 @@
 import { PARKING_REQUEST_STATUSES } from '@truck-parking/shared';
 import { ScrollView, StyleSheet } from 'react-native';
-import { Chip } from '@/components/ui/Chip';
+import { Chip } from '@/components/ui/Chip/Chip';
 import { STATUS_LABELS } from '@/constants/labels';
 import { spacing } from '@/constants/theme';
 import { useHome } from '../../hooks/useHome';

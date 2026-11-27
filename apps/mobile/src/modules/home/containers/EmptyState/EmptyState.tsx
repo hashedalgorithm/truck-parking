@@ -1,20 +1,19 @@
-import { Button } from '@/components/ui/Button';
+import { Inbox } from 'lucide-react-native';
+import { Button } from '@/components/ui/Button/Button';
+import { StateMessage } from '@/components/StateMessage/StateMessage';
 import { STATUS_LABELS } from '@/constants/labels';
-import { colors } from '@/constants/theme';
+import { colors, sizes } from '@/constants/theme';
 import { useHome } from '../../hooks/useHome';
-import { StateMessage } from '../StateMessage/StateMessage';
 
 export function EmptyState() {
   const { filter, setFilter } = useHome();
   const filtered = filter !== 'all';
-  const name = filtered ? STATUS_LABELS[filter].toLowerCase() : '';
 
   return (
     <StateMessage
-      glyph={filtered ? STATUS_LABELS[filter].charAt(0) : '–'}
-      glyphColor={colors.primary}
-      glyphBackground={colors.primaryBg}
-      title={filtered ? `No ${name} requests` : 'No requests yet'}
+      icon={<Inbox size={sizes.iconLg} color={colors.primary} />}
+      iconBackground={colors.primaryBg}
+      title={filtered ? `No ${STATUS_LABELS[filter].toLowerCase()} requests` : 'No requests yet'}
       message={
         filtered
           ? 'Nothing to review right now. Pull down to refresh or try another filter.'

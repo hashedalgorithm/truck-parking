@@ -1,6 +1,7 @@
+import { RefreshCw } from 'lucide-react-native';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { STATUS_LABELS } from '@/constants/labels';
-import { colors, spacing, typography } from '@/constants/theme';
+import { colors, sizes, spacing, typography } from '@/constants/theme';
 import { useHome } from '../../hooks/useHome';
 import type { LoadState, StatusFilter } from '../../types';
 
@@ -16,10 +17,11 @@ export function HomeHeader() {
       <Pressable
         accessibilityLabel="Refresh"
         accessibilityRole="button"
+        hitSlop={(sizes.touchTarget - sizes.iconButton) / 2}
         onPress={refresh}
         style={styles.refresh}
       >
-        <Text style={styles.refreshIcon}>↻</Text>
+        <RefreshCw size={sizes.iconSm} color={colors.text} />
       </Pressable>
     </View>
   );
@@ -44,14 +46,13 @@ const styles = StyleSheet.create({
   title: { ...typography.display, color: colors.text },
   subtitle: { ...typography.body, color: colors.text2, marginTop: spacing.xs },
   refresh: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
+    width: sizes.iconButton,
+    height: sizes.iconButton,
+    borderRadius: sizes.iconButton / 2,
     borderWidth: 1,
     borderColor: colors.border,
     backgroundColor: colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  refreshIcon: { fontSize: 22, color: colors.text },
 });

@@ -9,6 +9,7 @@ export type HomeContextValue = {
   visibleRequests: ParkingRequest[];
   state: LoadState;
   refreshing: boolean;
+  refreshFailed: boolean;
   refresh: () => void;
   retry: () => void;
 };
@@ -17,7 +18,7 @@ export const HomeContext = createContext<HomeContextValue | null>(null);
 
 export function HomeProvider({ children }: { children: ReactNode }) {
   const [filter, setFilter] = useState<StatusFilter>('all');
-  const { requests, state, refreshing, refresh, retry } = useRequests();
+  const { requests, state, refreshing, refreshFailed, refresh, retry } = useRequests();
 
   const value = useMemo(
     () => ({
@@ -27,10 +28,11 @@ export function HomeProvider({ children }: { children: ReactNode }) {
         filter === 'all' ? requests : requests.filter((request) => request.status === filter),
       state,
       refreshing,
+      refreshFailed,
       refresh,
       retry,
     }),
-    [filter, requests, state, refreshing, refresh, retry],
+    [filter, requests, state, refreshing, refreshFailed, refresh, retry],
   );
 
   return <HomeContext.Provider value={value}>{children}</HomeContext.Provider>;
