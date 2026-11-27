@@ -4,7 +4,7 @@ import { BottomSheet } from '@/components/ui/BottomSheet/BottomSheet';
 import { Button } from '@/components/ui/Button/Button';
 import { Dialog } from '@/components/ui/Dialog/Dialog';
 import { colors, spacing, typography } from '@/constants/theme';
-import { useParkingSpots } from '@/hooks/useParkingSpots';
+import { useParkingSpots, useWindowSpots } from '@/hooks/useParkingSpots';
 import { useLayout } from '@/hooks/useLayout';
 import { useDetail } from '../../hooks/useDetail';
 import { SpotPicker } from '../SpotPicker/SpotPicker';
@@ -15,9 +15,15 @@ export function ApproveSheet() {
   const { request, dialog, isUpdating, spotError, closeDialog, submit } = useDetail();
   const { isWide } = useLayout();
   const Surface = isWide ? Dialog : BottomSheet;
-  const { data: spots } = useParkingSpots();
+  const { data: allSpots } = useParkingSpots();
+  const [zone, setZone] = useState<string>();
+  const windowSpots = useWindowSpots(
+    { from: request.requestedFrom, until: request.requestedUntil, zone },
+    dialog === 'approve',
+  );
+  const zones = [...new Set((allSpots ?? []).map((spot) => spot.zone))].sort();
   const [pickedId, setPickedId] = useState<string>();
-  const spotId = spots?.some((spot) => spot.id === pickedId && spot.available)
+  const spotId = windowSpots.data?.some((spot) => spot.id === pickedId && spot.available)
     ? pickedId
     : undefined;
   const [error, setError] = useState<string>();
@@ -29,6 +35,7 @@ export function ApproveSheet() {
 
   const close = () => {
     setPickedId(undefined);
+    setZone(undefined);
     setError(undefined);
     closeDialog();
   };
@@ -45,7 +52,18 @@ export function ApproveSheet() {
         Choose a parking spot for {request.driverName} ({request.licensePlate}). It is required to
         approve.
       </Text>
-      <SpotPicker selectedId={spotId} onSelect={select} error={error ?? spotError} />
+      <SpotPicker
+        spots={windowSpots.data}
+        isPending={windowSpots.isPending}
+        isError={windowSpots.isError}
+        onRetry={() => void windowSpots.refetch()}
+        zones={zones}
+        zone={zone}
+        onZoneChange={setZone}
+        selectedId={spotId}
+        onSelect={select}
+        error={error ?? spotError}
+      />
       <View style={styles.actions}>
         <Button label="Cancel" variant="secondary" onPress={close} style={styles.action} />
         <Button label="Approve" loading={isUpdating} onPress={confirm} style={styles.action} />

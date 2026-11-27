@@ -17,7 +17,7 @@ export function useUpdateStatus(id: string) {
     onSettled: () => {
       void queryClient.invalidateQueries({ queryKey: requestKeys.detail(id) });
       void queryClient.invalidateQueries({ queryKey: requestKeys.list() });
-      void queryClient.invalidateQueries({ queryKey: spotKeys.list() });
+      void queryClient.invalidateQueries({ queryKey: spotKeys.all });
     },
   });
 }
