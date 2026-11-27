@@ -5,6 +5,6 @@ export async function readJsonBody(request: HttpRequest): Promise<unknown> {
   try {
     return await request.json();
   } catch {
-    throw new ValidationError('Body must be valid JSON');
+    throw new ValidationError('Request body must be valid JSON');
   }
 }

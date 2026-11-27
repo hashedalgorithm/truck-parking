@@ -36,7 +36,7 @@ export function createParkingRequestService(
 
   async function get(id: string): Promise<ParkingRequest> {
     const request = await repository.findById(id);
-    if (!request) throw new NotFoundError(id);
+    if (!request) throw new NotFoundError();
     return request;
   }
 
@@ -60,17 +60,15 @@ export function createParkingRequestService(
       statusLock.run(async () => {
         const updated = applyStatusChange(await get(id), change);
         if (change.status === 'approved') {
-          if (!(await spots.findById(change.parkingSpotId))) {
-            throw new ValidationError('Unknown parking spot', [
-              {
-                path: 'parkingSpotId',
-                message: `Parking spot '${change.parkingSpotId}' does not exist`,
-              },
+          const spot = await spots.findById(change.parkingSpotId);
+          if (!spot) {
+            throw new ValidationError('Parking spot not found', [
+              { path: 'parkingSpotId', message: 'Parking spot not found' },
             ]);
           }
           assertSpotFree(
             await reservations.findAll(),
-            change.parkingSpotId,
+            spot,
             { from: updated.requestedFrom, until: updated.requestedUntil },
             id,
           );
@@ -84,7 +82,7 @@ export function createParkingRequestService(
       }),
     remove: (id: string) =>
       statusLock.run(async () => {
-        if (!(await repository.delete(id))) throw new NotFoundError(id);
+        if (!(await repository.delete(id))) throw new NotFoundError();
         await reservations.deleteByRequestId(id);
       }),
   };

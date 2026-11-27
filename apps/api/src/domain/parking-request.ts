@@ -12,8 +12,8 @@ export function buildParkingRequest(
   createdAt: string,
 ): ParkingRequest {
   if (Date.parse(input.requestedUntil) <= Date.parse(input.requestedFrom)) {
-    throw new ValidationError('requestedUntil must be later than requestedFrom', [
-      { path: 'requestedUntil', message: 'Must be later than requestedFrom' },
+    throw new ValidationError('Requested until must be later than requested from', [
+      { path: 'requestedUntil', message: 'Requested until must be later than requested from' },
     ]);
   }
   return { ...input, id, status: 'pending', createdAt };

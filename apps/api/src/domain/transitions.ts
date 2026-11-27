@@ -1,8 +1,17 @@
-import { canTransition, type ParkingRequestStatus } from '@truck-parking/shared';
+import {
+  canTransition,
+  getAllowedTransitions,
+  type ParkingRequestStatus,
+} from '@truck-parking/shared';
 import { InvalidTransitionError } from '../errors';
 
+const humanize = (status: string) => status.replace(/_/g, ' ');
+
 export function assertTransition(from: ParkingRequestStatus, to: ParkingRequestStatus): void {
-  if (!canTransition(from, to)) {
-    throw new InvalidTransitionError(`Cannot change status from '${from}' to '${to}'`);
-  }
+  if (canTransition(from, to)) return;
+  throw new InvalidTransitionError(
+    getAllowedTransitions(from).length === 0
+      ? `This request is closed (${humanize(from)}) and can no longer change`
+      : `Cannot change status from ${humanize(from)} to ${humanize(to)}`,
+  );
 }

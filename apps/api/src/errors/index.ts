@@ -10,15 +10,15 @@ export class ValidationError extends Error {
 }
 
 export class NotFoundError extends Error {
-  constructor(id: string) {
-    super(`Parking request '${id}' not found`);
+  constructor(message = 'Parking request not found') {
+    super(message);
   }
 }
 
 export class InvalidTransitionError extends Error {}
 
 export class SpotUnavailableError extends Error {
-  constructor(spotId: string) {
-    super(`Parking spot '${spotId}' is already assigned`);
+  constructor(spotLabel: string) {
+    super(`Spot ${spotLabel} is already reserved for part of this time window`);
   }
 }

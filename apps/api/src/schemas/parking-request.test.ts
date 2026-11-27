@@ -48,3 +48,53 @@ describe('updateStatusSchema', () => {
     expect(() => parseInput(updateStatusSchema, { status: 'done' })).toThrow(ValidationError);
   });
 });
+
+describe('validation messages', () => {
+  const messageFor = (schema: Parameters<typeof parseInput>[0], body: unknown) => {
+    try {
+      parseInput(schema, body);
+    } catch (error) {
+      return error instanceof ValidationError ? error : undefined;
+    }
+    return undefined;
+  };
+
+  it.each([
+    [{ ...valid, driverName: undefined }, 'Driver name is required'],
+    [{ ...valid, licensePlate: '  ' }, 'License plate is required'],
+    [{ ...valid, truckType: undefined }, 'Truck type is required'],
+    [{ ...valid, driverName: 5 }, 'Driver name must be text'],
+    [{ ...valid, truckType: 'van' }, 'Truck type must be one of: solo, semi, tanker'],
+    [
+      { ...valid, requestedFrom: 'tomorrow' },
+      'Requested from must be a valid ISO 8601 date and time',
+    ],
+    [{ ...valid, id: 'x', status: 'approved' }, 'Id, Status cannot be set'],
+    ['nope', 'Request body must be a JSON object'],
+  ])('create: %j -> %s', (body, message) => {
+    expect(messageFor(createParkingRequestSchema, body)?.message).toBe(message);
+  });
+
+  it.each([
+    [{ status: 'approved' }, 'Select a parking spot to approve this request'],
+    [
+      { status: 'done' },
+      'Status must be one of: pending, approved, rejected, checked in, checked out',
+    ],
+    [{ status: 'rejected', parkingSpotId: 'a' }, 'Parking spot cannot be set'],
+  ])('status: %j -> %s', (body, message) => {
+    expect(messageFor(updateStatusSchema, body)?.message).toBe(message);
+  });
+
+  it('lists every problem in details and summarizes the first', () => {
+    const error = messageFor(createParkingRequestSchema, { driverName: '', licensePlate: '' });
+    expect(error?.message).toBe('Driver name is required');
+    expect(error?.details?.map((d) => d.path)).toEqual([
+      'driverName',
+      'licensePlate',
+      'truckType',
+      'requestedFrom',
+      'requestedUntil',
+    ]);
+  });
+});

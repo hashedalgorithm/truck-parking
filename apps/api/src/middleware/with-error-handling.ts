@@ -27,7 +27,7 @@ function toErrorResponse(error: unknown): HttpResponseInit & { jsonBody: ApiErro
   }
   return {
     status: 500,
-    jsonBody: { code: 'INTERNAL_ERROR', message: 'Internal server error' },
+    jsonBody: { code: 'INTERNAL_ERROR', message: 'Something went wrong. Please try again.' },
   };
 }
 

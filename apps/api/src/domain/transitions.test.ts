@@ -23,3 +23,26 @@ describe('assertTransition', () => {
     expect(() => assertTransition(from, to)).toThrow(InvalidTransitionError);
   });
 });
+
+describe('assertTransition messages', () => {
+  const messageOf = (from: ParkingRequestStatus, to: ParkingRequestStatus) => {
+    try {
+      assertTransition(from, to);
+    } catch (error) {
+      return error instanceof Error ? error.message : undefined;
+    }
+    return undefined;
+  };
+
+  it('describes a forbidden step', () => {
+    expect(messageOf('pending', 'checked_in')).toBe(
+      'Cannot change status from pending to checked in',
+    );
+  });
+
+  it('says a final request is closed', () => {
+    expect(messageOf('checked_out', 'pending')).toBe(
+      'This request is closed (checked out) and can no longer change',
+    );
+  });
+});

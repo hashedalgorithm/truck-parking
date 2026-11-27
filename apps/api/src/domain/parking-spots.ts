@@ -16,9 +16,11 @@ export function withAvailability(
 
 export function assertSpotFree(
   reservations: SpotReservation[],
-  spotId: string,
+  spot: StoredParkingSpot,
   window: TimeWindow,
   requestId: string,
 ): void {
-  if (!isSpotFree(reservations, spotId, window, requestId)) throw new SpotUnavailableError(spotId);
+  if (!isSpotFree(reservations, spot.id, window, requestId)) {
+    throw new SpotUnavailableError(spot.label);
+  }
 }

@@ -10,11 +10,11 @@ export const spotQuerySchema = z
     available: z.enum(['true', 'false']).optional(),
   })
   .refine((q) => (q.from === undefined) === (q.until === undefined), {
-    message: 'from and until must be provided together',
+    message: 'Provide both from and until, or neither',
     path: ['from'],
   })
   .refine((q) => !q.from || !q.until || Date.parse(q.until) > Date.parse(q.from), {
-    message: 'until must be later than from',
+    message: 'Until must be later than from',
     path: ['until'],
   })
   .transform(({ from, until, zone, available }) => ({

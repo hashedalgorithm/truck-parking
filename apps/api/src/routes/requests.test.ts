@@ -58,7 +58,7 @@ describe('request routes', () => {
   it('GET unknown id returns 404 NOT_FOUND', async () => {
     const res = await handlers.get(fakeRequest({ params: { id: 'nope' } }), context);
     expect(res.status).toBe(404);
-    expect(res.jsonBody).toMatchObject({ code: 'NOT_FOUND' });
+    expect(res.jsonBody).toEqual({ code: 'NOT_FOUND', message: 'Parking request not found' });
   });
 
   it('POST creates and returns 201', async () => {
@@ -79,6 +79,7 @@ describe('request routes', () => {
   it('POST malformed JSON returns 400', async () => {
     const res = await handlers.create(fakeRequest({ rawBody: '{oops' }), context);
     expect(res.status).toBe(400);
+    expect(res.jsonBody).toMatchObject({ message: 'Request body must be valid JSON' });
   });
 
   it('POST with requestedUntil before requestedFrom returns 400', async () => {
@@ -111,7 +112,10 @@ describe('request routes', () => {
       context,
     );
     expect(res.status).toBe(400);
-    expect(res.jsonBody).toMatchObject({ code: 'VALIDATION_ERROR' });
+    expect(res.jsonBody).toMatchObject({
+      code: 'VALIDATION_ERROR',
+      message: 'Parking spot not found',
+    });
   });
 
   it('PATCH approve with a held spot returns 409 SPOT_UNAVAILABLE', async () => {
@@ -135,7 +139,10 @@ describe('request routes', () => {
       context,
     );
     expect(res.status).toBe(409);
-    expect(res.jsonBody).toMatchObject({ code: 'SPOT_UNAVAILABLE' });
+    expect(res.jsonBody).toEqual({
+      code: 'SPOT_UNAVAILABLE',
+      message: 'Spot B-01 is already reserved for part of this time window',
+    });
   });
 
   it('POST with a client-set createdAt returns 400', async () => {
@@ -152,6 +159,9 @@ describe('request routes', () => {
       context,
     );
     expect(res.status).toBe(400);
+    expect(res.jsonBody).toMatchObject({
+      message: 'Select a parking spot to approve this request',
+    });
   });
 
   it('PATCH unknown id returns 404', async () => {
@@ -168,6 +178,9 @@ describe('request routes', () => {
       context,
     );
     expect(res.status).toBe(409);
+    expect(res.jsonBody).toMatchObject({
+      message: 'This request is closed (rejected) and can no longer change',
+    });
   });
 
   it('PATCH with a parkingSpotId on a non-approve status returns 400', async () => {
@@ -199,7 +212,10 @@ describe('request routes', () => {
       context,
     );
     expect(res.status).toBe(409);
-    expect(res.jsonBody).toMatchObject({ code: 'INVALID_TRANSITION' });
+    expect(res.jsonBody).toEqual({
+      code: 'INVALID_TRANSITION',
+      message: 'Cannot change status from pending to checked out',
+    });
   });
 
   it('DELETE returns 204, then 404', async () => {
@@ -221,6 +237,9 @@ describe('request routes', () => {
     });
     const res = await broken.list(fakeRequest({}), context);
     expect(res.status).toBe(500);
-    expect(res.jsonBody).toEqual({ code: 'INTERNAL_ERROR', message: 'Internal server error' });
+    expect(res.jsonBody).toEqual({
+      code: 'INTERNAL_ERROR',
+      message: 'Something went wrong. Please try again.',
+    });
   });
 });
