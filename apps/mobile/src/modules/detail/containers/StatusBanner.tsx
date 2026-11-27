@@ -3,7 +3,9 @@ import { StyleSheet, Text, View } from 'react-native';
 import { STATUS_DESCRIPTIONS, STATUS_LABELS } from '@/constants/labels';
 import { radii, spacing, statusColors, typography } from '@/constants/theme';
 
-type StatusBannerProps = { status: ParkingRequestStatus };
+interface StatusBannerProps {
+  status: ParkingRequestStatus;
+}
 
 export function StatusBanner({ status }: StatusBannerProps) {
   const { bg, text } = statusColors[status];

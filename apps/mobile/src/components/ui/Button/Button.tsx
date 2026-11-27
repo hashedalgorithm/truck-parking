@@ -10,14 +10,14 @@ import { colors, radii, sizes, spacing, typography } from '@/constants/theme';
 
 type Variant = 'primary' | 'secondary' | 'danger' | 'dangerOutline';
 
-type ButtonProps = {
+interface ButtonProps {
   label: string;
   onPress: () => void;
   variant?: Variant;
   loading?: boolean;
   disabled?: boolean;
   style?: StyleProp<ViewStyle>;
-};
+}
 
 const VARIANTS: Record<Variant, { container: ViewStyle; text: string }> = {
   primary: { container: { backgroundColor: colors.primary }, text: colors.onPrimary },

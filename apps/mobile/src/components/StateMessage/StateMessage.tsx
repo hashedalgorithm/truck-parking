@@ -2,13 +2,13 @@ import type { ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { colors, sizes, spacing, typography } from '@/constants/theme';
 
-type StateMessageProps = {
+interface StateMessageProps {
   icon: ReactNode;
   iconBackground: string;
   title: string;
   message: string;
   action: ReactNode;
-};
+}
 
 export function StateMessage({ icon, iconBackground, title, message, action }: StateMessageProps) {
   return (

@@ -4,10 +4,10 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { colors, radii, sizes, spacing, typography } from '@/constants/theme';
 import { actionFor } from '../utils/actions';
 
-type ActionErrorProps = {
+interface ActionErrorProps {
   input: UpdateStatusInput;
   onRetry: (input: UpdateStatusInput) => void;
-};
+}
 
 export function ActionError({ input, onRetry }: ActionErrorProps) {
   return (

@@ -1,11 +1,11 @@
 import { Pressable, StyleSheet, Text } from 'react-native';
 import { colors, radii, sizes, spacing, typography } from '@/constants/theme';
 
-type ChipProps = {
+interface ChipProps {
   label: string;
   selected: boolean;
   onPress: () => void;
-};
+}
 
 const HIT_SLOP = {
   top: (sizes.touchTarget - sizes.chip) / 2,

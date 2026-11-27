@@ -3,22 +3,15 @@ import type { ParkingRequest } from '@truck-parking/shared';
 import { createContext, useMemo, useState, type ReactNode } from 'react';
 import { listRequests } from '@/api/requests';
 import { requestKeys } from '@/api/queryKeys';
-import type { LoadState, StatusFilter } from '../types';
-
-export type HomeContextValue = {
-  filter: StatusFilter;
-  setFilter: (filter: StatusFilter) => void;
-  visibleRequests: ParkingRequest[];
-  state: LoadState;
-  refreshing: boolean;
-  refreshFailed: boolean;
-  refresh: () => void;
-  retry: () => void;
-};
+import type { HomeContextValue, LoadState, StatusFilter } from '../types';
 
 export const HomeContext = createContext<HomeContextValue | null>(null);
 
-export function HomeProvider({ children }: { children: ReactNode }) {
+interface HomeProviderProps {
+  children: ReactNode;
+}
+
+export function HomeProvider({ children }: HomeProviderProps) {
   const [filter, setFilter] = useState<StatusFilter>('all');
   const { data, isPending, isError, isRefetching, isRefetchError, refetch } = useQuery({
     queryKey: requestKeys.list(),

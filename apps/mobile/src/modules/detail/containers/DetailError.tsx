@@ -3,7 +3,9 @@ import { StateMessage } from '@/components/StateMessage/StateMessage';
 import { Button } from '@/components/ui/Button/Button';
 import { colors, sizes } from '@/constants/theme';
 
-type DetailErrorProps = { onRetry: () => void };
+interface DetailErrorProps {
+  onRetry: () => void;
+}
 
 export function DetailError({ onRetry }: DetailErrorProps) {
   return (

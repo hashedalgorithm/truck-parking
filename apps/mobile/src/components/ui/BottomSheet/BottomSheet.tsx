@@ -2,11 +2,11 @@ import type { ReactNode } from 'react';
 import { KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { colors, radii, sizes, spacing } from '@/constants/theme';
 
-type BottomSheetProps = {
+interface BottomSheetProps {
   visible: boolean;
   onClose: () => void;
   children: ReactNode;
-};
+}
 
 export function BottomSheet({ visible, onClose, children }: BottomSheetProps) {
   return (

@@ -6,7 +6,9 @@ import { colors, sizes, spacing, typography } from '@/constants/theme';
 import { useLayout } from '@/hooks/useLayout';
 import type { ParkingRequestStatus } from '@truck-parking/shared';
 
-type DetailHeaderProps = { status?: ParkingRequestStatus };
+interface DetailHeaderProps {
+  status?: ParkingRequestStatus;
+}
 
 export function DetailHeader({ status }: DetailHeaderProps) {
   const router = useRouter();

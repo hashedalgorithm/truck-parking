@@ -2,18 +2,18 @@ import { Check } from 'lucide-react-native';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { colors, layout, radii, sizes, spacing, typography } from '@/constants/theme';
 
-export type Option = {
+export interface Option {
   id: string;
   label: string;
   detail?: string;
   disabled?: boolean;
-};
+}
 
-type OptionListProps = {
+interface OptionListProps {
   options: Option[];
   selectedId: string | undefined;
   onSelect: (id: string) => void;
-};
+}
 
 export function OptionList({ options, selectedId, onSelect }: OptionListProps) {
   return (

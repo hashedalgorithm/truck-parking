@@ -7,13 +7,13 @@ export const TOAST_DURATION_MS = 4000;
 
 export type ToastTone = 'success' | 'error';
 
-type ToastProps = {
+interface ToastProps {
   tone: ToastTone;
   message: string;
   actionLabel?: string;
   onAction?: () => void;
   onDismiss: () => void;
-};
+}
 
 export function Toast({ tone, message, actionLabel, onAction, onDismiss }: ToastProps) {
   useEffect(() => {

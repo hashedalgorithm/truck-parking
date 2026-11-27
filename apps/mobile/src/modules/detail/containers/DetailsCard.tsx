@@ -5,9 +5,16 @@ import { colors, radii, spacing, typography } from '@/constants/theme';
 import { useSpotLabel } from '@/hooks/useParkingSpots';
 import { formatFullDateTime } from '@/lib/format';
 
-type DetailsCardProps = { request: ParkingRequest };
+interface DetailsCardProps {
+  request: ParkingRequest;
+}
 
-type RowProps = { label: string; value: string; muted?: boolean; last?: boolean };
+interface RowProps {
+  label: string;
+  value: string;
+  muted?: boolean;
+  last?: boolean;
+}
 
 function Row({ label, value, muted = false, last = false }: RowProps) {
   return (

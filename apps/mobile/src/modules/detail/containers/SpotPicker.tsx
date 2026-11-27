@@ -5,7 +5,7 @@ import { Chip } from '@/components/ui/Chip/Chip';
 import { OptionList, type Option } from '@/components/ui/OptionList/OptionList';
 import { colors, spacing, typography } from '@/constants/theme';
 
-type SpotPickerProps = {
+interface SpotPickerProps {
   spots: ParkingSpot[] | undefined;
   isPending: boolean;
   isError: boolean;
@@ -16,7 +16,7 @@ type SpotPickerProps = {
   selectedId: string | undefined;
   onSelect: (id: string) => void;
   error?: string;
-};
+}
 
 export function SpotPicker({
   spots,

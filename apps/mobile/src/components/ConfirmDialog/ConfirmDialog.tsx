@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/Button/Button';
 import { Dialog } from '@/components/ui/Dialog/Dialog';
 import { colors, spacing, typography } from '@/constants/theme';
 
-type ConfirmDialogProps = {
+interface ConfirmDialogProps {
   visible: boolean;
   title: string;
   message: string;
@@ -12,7 +12,7 @@ type ConfirmDialogProps = {
   loading?: boolean;
   onConfirm: () => void;
   onCancel: () => void;
-};
+}
 
 export function ConfirmDialog({
   visible,

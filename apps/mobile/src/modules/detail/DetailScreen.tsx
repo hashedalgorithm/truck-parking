@@ -10,7 +10,9 @@ import { DetailSkeleton } from './containers/DetailSkeleton';
 import { DetailProvider } from './context/DetailContext';
 import { useRequest } from './hooks/useRequest';
 
-type DetailScreenProps = { id: string };
+interface DetailScreenProps {
+  id: string;
+}
 
 export default function DetailScreen({ id }: DetailScreenProps) {
   const { data, isPending, error, refetch } = useRequest(id);

@@ -4,7 +4,9 @@ import { StyleSheet, Text, View } from 'react-native';
 import { STATUS_LABELS } from '@/constants/labels';
 import { colors, radii, sizes, spacing, typography } from '@/constants/theme';
 
-type FinalInfoBoxProps = { status: ParkingRequestStatus };
+interface FinalInfoBoxProps {
+  status: ParkingRequestStatus;
+}
 
 export function FinalInfoBox({ status }: FinalInfoBoxProps) {
   return (

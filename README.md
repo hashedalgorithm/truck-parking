@@ -104,5 +104,5 @@ Claude Code agents wrote and reviewed much of the code. The author reviews and a
 ## Conventions
 
 - Lint/format per package: `npm run lint`, `npm run format:check` (each package has its own ESLint flat config and Prettier config).
-- Use `type` aliases, not `interface` (enforced by `@typescript-eslint/consistent-type-definitions` in every package's ESLint config).
+- Component props are `interface`; everything else is `type` (enforced by `@typescript-eslint/consistent-type-definitions`: `interface` for mobile `.tsx`, `type` elsewhere).
 - API tests live next to the code (`src/**/*.test.ts`); the Functions entry glob is `dist/src/routes/*.js`.

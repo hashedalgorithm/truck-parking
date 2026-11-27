@@ -2,11 +2,11 @@ import type { ReactNode } from 'react';
 import { Modal, Pressable, StyleSheet, View } from 'react-native';
 import { colors, layout, radii, spacing } from '@/constants/theme';
 
-type DialogProps = {
+interface DialogProps {
   visible: boolean;
   onClose: () => void;
   children: ReactNode;
-};
+}
 
 export function Dialog({ visible, onClose, children }: DialogProps) {
   return (

@@ -8,27 +8,15 @@ import { isSpotUnavailable } from '@/api/errors';
 import { useParkingSpots } from '@/hooks/useParkingSpots';
 import { createContext, useCallback, useMemo, useState, type ReactNode } from 'react';
 import { useUpdateStatus } from '../hooks/useUpdateStatus';
-import type { DialogKind, ToastState } from '../types';
+import type { DetailContextValue, DialogKind, ToastState } from '../types';
 import { failureMessage, successMessage } from '../utils/messages';
-
-export type DetailContextValue = {
-  request: ParkingRequest;
-  allowedActions: readonly ParkingRequestStatus[];
-  dialog: DialogKind | null;
-  isUpdating: boolean;
-  pendingStatus: ParkingRequestStatus | null;
-  failedInput: UpdateStatusInput | null;
-  spotError: string | undefined;
-  toast: ToastState | null;
-  openAction: (target: ParkingRequestStatus) => void;
-  closeDialog: () => void;
-  submit: (input: UpdateStatusInput) => void;
-  dismissToast: () => void;
-};
 
 export const DetailContext = createContext<DetailContextValue | null>(null);
 
-type DetailProviderProps = { request: ParkingRequest; children: ReactNode };
+interface DetailProviderProps {
+  request: ParkingRequest;
+  children: ReactNode;
+}
 
 export function DetailProvider({ request, children }: DetailProviderProps) {
   const { mutate, reset, isPending, isError, error, variables } = useUpdateStatus(request.id);

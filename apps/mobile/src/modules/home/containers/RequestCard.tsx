@@ -7,11 +7,11 @@ import { colors, radii, spacing, typography } from '@/constants/theme';
 import { useSpotLabel } from '@/hooks/useParkingSpots';
 import { formatDateTime } from '@/lib/format';
 
-type RequestCardProps = {
+interface RequestCardProps {
   request: ParkingRequest;
   onPress?: (id: string) => void;
   selected?: boolean;
-};
+}
 
 export const RequestCard = memo(function RequestCard({
   request,
