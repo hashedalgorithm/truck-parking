@@ -1,7 +1,13 @@
-import { canTransition, type ParkingRequest, type UpdateStatusInput } from '@truck-parking/shared';
+import {
+  canTransition,
+  type ParkingRequest,
+  type ParkingSpot,
+  type UpdateStatusInput,
+} from '@truck-parking/shared';
 import { MOCK_LATENCY_MS, MOCK_SCENARIO } from '../config';
 import { apiError, internalError } from '../errors';
 import { MOCK_REQUESTS } from './requests';
+import { MOCK_SPOTS } from './spots';
 
 let store: ParkingRequest[] = MOCK_REQUESTS;
 
@@ -13,6 +19,13 @@ async function simulate(): Promise<void> {
   if (MOCK_SCENARIO === 'error') throw internalError('Mock error scenario');
 }
 
+const HOLDING_STATUSES = ['approved', 'checked_in'];
+
+const isHeld = (spotId: string): boolean =>
+  store.some(
+    (request) => request.parkingSpotId === spotId && HOLDING_STATUSES.includes(request.status),
+  );
+
 const find = (id: string): ParkingRequest => {
   const request = store.find((candidate) => candidate.id === id);
   if (!request) throw apiError('NOT_FOUND', 'Parking request not found');
@@ -22,6 +35,11 @@ const find = (id: string): ParkingRequest => {
 export async function listMockRequests(): Promise<ParkingRequest[]> {
   await simulate();
   return MOCK_SCENARIO === 'empty' ? [] : store;
+}
+
+export async function listMockSpots(): Promise<ParkingSpot[]> {
+  await simulate();
+  return MOCK_SPOTS.map((spot) => ({ ...spot, available: !isHeld(spot.id) }));
 }
 
 export async function getMockRequest(id: string): Promise<ParkingRequest> {
@@ -37,6 +55,14 @@ export async function updateMockStatus(
   const current = find(id);
   if (!canTransition(current.status, input.status)) {
     throw apiError('INVALID_TRANSITION', `Cannot move from ${current.status} to ${input.status}`);
+  }
+  if (input.status === 'approved') {
+    if (!MOCK_SPOTS.some((spot) => spot.id === input.parkingSpotId)) {
+      throw apiError('VALIDATION_ERROR', 'Unknown parking spot');
+    }
+    if (isHeld(input.parkingSpotId)) {
+      throw apiError('SPOT_UNAVAILABLE', 'That parking spot is no longer available');
+    }
   }
   const updated: ParkingRequest = { ...current, status: input.status };
   if (input.parkingSpotId) updated.parkingSpotId = input.parkingSpotId;

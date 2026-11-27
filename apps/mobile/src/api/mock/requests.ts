@@ -20,7 +20,7 @@ export const MOCK_REQUESTS: ParkingRequest[] = [
     requestedUntil: '2026-11-27T22:00:00Z',
     status: 'approved',
     createdAt: '2026-11-26T10:00:00Z',
-    parkingSpotId: 'B-12',
+    parkingSpotId: 'spot_b12',
   },
   {
     id: 'parking_3',
@@ -31,7 +31,7 @@ export const MOCK_REQUESTS: ParkingRequest[] = [
     requestedUntil: '2026-11-27T20:00:00Z',
     status: 'checked_in',
     createdAt: '2026-11-26T08:00:00Z',
-    parkingSpotId: 'A-03',
+    parkingSpotId: 'spot_a03',
   },
   {
     id: 'parking_4',
@@ -62,6 +62,6 @@ export const MOCK_REQUESTS: ParkingRequest[] = [
     requestedUntil: '2026-11-26T08:00:00Z',
     status: 'checked_out',
     createdAt: '2026-11-25T08:00:00Z',
-    parkingSpotId: 'A-07',
+    parkingSpotId: 'spot_a07',
   },
 ];

@@ -19,6 +19,9 @@ export const apiError = (code: ApiErrorCode, message: string): ApiRequestError =
 export const internalError = (message: string): ApiRequestError =>
   apiError('INTERNAL_ERROR', message);
 
+export const isSpotUnavailable = (error: unknown): boolean =>
+  error instanceof ApiRequestError && error.error.code === 'SPOT_UNAVAILABLE';
+
 export const isNotFound = (error: unknown): boolean =>
   error instanceof ApiRequestError && error.error.code === 'NOT_FOUND';
 

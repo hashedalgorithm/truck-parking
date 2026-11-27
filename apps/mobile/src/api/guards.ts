@@ -1,4 +1,9 @@
-import { PARKING_REQUEST_STATUSES, TRUCK_TYPES, type ParkingRequest } from '@truck-parking/shared';
+import {
+  PARKING_REQUEST_STATUSES,
+  TRUCK_TYPES,
+  type ParkingRequest,
+  type ParkingSpot,
+} from '@truck-parking/shared';
 
 export const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null;
@@ -27,3 +32,13 @@ export const isParkingRequest = (value: unknown): value is ParkingRequest =>
 
 export const isParkingRequestList = (value: unknown): value is ParkingRequest[] =>
   Array.isArray(value) && value.every(isParkingRequest);
+
+export const isParkingSpot = (value: unknown): value is ParkingSpot =>
+  isRecord(value) &&
+  typeof value.id === 'string' &&
+  typeof value.label === 'string' &&
+  typeof value.zone === 'string' &&
+  typeof value.available === 'boolean';
+
+export const isParkingSpotList = (value: unknown): value is ParkingSpot[] =>
+  Array.isArray(value) && value.every(isParkingSpot);
