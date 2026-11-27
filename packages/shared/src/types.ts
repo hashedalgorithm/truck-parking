@@ -49,6 +49,8 @@ export const API_ERROR_CODES = [
   'NOT_FOUND',
   'INVALID_TRANSITION',
   'SPOT_UNAVAILABLE',
+  'ASSISTANT_UNAVAILABLE',
+  'ASSISTANT_BAD_RESPONSE',
   'INTERNAL_ERROR',
 ] as const;
 export type ApiErrorCode = (typeof API_ERROR_CODES)[number];
