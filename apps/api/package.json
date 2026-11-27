@@ -1,0 +1,25 @@
+{
+  "name": "@truck-parking/api",
+  "version": "0.0.0",
+  "private": true,
+  "main": "dist/src/functions/*.js",
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "clean": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\"",
+    "prestart": "npm run clean && npm run build",
+    "start": "func start",
+    "watch": "tsc -p tsconfig.build.json -w",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@azure/functions": "^4.17.1",
+    "@truck-parking/shared": "*"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "azure-functions-core-tools": "^4.0.7",
+    "typescript": "~6.0.3",
+    "vitest": "^3.2.4"
+  }
+}
