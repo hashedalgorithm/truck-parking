@@ -2,7 +2,7 @@
   "name": "@truck-parking/api",
   "version": "0.0.0",
   "private": true,
-  "main": "dist/src/functions/*.js",
+  "main": "dist/src/routes/*.js",
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "clean": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\"",
