@@ -1,0 +1,16 @@
+node_modules/
+dist/
+build/
+.expo/
+expo-env.d.ts
+*.tsbuildinfo
+.DS_Store
+.env*.local
+.azure/
+__azurite*
+__blobstorage__
+__queuestorage__
+apps/api/local.settings.json
+npm-debug.log*
+/apps/mobile/ios
+/apps/mobile/android

@@ -1,0 +1,18 @@
+{
+  "name": "truck-parking",
+  "private": true,
+  "version": "0.0.0",
+  "workspaces": ["apps/*", "packages/*"],
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "dev:api": "npm run start --workspace @truck-parking/api",
+    "dev:mobile": "npm run start --workspace @truck-parking/mobile",
+    "dev:web": "npm run web --workspace @truck-parking/mobile",
+    "test": "npm run test --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "format": "prettier --write ."
+  },
+  "devDependencies": {
+    "prettier": "^3.6.2"
+  }
+}
