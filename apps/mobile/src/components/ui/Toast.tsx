@@ -1,6 +1,7 @@
 import { Check, X } from 'lucide-react-native';
 import { useEffect } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { interaction } from '@/components/ui/interaction';
 import { colors, radii, sizes, spacing, typography } from '@/constants/theme';
 
 export const TOAST_DURATION_MS = 4000;
@@ -35,7 +36,12 @@ export function Toast({ tone, message, actionLabel, onAction, onDismiss }: Toast
       </View>
       <Text style={styles.message}>{message}</Text>
       {actionLabel ? (
-        <Pressable accessibilityRole="button" hitSlop={spacing.md} onPress={onAction}>
+        <Pressable
+          accessibilityRole="button"
+          hitSlop={spacing.md}
+          onPress={onAction}
+          style={interaction}
+        >
           <Text style={styles.action}>{actionLabel}</Text>
         </Pressable>
       ) : null}

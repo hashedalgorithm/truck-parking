@@ -7,6 +7,7 @@ import {
   type StyleProp,
   type ViewStyle,
 } from 'react-native';
+import { interaction } from '@/components/ui/interaction';
 import { colors, radii, sizes, spacing, typography } from '@/constants/theme';
 
 type Variant = 'primary' | 'secondary' | 'danger' | 'dangerOutline';
@@ -48,10 +49,11 @@ export function Button({
       accessibilityState={{ disabled: inactive, busy: loading }}
       disabled={inactive}
       onPress={onPress}
-      style={({ pressed }) => [
+      style={(state) => [
         styles.base,
         container,
-        (pressed || inactive) && styles.dimmed,
+        interaction(state),
+        inactive && styles.dimmed,
         style,
       ]}
     >

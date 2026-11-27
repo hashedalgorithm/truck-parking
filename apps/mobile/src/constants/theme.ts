@@ -65,8 +65,10 @@ export const typography = {
 } as const;
 
 export const layout = {
-  wideBreakpoint: 768,
-  listPane: 460,
+  splitBreakpoint: 768,
+  wideBreakpoint: 1024,
+  listPaneSplit: 360,
+  listPaneWide: 460,
   detailMaxWidth: 600,
   dialogMaxWidth: 440,
   toastWidth: 400,

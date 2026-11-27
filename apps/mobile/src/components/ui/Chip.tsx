@@ -1,4 +1,5 @@
 import { Pressable, StyleSheet, Text } from 'react-native';
+import { interaction } from '@/components/ui/interaction';
 import { colors, radii, sizes, spacing, typography } from '@/constants/theme';
 
 interface ChipProps {
@@ -19,7 +20,7 @@ export function Chip({ label, selected, onPress }: ChipProps) {
       accessibilityState={{ selected }}
       hitSlop={HIT_SLOP}
       onPress={onPress}
-      style={[styles.base, selected && styles.selected]}
+      style={(state) => [styles.base, interaction(state), selected && styles.selected]}
     >
       <Text style={[styles.label, selected && styles.labelSelected]}>{label}</Text>
     </Pressable>

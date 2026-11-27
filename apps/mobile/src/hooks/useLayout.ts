@@ -3,5 +3,7 @@ import { layout } from '@/constants/theme';
 
 export function useLayout() {
   const { width } = useWindowDimensions();
-  return { isWide: Platform.OS === 'web' && width >= layout.wideBreakpoint };
+  const isWide = Platform.OS === 'web' && width >= layout.splitBreakpoint;
+  const listPaneWidth = width >= layout.wideBreakpoint ? layout.listPaneWide : layout.listPaneSplit;
+  return { isWide, listPaneWidth };
 }
