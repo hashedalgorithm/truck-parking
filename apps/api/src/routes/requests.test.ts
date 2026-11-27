@@ -2,7 +2,9 @@ import type { HttpRequest, InvocationContext } from '@azure/functions';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { InMemoryParkingRequestRepository } from '../repositories/in-memory-parking-request-repository';
 import { InMemoryParkingSpotRepository } from '../repositories/in-memory-parking-spot-repository';
+import { InMemorySpotReservationRepository } from '../repositories/in-memory-spot-reservation-repository';
 import { seedRequests } from '../repositories/seed';
+import { seedReservations } from '../repositories/seed-reservations';
 import { seedSpots } from '../repositories/seed-spots';
 import { createParkingRequestService } from '../services/parking-request-service';
 import { createRequestHandlers } from './requests';
@@ -34,7 +36,6 @@ const body = {
 
 let handlers: ReturnType<typeof createRequestHandlers>;
 const pendingId = seedRequests.find((r) => r.status === 'pending')!.id;
-const heldSpotId = seedRequests.find((r) => r.status === 'approved')!.parkingSpotId!;
 const finalId = seedRequests.find((r) => r.status === 'rejected')!.id;
 
 beforeEach(() => {
@@ -42,6 +43,7 @@ beforeEach(() => {
     createParkingRequestService(
       new InMemoryParkingRequestRepository(seedRequests),
       new InMemoryParkingSpotRepository(seedSpots),
+      new InMemorySpotReservationRepository(seedReservations),
     ),
   );
 });
@@ -113,11 +115,22 @@ describe('request routes', () => {
   });
 
   it('PATCH approve with a held spot returns 409 SPOT_UNAVAILABLE', async () => {
+    const created = await handlers.create(
+      fakeRequest({
+        method: 'POST',
+        body: {
+          ...body,
+          requestedFrom: '2026-12-04T10:00:00Z',
+          requestedUntil: '2026-12-04T11:00:00Z',
+        },
+      }),
+      context,
+    );
     const res = await handlers.updateStatus(
       fakeRequest({
         method: 'PATCH',
-        params: { id: pendingId },
-        body: { status: 'approved', parkingSpotId: heldSpotId },
+        params: { id: (created.jsonBody as { id: string }).id },
+        body: { status: 'approved', parkingSpotId: 'spot_b01' },
       }),
       context,
     );
@@ -200,6 +213,7 @@ describe('request routes', () => {
       ...createParkingRequestService(
         new InMemoryParkingRequestRepository(),
         new InMemoryParkingSpotRepository(),
+        new InMemorySpotReservationRepository(),
       ),
       list: async () => {
         throw new Error('db password is hunter2');

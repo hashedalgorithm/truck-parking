@@ -7,7 +7,9 @@ import {
 } from '../errors';
 import { InMemoryParkingRequestRepository } from '../repositories/in-memory-parking-request-repository';
 import { InMemoryParkingSpotRepository } from '../repositories/in-memory-parking-spot-repository';
+import { InMemorySpotReservationRepository } from '../repositories/in-memory-spot-reservation-repository';
 import { seedRequests } from '../repositories/seed';
+import { seedReservations } from '../repositories/seed-reservations';
 import { seedSpots } from '../repositories/seed-spots';
 import { createParkingRequestService, type ParkingRequestService } from './parking-request-service';
 
@@ -22,12 +24,20 @@ const input = {
 const NOW = '2026-11-28T10:00:00Z';
 
 let service: ParkingRequestService;
+let counter = 0;
+
+const book = (requestedFrom: string, requestedUntil: string) =>
+  service.create({ ...input, requestedFrom, requestedUntil });
+const approve = (id: string, parkingSpotId: string) =>
+  service.updateStatus(id, { status: 'approved', parkingSpotId });
 
 beforeEach(() => {
+  counter = 0;
   service = createParkingRequestService(
     new InMemoryParkingRequestRepository(seedRequests),
     new InMemoryParkingSpotRepository(seedSpots),
-    () => 'parking_new',
+    new InMemorySpotReservationRepository(seedReservations),
+    () => `parking_${++counter}`,
     () => NOW,
   );
 });
@@ -42,8 +52,8 @@ describe('ParkingRequestService', () => {
 
   it('creates a pending request with a generated id and persists it', async () => {
     const created = await service.create(input);
-    expect(created).toMatchObject({ id: 'parking_new', status: 'pending', createdAt: NOW });
-    expect(await service.get('parking_new')).toEqual(created);
+    expect(created).toMatchObject({ id: 'parking_1', status: 'pending', createdAt: NOW });
+    expect(await service.get('parking_1')).toEqual(created);
   });
 
   it('rejects an invalid time window', async () => {
@@ -70,34 +80,44 @@ describe('ParkingRequestService', () => {
     ).rejects.toThrow(ValidationError);
   });
 
-  it('rejects approving a spot held by an approved or checked-in request', async () => {
-    const { id } = await service.create(input);
-    for (const status of ['approved', 'checked_in'] as const) {
-      const held = seedRequests.find((r) => r.status === status)!.parkingSpotId!;
-      await expect(
-        service.updateStatus(id, { status: 'approved', parkingSpotId: held }),
-      ).rejects.toThrow(SpotUnavailableError);
-    }
+  it('rejects approving a spot whose reservation overlaps the request window', async () => {
+    const { id } = await book('2026-12-01T22:00:00Z', '2026-12-02T01:00:00Z');
+    await expect(approve(id, 'spot_a03')).rejects.toThrow(SpotUnavailableError);
   });
 
-  it('serializes parallel approvals so a spot is never double-booked', async () => {
-    const [first, second] = seedRequests.filter((r) => r.status === 'pending');
-    const approve = (id: string) =>
-      service.updateStatus(id, { status: 'approved', parkingSpotId: 'spot_a01' });
-    const results = await Promise.allSettled([approve(first!.id), approve(second!.id)]);
+  it('allows back-to-back windows on the same spot', async () => {
+    const before = await book('2026-12-04T06:00:00Z', '2026-12-04T08:00:00Z');
+    const after = await book('2026-12-04T18:00:00Z', '2026-12-04T20:00:00Z');
+    await expect(approve(before.id, 'spot_b01')).resolves.toMatchObject({ status: 'approved' });
+    await expect(approve(after.id, 'spot_b01')).resolves.toMatchObject({ status: 'approved' });
+  });
+
+  it('serializes parallel overlapping approvals so a spot is never double-booked', async () => {
+    const first = await book('2026-12-06T08:00:00Z', '2026-12-06T12:00:00Z');
+    const second = await book('2026-12-06T10:00:00Z', '2026-12-06T14:00:00Z');
+    const results = await Promise.allSettled([
+      approve(first.id, 'spot_a01'),
+      approve(second.id, 'spot_a01'),
+    ]);
     expect(results.map((r) => r.status)).toEqual(['fulfilled', 'rejected']);
-    const [, rejected] = results;
-    expect(rejected).toMatchObject({ reason: expect.any(SpotUnavailableError) });
+    expect(results[1]).toMatchObject({ reason: expect.any(SpotUnavailableError) });
   });
 
-  it('frees a spot once its request is checked out', async () => {
-    const released = seedRequests.find((r) => r.status === 'checked_out')!.parkingSpotId!;
-    const { id } = await service.create(input);
-    const approved = await service.updateStatus(id, {
-      status: 'approved',
-      parkingSpotId: released,
-    });
-    expect(approved.parkingSpotId).toBe(released);
+  it('frees the spot when the reservation holder is checked out', async () => {
+    const first = await book('2026-12-06T08:00:00Z', '2026-12-06T12:00:00Z');
+    const second = await book('2026-12-06T10:00:00Z', '2026-12-06T14:00:00Z');
+    await approve(first.id, 'spot_a01');
+    await service.updateStatus(first.id, { status: 'checked_in' });
+    await service.updateStatus(first.id, { status: 'checked_out' });
+    await expect(approve(second.id, 'spot_a01')).resolves.toMatchObject({ status: 'approved' });
+  });
+
+  it('frees the spot when the reservation holder is deleted', async () => {
+    const first = await book('2026-12-06T08:00:00Z', '2026-12-06T12:00:00Z');
+    const second = await book('2026-12-06T10:00:00Z', '2026-12-06T14:00:00Z');
+    await approve(first.id, 'spot_a01');
+    await service.remove(first.id);
+    await expect(approve(second.id, 'spot_a01')).resolves.toMatchObject({ status: 'approved' });
   });
 
   it('throws NotFoundError for unknown ids', async () => {

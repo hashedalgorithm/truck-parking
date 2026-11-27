@@ -28,14 +28,24 @@ Types come from `@truck-parking/shared`. There is no general edit endpoint.
 
 Body `{ "status": "...", "parkingSpotId"?: "..." }`.
 
-- `parkingSpotId` is required when `status` is `approved` and must be the id of an existing spot (unknown id: 400). A spot held by an `approved` or `checked_in` request is rejected with 409 `SPOT_UNAVAILABLE`.
+- `parkingSpotId` is required when `status` is `approved` and must be the id of an existing spot (unknown id: 400). If the spot has a reservation overlapping the request's own window (`requestedFrom` to `requestedUntil`), the response is 409 `SPOT_UNAVAILABLE`. Approval creates the reservation; `checked_out` and DELETE release it.
 - Allowed: `pending` to `approved` | `rejected`; `approved` to `checked_in`; `checked_in` to `checked_out`.
 - `rejected` and `checked_out` are final.
 - Rules are exported by shared as `getAllowedTransitions(status)` and `canTransition(from, to)`.
 
 ## Parking spots
 
-`GET /parking-spots` returns `ParkingSpot[]` sorted by `label`: `{ id, label, zone, available }`. `available` is false while the spot is assigned to an `approved` or `checked_in` request. Optional filter `?available=true|false`; other values give 400. Spot lookups never return 404: an unknown spot id on approval is a 400.
+`GET /parking-spots` returns `ParkingSpot[]` sorted by `label`: `{ id, label, zone, available }`.
+
+| Query                   | Meaning                                                                                                                                        |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `from`, `until`         | ISO 8601 window; both or neither, `until` later than `from`. `available` is computed for it. Without a window every spot is `available: true`. |
+| `zone`                  | Only spots of that zone (exact match).                                                                                                         |
+| `available=true\|false` | Only spots with that availability (for the given window).                                                                                      |
+
+Invalid or incomplete parameters give 400. Spot lookups never return 404: an unknown spot id on approval is a 400.
+
+Reservations use half-open intervals `[from, until)`: a reservation conflicts with a window iff `a < until && from < b`, so back-to-back slots (one ends at 12:00, the next starts at 12:00) do not conflict. Reservations are in memory, per process.
 
 ## Errors
 
@@ -45,7 +55,7 @@ Body: `{ "code": string, "message": string, "details"?: unknown }` (`ApiError`).
 | ---- | -------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
 | 400  | `VALIDATION_ERROR`   | Malformed JSON, missing or invalid fields, `requestedUntil <= requestedFrom`, approve without `parkingSpotId`, unknown parking spot |
 | 404  | `NOT_FOUND`          | Unknown request id                                                                                                                  |
-| 409  | `SPOT_UNAVAILABLE`   | Approving with a spot held by an approved or checked-in request                                                                     |
+| 409  | `SPOT_UNAVAILABLE`   | Approving a spot reserved for an overlapping time window                                                                            |
 | 409  | `INVALID_TRANSITION` | Transition not allowed, including from a final state                                                                                |
 | 500  | `INTERNAL_ERROR`     | Unexpected failure (no internals leaked)                                                                                            |
 

@@ -5,17 +5,30 @@ import type {
 } from '@truck-parking/shared';
 import { randomUUID } from 'node:crypto';
 import { applyStatusChange, buildParkingRequest } from '../domain/parking-request';
-import { createMutex } from '../lib/mutex';
 import { assertSpotFree } from '../domain/parking-spots';
+import type { SpotReservation } from '../domain/reservations';
+import { createMutex } from '../lib/mutex';
 import { NotFoundError, ValidationError } from '../errors';
 import type { ParkingRequestRepository } from '../repositories/parking-request-repository';
 import type { ParkingSpotRepository } from '../repositories/parking-spot-repository';
+import type { SpotReservationRepository } from '../repositories/spot-reservation-repository';
 
 export type ParkingRequestService = ReturnType<typeof createParkingRequestService>;
+
+function toReservation(request: ParkingRequest, spotId: string): SpotReservation {
+  return {
+    id: `reservation_${randomUUID()}`,
+    spotId,
+    requestId: request.id,
+    from: request.requestedFrom,
+    until: request.requestedUntil,
+  };
+}
 
 export function createParkingRequestService(
   repository: ParkingRequestRepository,
   spots: ParkingSpotRepository,
+  reservations: SpotReservationRepository,
   generateId: () => string = () => `parking_${randomUUID()}`,
   now: () => string = () => new Date().toISOString(),
 ) {
@@ -45,12 +58,23 @@ export function createParkingRequestService(
               },
             ]);
           }
-          assertSpotFree(change.parkingSpotId, await repository.findAll(), id);
+          assertSpotFree(
+            await reservations.findAll(),
+            change.parkingSpotId,
+            { from: updated.requestedFrom, until: updated.requestedUntil },
+            id,
+          );
         }
-        return repository.save(updated);
+        const saved = await repository.save(updated);
+        if (change.status === 'approved')
+          await reservations.save(toReservation(saved, change.parkingSpotId));
+        if (change.status === 'checked_out') await reservations.deleteByRequestId(id);
+        return saved;
       }),
-    async remove(id: string): Promise<void> {
-      if (!(await repository.delete(id))) throw new NotFoundError(id);
-    },
+    remove: (id: string) =>
+      statusLock.run(async () => {
+        if (!(await repository.delete(id))) throw new NotFoundError(id);
+        await reservations.deleteByRequestId(id);
+      }),
   };
 }

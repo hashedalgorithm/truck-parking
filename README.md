@@ -82,17 +82,17 @@ routes -> middleware (withErrorHandling) -> services -> domain + repositories
 - The in-memory store is seeded on start, resets on restart and is per instance.
 - DELETE is allowed in any status.
 - A PATCH to the current status returns 409.
-- Spot holding rules (approved and checked_in hold a spot) live in the API domain. The approval check is serialized per process, which is an in-memory limit; a real store needs an atomic or transactional check.
+- Spot reservation rules live in the API domain: approval reserves the spot for the request's window, `checked_out` and DELETE release it, and overlap uses half-open intervals (back-to-back slots are fine). `GET /parking-spots?from&until[&zone][&available]` computes availability for a window. The approval check is serialized per process, which is an in-memory limit; a real store needs an atomic or transactional check.
 - `createdAt` is an addition to the case-study data model; the list is newest first.
-- `ParkingSpot` is an addition too: approving needs an existing spot, and a spot is unavailable while held by an approved or checked-in request.
-- No duplicate-plate or time-overlap checks.
+- `ParkingSpot` is an addition too: approving needs an existing spot that has no overlapping reservation.
+- No duplicate-plate checks, and no overlap checks between requests of the same truck.
 - CORS: `Host.CORS: "*"` in `apps/api/local.settings.json` (copied from the sample) lets Expo web call the API locally. It applies only to `func start`; configure CORS on the Function App in production.
 - No auth, as specified.
 
 ## Missing and next steps
 
 - Real persistence behind `ParkingRequestRepository` (e.g. Cosmos DB or Postgres), with optimistic concurrency on status changes.
-- Parking spot capacity and overlap checks.
+- Persisted reservations and spot capacity rules; time-overlap checks beyond spots.
 - Pagination and status filtering on the list endpoint.
 - Optional AI assistant not built.
 - Auth, deployment and CI.

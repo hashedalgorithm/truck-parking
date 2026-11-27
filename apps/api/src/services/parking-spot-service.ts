@@ -1,19 +1,24 @@
+import type { TimeWindow } from '../domain/reservations';
 import { withAvailability } from '../domain/parking-spots';
-import type { ParkingRequestRepository } from '../repositories/parking-request-repository';
 import type { ParkingSpotRepository } from '../repositories/parking-spot-repository';
+import type { SpotReservationRepository } from '../repositories/spot-reservation-repository';
 
 export type ParkingSpotService = ReturnType<typeof createParkingSpotService>;
 
+export type SpotFilter = { window?: TimeWindow; zone?: string; available?: boolean };
+
 export function createParkingSpotService(
   spots: ParkingSpotRepository,
-  requests: ParkingRequestRepository,
+  reservations: SpotReservationRepository,
 ) {
   return {
-    async list(filter: { available?: boolean } = {}) {
-      const all = withAvailability(await spots.findAll(), await requests.findAll());
-      return filter.available === undefined
-        ? all
-        : all.filter((spot) => spot.available === filter.available);
+    async list({ window, zone, available }: SpotFilter = {}) {
+      const all = withAvailability(await spots.findAll(), await reservations.findAll(), window);
+      return all.filter(
+        (spot) =>
+          (zone === undefined || spot.zone === zone) &&
+          (available === undefined || spot.available === available),
+      );
     },
   };
 }
