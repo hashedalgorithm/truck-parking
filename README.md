@@ -1,111 +1,126 @@
 # Truck Parking Requests
 
-Monorepo for a truck parking request manager: Azure Functions API, Expo mobile app, shared types.
+A small full-stack app for managing truck parking requests: an Azure Functions API (TypeScript), an Expo app (iOS, Android, web) and a shared types package. Operators list requests, open one, and move it through its status lifecycle, assigning a parking spot on approval.
 
-## Prerequisites
+## Features
 
-- Node.js 22 (`.nvmrc`; `nvm use`), npm 10+ (enforced via `engine-strict` in `.npmrc`)
-- Azure Functions Core Tools v4 is installed as a devDependency of `apps/api` (downloaded on `npm install`).
-  If the ~600MB download is interrupted, `func` will be missing; run `npm rebuild azure-functions-core-tools` to retry, or install it manually: https://learn.microsoft.com/azure/azure-functions/functions-run-local
-- Mobile native: Expo Go on a device, or Xcode / Android Studio for simulators
-- No Azure account or storage emulator needed for the API (`AzureWebJobsStorage` is empty).
-
-## Install
-
-```
-npm install
-cp apps/api/local.settings.sample.json apps/api/local.settings.json   # Windows: copy
-```
-
-## Run
-
-API (http://localhost:7071/api/requests, contract in `apps/api/docs/api.md`):
-
-```
-npm run dev:api
-```
-
-Mobile:
-
-```
-npm run dev:web      # browser
-npm run dev:mobile   # Expo dev server; press i / a, or scan the QR code with Expo Go
-```
-
-Other: `npm test`, `npm run typecheck`, `npm run lint`, `npm run format`, `npm run format:check`, `npm run build`.
+- Create, list, read and delete parking requests; update status through a validated lifecycle.
+- Status transitions enforced by the API and shown as the only allowed actions in the app.
+- Parking spots with availability computed for a time window; an approval reserves the spot for the request's window.
+- Request list with status filter, pull to refresh, loading, empty and error states.
+- Detail screen with confirmation before final states, toasts for success and failure.
+- Responsive web: list and detail side by side on wide screens.
 
 ## Layout
 
 ```
-apps/api          Azure Functions (Node, TypeScript, v4 model), Vitest
-apps/mobile       Expo + expo-router app (web + native)
-packages/shared   @truck-parking/shared: types and constants, built to `dist`
+apps/api          Azure Functions (Node 22, v4 model), zod, Vitest
+apps/mobile       Expo + expo-router, React Query (iOS, Android, web)
+packages/shared   @truck-parking/shared: types, error codes, status transition table
 ```
 
-One npm-workspaces monorepo so the API and the app share a single source of truth for the data contract.
+One npm-workspaces monorepo so the API and the app share a single contract. Shared is compiled with `tsc` to `dist` (CommonJS) so the Functions runtime can load it; the app and API scripts build it first.
 
-Note: `@truck-parking/shared` is compiled with `tsc` to `dist` (CommonJS) so the Functions runtime can load it.
-The api and mobile scripts build it first automatically; `npm run build` builds everything.
+## Prerequisites and quick start
+
+- Node.js 22 (`.nvmrc`, `nvm use`), npm 10+ (`engine-strict` in `.npmrc`).
+- Azure Functions Core Tools v4 comes with `npm install` (large download). If it was interrupted and `func` is missing: `npm rebuild azure-functions-core-tools`, or install it manually.
+- No Azure account or storage emulator needed.
+- Mobile: Expo Go or a simulator (Xcode for iOS, Android Studio for Android).
+
+```
+npm install
+cp apps/api/local.settings.sample.json apps/api/local.settings.json   # Windows: copy
+npm run dev:api        # http://localhost:7071/api
+npm run dev:mobile     # Expo dev server; press i for the iOS simulator
+npm run dev:web        # web at http://localhost:8081
+```
+
+- `EXPO_PUBLIC_API_URL` (see `apps/mobile/.env.example`) is the only app setting. Default `http://localhost:7071/api` works on the iOS simulator and web; use `http://10.0.2.2:7071/api` on the Android emulator or `http://<LAN IP>:7071/api` on a device.
+- `local.settings.json` sets `Host.CORS` to `*` so Expo web can call the API. This is local only; configure CORS on the Function App in production.
+- Scripts (run from the root for all workspaces): `npm test`, `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm run build`.
 
 ## API
 
-Base `http://localhost:7071/api`. Full contract: [apps/api/docs/api.md](apps/api/docs/api.md).
+Base `http://localhost:7071/api`. Full contract and examples: [apps/api/docs/api.md](apps/api/docs/api.md).
 
-| Method | Route                   | Success |
-| ------ | ----------------------- | ------- |
-| GET    | `/requests`             | 200     |
-| GET    | `/requests/{id}`        | 200     |
-| POST   | `/requests`             | 201     |
-| PATCH  | `/requests/{id}/status` | 200     |
-| DELETE | `/requests/{id}`        | 204     |
-| GET    | `/parking-spots`        | 200     |
+| Method | Route                   | Purpose                                          | Success |
+| ------ | ----------------------- | ------------------------------------------------ | ------- |
+| GET    | `/requests`             | List, newest first                               | 200     |
+| GET    | `/requests/{id}`        | Read one                                         | 200     |
+| POST   | `/requests`             | Create (starts `pending`)                        | 201     |
+| PATCH  | `/requests/{id}/status` | Change status; `parkingSpotId` needed on approve | 200     |
+| DELETE | `/requests/{id}`        | Delete                                           | 204     |
+| GET    | `/parking-spots`        | Spots; `?from&until[&zone][&available]`          | 200     |
 
-Errors share one shape, `{ code, message, details? }`: 400 `VALIDATION_ERROR`, 404 `NOT_FOUND`, 409 `INVALID_TRANSITION` or `SPOT_UNAVAILABLE`, 500 `INTERNAL_ERROR`.
+Errors use one shape, `{ code, message, details? }`, with a user-ready `message`:
+
+| Status | `code`               | Meaning                                                          |
+| ------ | -------------------- | ---------------------------------------------------------------- |
+| 400    | `VALIDATION_ERROR`   | Bad JSON, missing or invalid fields, unknown spot, until <= from |
+| 404    | `NOT_FOUND`          | Unknown request id                                               |
+| 409    | `INVALID_TRANSITION` | Transition not allowed, including from a final state             |
+| 409    | `SPOT_UNAVAILABLE`   | Spot reserved for an overlapping time window                     |
+| 500    | `INTERNAL_ERROR`     | Unexpected failure, nothing internal leaked                      |
+
+Status transitions (defined once in `packages/shared`):
+
+| From          | Allowed next           |
+| ------------- | ---------------------- |
+| `pending`     | `approved`, `rejected` |
+| `approved`    | `checked_in`           |
+| `checked_in`  | `checked_out`          |
+| `rejected`    | none (final)           |
+| `checked_out` | none (final)           |
 
 ## Architecture
 
+**Backend** (`apps/api/src`):
+
 ```
-routes -> middleware (withErrorHandling) -> services -> domain + repositories
-                 schemas (zod) parse input at the route edge
+routes -> withErrorHandling -> services -> domain (pure) + repositories
+              schemas (zod) parse input at the route edge
 ```
 
-- `routes`: thin HTTP handlers; parse, call the service, shape the response.
-- `schemas`: zod parses `unknown` bodies into typed input; no casts.
-- `services`: orchestrate repository and domain; throw typed errors.
-- `domain`: pure rules (transitions, time window).
-- `repositories`: `ParkingRequestRepository` type with an in-memory implementation, wired once in `lib/container.ts` so persistence is replaceable.
-- `middleware`: maps typed errors to HTTP responses; unknown errors become a logged 500 with no internals leaked.
-- `packages/shared`: types, error codes and the status transition table. The API enforces it and the app uses `getAllowedTransitions` to show only valid actions, so both sides share one rule set.
+- `routes`: thin handlers; read the body as `unknown`, parse with a schema, call a service, shape the response.
+- `services`: orchestrate repositories and domain, throw typed errors. Status updates run through a promise-chain mutex, so approvals cannot double-book a spot.
+- `domain`: pure rules: transitions, time window, half-open overlap `[from, until)`, spot availability.
+- `repositories`: `ParkingRequestRepository`, `ParkingSpotRepository` and `SpotReservationRepository` as types with in-memory implementations, wired once in `lib/container.ts`, so persistence is replaceable.
+- `middleware`: maps typed errors to status codes and messages; unknown errors become a logged 500.
 
-## Assumptions and trade-offs
+**Frontend** (`apps/mobile/src`):
 
-- The in-memory store is seeded on start, resets on restart and is per instance.
-- DELETE is allowed in any status.
-- A PATCH to the current status returns 409.
-- Spot reservation rules live in the API domain: approval reserves the spot for the request's window, `checked_out` and DELETE release it, and overlap uses half-open intervals (back-to-back slots are fine). `GET /parking-spots?from&until[&zone][&available]` computes availability for a window. The approval check is serialized per process, which is an in-memory limit; a real store needs an atomic or transactional check. On approval the reservation is saved before the request and removed again if saving the request fails.
-- `createdAt` is an addition to the case-study data model; the list is newest first.
-- `ParkingSpot` is an addition too: approving needs an existing spot that has no overlapping reservation.
-- No duplicate-plate checks, and no overlap checks between requests of the same truck.
-- CORS: `Host.CORS: "*"` in `apps/api/local.settings.json` (copied from the sample) lets Expo web call the API locally. It applies only to `func start`; configure CORS on the Function App in production.
-- No auth, as specified.
+- `app/`: expo-router routes. On web a shell shows list and detail side by side from 768px; on native, stack navigation.
+- `modules/<screen>/`: a screen plus `containers/` (parts that own state or data), `hooks/`, `utils/`.
+- `components/` and `components/ui/`: reusable presentational pieces.
+- `api/`: fetch wrapper (timeout, backend `message` surfaced as is), response guards, React Query keys, query functions and hooks.
+- State lives in the container that uses it; server state is React Query, no global store.
+
+**Shared**: types, `API_ERROR_CODES` and the transition table with `getAllowedTransitions` / `canTransition`. The API enforces the table and the app uses it to show only valid actions.
+
+**Conventions**: flat files; `@/` imports in the app; `type` everywhere except component props, which use `interface` (ESLint-enforced); no `any`, no `as` outside tests.
+
+## Decisions, assumptions and trade-offs
+
+- Transition rules live in shared, so API and app cannot drift.
+- Spot availability is strict time overlap computed by the backend; back-to-back slots do not conflict. `ParkingSpot` and `createdAt` are additions to the case-study data model.
+- In-memory store: seeded on start, resets on restart and is per process. The mutex is per process too; a real store needs transactions.
+- DELETE is allowed in any status and releases the reservation. A PATCH to the current status returns 409.
+- No duplicate-plate check and no overlap check between requests of the same truck.
+- Error messages are written by the backend and shown by the app as is; the app does not map codes.
+- No offline mock in the app; it always talks to the API.
+- Unknown routes get the Functions host's plain 404 without a JSON body.
 
 ## Missing and next steps
 
-- Real persistence behind `ParkingRequestRepository` (e.g. Cosmos DB or Postgres), with optimistic concurrency on status changes.
-- Persisted reservations and spot capacity rules; time-overlap checks beyond spots.
-- Pagination and status filtering on the list endpoint.
-- Optional AI assistant not built.
-- Auth, deployment and CI.
+- **AI assistant (optional extension) is not built.** Planned approach:
+  - a deterministic query parser, or an LLM with structured output, turning questions into filters;
+  - read-only tools over the requests API; a suggested status change is only a proposal and needs explicit user confirmation;
+  - tests with mocked model responses and invalid-output cases.
+- Not done: auth, persistence, deployment and CI, e2e tests, an accessibility audit, Android testing.
+- Tests: `npm test` runs 126 API tests (11 files) and 3 shared tests. The mobile app has no automated tests.
+- Production concerns: CORS on the Function App, observability, pagination and filtering on the list endpoint, persisted reservations with transactional approval.
 
 ## AI-assisted development
 
-Claude Code agents wrote and reviewed much of the code. The author reviews and approves every change and can explain it.
-
-## Conventions
-
-- Lint/format per package: `npm run lint`, `npm run format:check` (each package has its own ESLint flat config and Prettier config).
-- Mobile files are flat: one file per component (`components/`, `components/ui/`) and `modules/<screen>/containers/` holds plain files, never a folder per file.
-- Mobile state lives in the container that uses it (no screen context providers). React Query hooks and query functions live in `apps/mobile/src/api/` (`queries.ts`, `queryFunctions.ts`, `api.ts`); responses are read as `unknown` and validated by guards.
-- Mobile imports use the `@/` alias only (relative imports fail lint). The only mobile env var is `EXPO_PUBLIC_API_URL` (see `apps/mobile/.env.example`).
-- Component props are `interface`; everything else is `type` (enforced by `@typescript-eslint/consistent-type-definitions`: `interface` for mobile `.tsx`, `type` elsewhere).
-- API tests live next to the code (`src/**/*.test.ts`); the Functions entry glob is `dist/src/routes/*.js`.
+Built with Claude Code using several role-separated agents (design in FigCraft, backend, frontend, a read-only reviewer and a dev-server operator) coordinated by one lead session. All code was reviewed by the author before submission.
