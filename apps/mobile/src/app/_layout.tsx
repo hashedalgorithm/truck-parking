@@ -7,7 +7,9 @@ import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
+import { useLayout } from '@/hooks/useLayout';
 import { queryClient } from '@/lib/queryClient';
+import { ShellLayout } from '@/modules/shell/ShellLayout';
 
 void SplashScreen.preventAutoHideAsync();
 
@@ -18,6 +20,7 @@ export default function RootLayout() {
     Inter_600SemiBold,
     Inter_700Bold,
   });
+  const { isWide } = useLayout();
   const ready = loaded || error !== null;
 
   useEffect(() => {
@@ -27,7 +30,7 @@ export default function RootLayout() {
   if (!ready) return null;
   return (
     <QueryClientProvider client={queryClient}>
-      <Stack screenOptions={{ headerShown: false }} />
+      {isWide ? <ShellLayout /> : <Stack screenOptions={{ headerShown: false }} />}
     </QueryClientProvider>
   );
 }

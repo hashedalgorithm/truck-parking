@@ -1,12 +1,14 @@
 import { RotateCw } from 'lucide-react-native';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { STATUS_LABELS } from '@/constants/labels';
-import { colors, sizes, spacing, typography } from '@/constants/theme';
+import { colors, radii, sizes, spacing, typography } from '@/constants/theme';
+import { useLayout } from '@/hooks/useLayout';
 import { useHome } from '../../hooks/useHome';
 import type { LoadState, StatusFilter } from '../../types';
 
 export function HomeHeader() {
   const { filter, state, visibleRequests, refresh } = useHome();
+  const { isWide } = useLayout();
 
   return (
     <View style={styles.row}>
@@ -19,9 +21,10 @@ export function HomeHeader() {
         accessibilityRole="button"
         hitSlop={(sizes.touchTarget - sizes.iconButton) / 2}
         onPress={refresh}
-        style={styles.refresh}
+        style={isWide ? styles.refreshWide : styles.refresh}
       >
         <RotateCw size={sizes.iconSm} color={colors.text} />
+        {isWide ? <Text style={styles.refreshLabel}>Refresh</Text> : null}
       </Pressable>
     </View>
   );
@@ -45,6 +48,18 @@ const styles = StyleSheet.create({
   titles: { flex: 1 },
   title: { ...typography.display, color: colors.text },
   subtitle: { ...typography.body, color: colors.text2, marginTop: spacing.xs },
+  refreshWide: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    height: sizes.chip + spacing.sm,
+    paddingHorizontal: spacing.md,
+    borderRadius: radii.control,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+  },
+  refreshLabel: { ...typography.labelStrong, color: colors.text },
   refresh: {
     width: sizes.iconButton,
     height: sizes.iconButton,

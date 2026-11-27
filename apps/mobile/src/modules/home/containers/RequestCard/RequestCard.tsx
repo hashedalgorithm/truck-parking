@@ -9,9 +9,14 @@ import { formatDateTime } from '@/lib/format';
 type RequestCardProps = {
   request: ParkingRequest;
   onPress?: (id: string) => void;
+  selected?: boolean;
 };
 
-export const RequestCard = memo(function RequestCard({ request, onPress }: RequestCardProps) {
+export const RequestCard = memo(function RequestCard({
+  request,
+  onPress,
+  selected = false,
+}: RequestCardProps) {
   const { id, driverName, licensePlate, truckType, parkingSpotId, status } = request;
 
   return (
@@ -19,7 +24,7 @@ export const RequestCard = memo(function RequestCard({ request, onPress }: Reque
       accessibilityRole="button"
       disabled={!onPress}
       onPress={() => onPress?.(id)}
-      style={styles.card}
+      style={[styles.card, selected && styles.selected]}
     >
       <View style={styles.row}>
         <Text style={styles.name}>{driverName}</Text>
@@ -47,6 +52,12 @@ const styles = StyleSheet.create({
     borderRadius: radii.card,
     padding: spacing.lg,
     gap: spacing.md,
+  },
+  selected: {
+    borderColor: colors.primary,
+    borderWidth: 2,
+    padding: spacing.lg - 1,
+    backgroundColor: colors.primaryBg,
   },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   name: { ...typography.heading, color: colors.text, flexShrink: 1 },

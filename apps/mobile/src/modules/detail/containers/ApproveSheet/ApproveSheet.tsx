@@ -1,15 +1,19 @@
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { BottomSheet } from '@/components/ui/BottomSheet/BottomSheet';
+import { Dialog } from '@/components/ui/Dialog/Dialog';
 import { Button } from '@/components/ui/Button/Button';
 import { Input } from '@/components/ui/Input/Input';
 import { colors, spacing, typography } from '@/constants/theme';
+import { useLayout } from '@/hooks/useLayout';
 import { useDetail } from '../../hooks/useDetail';
 
 const REQUIRED_MESSAGE = 'Parking spot is required.';
 
 export function ApproveSheet() {
   const { request, dialog, isUpdating, closeDialog, submit } = useDetail();
+  const { isWide } = useLayout();
+  const Surface = isWide ? Dialog : BottomSheet;
   const [spot, setSpot] = useState('');
   const [error, setError] = useState<string>();
 
@@ -31,7 +35,7 @@ export function ApproveSheet() {
   };
 
   return (
-    <BottomSheet visible={dialog === 'approve'} onClose={close}>
+    <Surface visible={dialog === 'approve'} onClose={close}>
       <Text style={styles.title}>Approve request</Text>
       <Text style={styles.message}>
         Assign a parking spot for {request.driverName} ({request.licensePlate}). It is required to
@@ -50,7 +54,7 @@ export function ApproveSheet() {
         <Button label="Cancel" variant="secondary" onPress={close} style={styles.action} />
         <Button label="Approve" loading={isUpdating} onPress={confirm} style={styles.action} />
       </View>
-    </BottomSheet>
+    </Surface>
   );
 }
 

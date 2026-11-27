@@ -17,7 +17,7 @@ export default function DetailScreen({ id }: DetailScreenProps) {
 
   return (
     <SafeAreaView edges={['top']} style={styles.safe}>
-      <DetailHeader />
+      <DetailHeader status={data?.status} />
       {isPending ? <DetailSkeleton /> : null}
       {error && !data ? (
         isNotFound(error) ? (
