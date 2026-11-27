@@ -1,5 +1,5 @@
 import { API_ERROR_CODES, type ApiError, type ApiErrorCode } from '@truck-parking/shared';
-import { isOneOf, isRecord } from './guards';
+import { isOneOf, isRecord } from '@/api/guards';
 
 export class ApiRequestError extends Error {
   constructor(readonly error: ApiError) {

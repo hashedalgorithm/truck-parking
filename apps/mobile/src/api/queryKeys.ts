@@ -1,4 +1,4 @@
-import type { SpotQuery } from './spotQuery';
+import type { SpotQuery } from '@/api/spotQuery';
 
 export const spotKeys = {
   all: ['parking-spots'] as const,
