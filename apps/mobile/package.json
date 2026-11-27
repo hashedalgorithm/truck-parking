@@ -38,7 +38,13 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "typecheck": "tsc --noEmit",
-    "export:web": "expo export --platform web"
+    "export:web": "expo export --platform web",
+    "prestart": "npm run build --workspace @truck-parking/shared",
+    "preandroid": "npm run build --workspace @truck-parking/shared",
+    "preios": "npm run build --workspace @truck-parking/shared",
+    "preweb": "npm run build --workspace @truck-parking/shared",
+    "pretypecheck": "npm run build --workspace @truck-parking/shared",
+    "preexport:web": "npm run build --workspace @truck-parking/shared"
   },
   "private": true
 }

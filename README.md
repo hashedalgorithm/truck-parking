@@ -39,11 +39,10 @@ Other: `npm test`, `npm run typecheck`, `npm run format`.
 ```
 apps/api          Azure Functions (Node, TypeScript, v4 model), Vitest
 apps/mobile       Expo + expo-router app (web + native)
-packages/shared   @truck-parking/shared: types and constants, consumed from source
+packages/shared   @truck-parking/shared: types and constants, built to `dist`
 ```
 
 One npm-workspaces monorepo so the API and the app share a single source of truth for the data contract.
 
-Note: the shared package is consumed as TypeScript source. Metro and `tsc` handle this; the API
-compiles with plain `tsc`, so when the API starts importing runtime values (not just types) from
-the shared package, add a build step for it or bundle the API.
+Note: `@truck-parking/shared` is compiled with `tsc` to `dist` (CommonJS) so the Functions runtime can load it.
+The api and mobile scripts build it first automatically; `npm run build` builds everything.

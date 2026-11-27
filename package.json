@@ -2,9 +2,15 @@
   "name": "truck-parking",
   "private": true,
   "version": "0.0.0",
-  "workspaces": ["apps/*", "packages/*"],
-  "engines": { "node": ">=22" },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
+    "build": "npm run build --workspaces --if-present",
     "dev:api": "npm run start --workspace @truck-parking/api",
     "dev:mobile": "npm run start --workspace @truck-parking/mobile",
     "dev:web": "npm run web --workspace @truck-parking/mobile",
