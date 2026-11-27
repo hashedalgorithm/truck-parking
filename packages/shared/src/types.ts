@@ -32,13 +32,20 @@ export type CreateParkingRequestInput = {
   note?: string;
 };
 
-export type UpdateStatusInput = {
-  status: ParkingRequestStatus;
-  parkingSpotId?: string;
-};
+export type UpdateStatusInput =
+  | { status: 'approved'; parkingSpotId: string }
+  | { status: Exclude<ParkingRequestStatus, 'approved'>; parkingSpotId?: never };
+
+export const API_ERROR_CODES = [
+  'VALIDATION_ERROR',
+  'NOT_FOUND',
+  'INVALID_TRANSITION',
+  'INTERNAL_ERROR',
+] as const;
+export type ApiErrorCode = (typeof API_ERROR_CODES)[number];
 
 export type ApiError = {
-  code: string;
+  code: ApiErrorCode;
   message: string;
   details?: unknown;
 };
