@@ -1,6 +1,6 @@
-import { app, type HttpRequest, type HttpResponseInit } from '@azure/functions';
+import { app, type HttpResponseInit } from '@azure/functions';
 
-export async function health(_request: HttpRequest): Promise<HttpResponseInit> {
+export async function health(): Promise<HttpResponseInit> {
   return { status: 200, jsonBody: { status: 'ok' } };
 }
 
