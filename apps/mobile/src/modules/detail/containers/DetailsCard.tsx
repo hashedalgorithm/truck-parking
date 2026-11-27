@@ -14,13 +14,21 @@ interface RowProps {
   value: string;
   muted?: boolean;
   last?: boolean;
+  singleLine?: boolean;
 }
 
-function Row({ label, value, muted = false, last = false }: RowProps) {
+function Row({ label, value, muted = false, last = false, singleLine = false }: RowProps) {
   return (
     <View style={[styles.row, !last && styles.divider]}>
       <Text style={styles.label}>{label}</Text>
-      <Text style={[styles.value, muted && styles.muted]}>{value}</Text>
+      <Text
+        ellipsizeMode="middle"
+        numberOfLines={singleLine ? 1 : undefined}
+        selectable={singleLine}
+        style={[styles.value, muted && styles.muted]}
+      >
+        {value}
+      </Text>
     </View>
   );
 }
@@ -36,7 +44,7 @@ export function DetailsCard({ request }: DetailsCardProps) {
       <Row label="Requested from" value={formatFullDateTime(request.requestedFrom)} />
       <Row label="Requested until" value={formatFullDateTime(request.requestedUntil)} />
       <Row label="Parking spot" value={spotLabel ?? 'Not assigned'} muted={!spotLabel} />
-      <Row label="Request ID" value={request.id} last />
+      <Row label="Request ID" value={request.id} last singleLine />
     </View>
   );
 }

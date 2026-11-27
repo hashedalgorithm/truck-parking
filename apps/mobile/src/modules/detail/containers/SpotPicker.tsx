@@ -2,6 +2,7 @@ import type { ParkingSpot } from '@truck-parking/shared';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Button } from '@/components/ui/Button';
 import { Chip } from '@/components/ui/Chip';
+import { useLayout } from '@/hooks/useLayout';
 import { OptionList, type Option } from '@/components/ui/OptionList';
 import { colors, spacing, typography } from '@/constants/theme';
 
@@ -30,12 +31,13 @@ export function SpotPicker({
   onSelect,
   error,
 }: SpotPickerProps) {
+  const { isWide } = useLayout();
   return (
     <View style={styles.container}>
       <ScrollView
-        horizontal
+        horizontal={!isWide}
         showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.zones}
+        contentContainerStyle={[styles.zones, isWide && styles.zonesWrap]}
       >
         <Chip label="All zones" selected={!zone} onPress={() => onZoneChange(undefined)} />
         {zones.map((name) => (
@@ -81,6 +83,7 @@ const toOptions = (spots: ParkingSpot[]): Option[] =>
 
 const styles = StyleSheet.create({
   container: { gap: spacing.sm },
+  zonesWrap: { flexDirection: 'row', flexWrap: 'wrap' },
   zones: { gap: spacing.sm, paddingVertical: spacing.sm },
   status: { alignItems: 'center', gap: spacing.md, paddingVertical: spacing.lg },
   hint: { ...typography.body, color: colors.text2, paddingVertical: spacing.lg },

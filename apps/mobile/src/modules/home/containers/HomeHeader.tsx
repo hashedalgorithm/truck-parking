@@ -1,4 +1,5 @@
 import { STATUS_LABELS } from '@/constants/labels';
+import { interaction } from '@/components/ui/interaction';
 import { colors, radii, sizes, spacing, typography } from '@/constants/theme';
 import { useLayout } from '@/hooks/useLayout';
 import type { UseQueryResult } from '@tanstack/react-query';
@@ -26,7 +27,7 @@ export function HomeHeader({ refetch, status, filter, requestsLength }: HomeHead
         accessibilityRole="button"
         hitSlop={(sizes.touchTarget - sizes.iconButton) / 2}
         onPress={refetch}
-        style={isWide ? styles.refreshWide : styles.refresh}
+        style={(state) => [isWide ? styles.refreshWide : styles.refresh, interaction(state)]}
       >
         <RotateCw size={sizes.iconSm} color={colors.text} />
         {isWide ? <Text style={styles.refreshLabel}>Refresh</Text> : null}

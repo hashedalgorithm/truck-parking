@@ -52,9 +52,14 @@ export function DetailBody({ request }: DetailBodyProps) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1 },
+  container: { flex: 1, minHeight: 0 },
   content: { padding: spacing.lg, gap: spacing.lg },
-  contentWide: { width: '100%', maxWidth: layout.detailMaxWidth, paddingTop: 0 },
+  contentWide: {
+    width: '100%',
+    maxWidth: layout.detailMaxWidth + spacing.xl * 2,
+    paddingHorizontal: spacing.xl,
+    paddingTop: 0,
+  },
   toast: { position: 'absolute', top: 0, left: spacing.lg, right: spacing.lg },
   toastWide: { position: 'absolute', top: spacing.lg, right: spacing.xl, width: layout.toastWidth },
 });

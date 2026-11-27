@@ -7,8 +7,12 @@ export function AppBar() {
       <View style={styles.logo}>
         <Text style={styles.logoText}>P</Text>
       </View>
-      <Text style={styles.title}>Truck Parking</Text>
-      <Text style={styles.subtitle}>Request manager</Text>
+      <Text numberOfLines={1} style={styles.title}>
+        Truck Parking
+      </Text>
+      <Text numberOfLines={1} style={styles.subtitle}>
+        Request manager
+      </Text>
     </View>
   );
 }
@@ -33,6 +37,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   logoText: { ...typography.bodyStrong, color: colors.onPrimary },
-  title: { ...typography.heading, color: colors.text },
-  subtitle: { ...typography.meta, color: colors.text2 },
+  title: { ...typography.heading, color: colors.text, flexShrink: 0 },
+  subtitle: { ...typography.meta, color: colors.text2, flexShrink: 1 },
 });

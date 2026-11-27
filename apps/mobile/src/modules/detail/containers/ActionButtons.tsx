@@ -39,5 +39,5 @@ export function ActionButtons({ actions }: ActionButtonsProps) {
 const styles = StyleSheet.create({
   container: { gap: spacing.md },
   row: { flexDirection: 'row', gap: spacing.md },
-  action: { flex: 1 },
+  action: { flex: 1, minWidth: 0 },
 });

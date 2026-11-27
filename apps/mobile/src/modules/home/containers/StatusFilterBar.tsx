@@ -40,7 +40,7 @@ export function StatusFilterBar({ filter, setFilter }: StatusFilterBarProps) {
 }
 
 const styles = StyleSheet.create({
-  scroll: { flexGrow: 0 },
+  scroll: { flexGrow: 0, flexShrink: 0 },
   wrap: { flexDirection: 'row', flexWrap: 'wrap' },
   content: { paddingHorizontal: spacing.lg, paddingVertical: spacing.lg, gap: spacing.sm },
 });

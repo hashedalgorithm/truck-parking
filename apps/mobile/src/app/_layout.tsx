@@ -7,7 +7,7 @@ import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
-import { useLayout } from '@/hooks/useLayout';
+import { Platform } from 'react-native';
 import { queryClient } from '@/api/queryClient';
 import { ShellLayout } from '@/modules/shell/ShellLayout';
 
@@ -20,7 +20,6 @@ export default function RootLayout() {
     Inter_600SemiBold,
     Inter_700Bold,
   });
-  const { isWide } = useLayout();
   const ready = loaded || error !== null;
 
   useEffect(() => {
@@ -30,7 +29,7 @@ export default function RootLayout() {
   if (!ready) return null;
   return (
     <QueryClientProvider client={queryClient}>
-      {isWide ? <ShellLayout /> : <Stack screenOptions={{ headerShown: false }} />}
+      {Platform.OS === 'web' ? <ShellLayout /> : <Stack screenOptions={{ headerShown: false }} />}
     </QueryClientProvider>
   );
 }

@@ -1,5 +1,6 @@
 import { StatusBadge } from '@/components/StatusBadge';
 import { TRUCK_TYPE_LABELS } from '@/constants/labels';
+import { interaction } from '@/components/ui/interaction';
 import { colors, radii, spacing, typography } from '@/constants/theme';
 import { useSpotLabel } from '@/api/queries';
 import { formatDateTime } from '@/lib/format';
@@ -23,18 +24,23 @@ export const RequestCard = memo(function RequestCard({
 
   return (
     <Pressable
-      accessibilityRole="button"
+      role="button"
+      accessibilityState={{ selected }}
       disabled={!onPress}
       onPress={() => onPress?.(id)}
-      style={[styles.card, selected && styles.selected]}
+      style={(state) => [styles.card, interaction(state), selected && styles.selected]}
     >
       <View style={styles.row}>
-        <Text style={styles.name}>{driverName}</Text>
+        <Text numberOfLines={1} style={styles.name}>
+          {driverName}
+        </Text>
         <StatusBadge status={status} />
       </View>
       <View style={styles.meta}>
         <View style={styles.plate}>
-          <Text style={styles.plateText}>{licensePlate}</Text>
+          <Text numberOfLines={1} style={styles.plateText}>
+            {licensePlate}
+          </Text>
         </View>
         <Text style={styles.truck}>{TRUCK_TYPE_LABELS[truckType]}</Text>
         {spotLabel ? <Text style={styles.spot}>Spot {spotLabel}</Text> : null}
@@ -61,9 +67,14 @@ const styles = StyleSheet.create({
     padding: spacing.lg - 1,
     backgroundColor: colors.primaryBg,
   },
-  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing.md,
+  },
   name: { ...typography.heading, color: colors.text, flexShrink: 1 },
-  meta: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  meta: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing.md },
   plate: {
     backgroundColor: colors.bg,
     borderWidth: 1,

@@ -20,7 +20,6 @@ interface ApproveSheetProps {
 export function ApproveSheet({ request, actions }: ApproveSheetProps) {
   const { dialog, isUpdating, approveError, closeDialog, submit } = actions;
   const { isWide } = useLayout();
-  const Surface = isWide ? Dialog : BottomSheet;
   const { data: allSpots } = useGetParkingSpots();
   const [zone, setZone] = useState<string>();
   const windowSpots = useGetWindowSpots(
@@ -51,8 +50,8 @@ export function ApproveSheet({ request, actions }: ApproveSheetProps) {
     setError(undefined);
   };
 
-  return (
-    <Surface visible={dialog === 'approve'} onClose={close}>
+  const content = (
+    <>
       <Text style={styles.title}>Approve request</Text>
       <Text style={styles.message}>
         Choose a parking spot for {request.driverName} ({request.licensePlate}). It is required to
@@ -74,7 +73,18 @@ export function ApproveSheet({ request, actions }: ApproveSheetProps) {
         <Button label="Cancel" variant="secondary" onPress={close} style={styles.action} />
         <Button label="Approve" loading={isUpdating} onPress={confirm} style={styles.action} />
       </View>
-    </Surface>
+    </>
+  );
+  const visible = dialog === 'approve';
+
+  return isWide ? (
+    <Dialog label="Approve request" visible={visible} onClose={close}>
+      {content}
+    </Dialog>
+  ) : (
+    <BottomSheet visible={visible} onClose={close}>
+      {content}
+    </BottomSheet>
   );
 }
 
@@ -82,5 +92,5 @@ const styles = StyleSheet.create({
   title: { ...typography.heading, color: colors.text },
   message: { ...typography.body, color: colors.text2 },
   actions: { flexDirection: 'row', gap: spacing.md },
-  action: { flex: 1 },
+  action: { flex: 1, minWidth: 0 },
 });

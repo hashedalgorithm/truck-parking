@@ -1,3 +1,4 @@
+import Head from 'expo-router/head';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StyleSheet } from 'react-native';
 import { useGetRequest } from '@/api/queries';
@@ -16,6 +17,9 @@ export default function DetailScreen({ id }: DetailScreenProps) {
 
   return (
     <SafeAreaView edges={['top']} style={styles.safe}>
+      <Head>
+        <title>{`${data?.driverName ?? 'Request'} · Truck Parking`}</title>
+      </Head>
       <DetailHeader status={data?.status} />
       {isPending ? <DetailSkeleton /> : null}
       {error && !data ? (
@@ -26,4 +30,4 @@ export default function DetailScreen({ id }: DetailScreenProps) {
   );
 }
 
-const styles = StyleSheet.create({ safe: { flex: 1, backgroundColor: colors.bg } });
+const styles = StyleSheet.create({ safe: { flex: 1, minHeight: 0, backgroundColor: colors.bg } });
