@@ -63,3 +63,11 @@ export const typography = {
   overline: { fontFamily: fonts.bold, fontSize: 13, lineHeight: 18, letterSpacing: 1 },
   caption: { fontFamily: fonts.regular, fontSize: 13, lineHeight: 18 },
 } as const;
+
+export const layout = {
+  wideBreakpoint: 768,
+  listPane: 460,
+  detailMaxWidth: 600,
+  dialogMaxWidth: 440,
+  toastWidth: 400,
+} as const;

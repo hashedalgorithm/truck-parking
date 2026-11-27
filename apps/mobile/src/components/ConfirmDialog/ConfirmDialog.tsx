@@ -1,6 +1,7 @@
-import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { Button } from '@/components/ui/Button/Button';
-import { colors, radii, spacing, typography } from '@/constants/theme';
+import { Dialog } from '@/components/ui/Dialog/Dialog';
+import { colors, spacing, typography } from '@/constants/theme';
 
 type ConfirmDialogProps = {
   visible: boolean;
@@ -24,37 +25,24 @@ export function ConfirmDialog({
   onCancel,
 }: ConfirmDialogProps) {
   return (
-    <Modal animationType="fade" onRequestClose={onCancel} transparent visible={visible}>
-      <View style={styles.root}>
-        <Pressable accessibilityLabel="Close" onPress={onCancel} style={styles.scrim} />
-        <View accessibilityViewIsModal style={styles.dialog}>
-          <Text style={styles.title}>{title}</Text>
-          <Text style={styles.message}>{message}</Text>
-          <View style={styles.actions}>
-            <Button label="Cancel" onPress={onCancel} variant="secondary" style={styles.action} />
-            <Button
-              label={confirmLabel}
-              loading={loading}
-              onPress={onConfirm}
-              variant={destructive ? 'danger' : 'primary'}
-              style={styles.action}
-            />
-          </View>
-        </View>
+    <Dialog visible={visible} onClose={onCancel}>
+      <Text style={styles.title}>{title}</Text>
+      <Text style={styles.message}>{message}</Text>
+      <View style={styles.actions}>
+        <Button label="Cancel" onPress={onCancel} variant="secondary" style={styles.action} />
+        <Button
+          label={confirmLabel}
+          loading={loading}
+          onPress={onConfirm}
+          variant={destructive ? 'danger' : 'primary'}
+          style={styles.action}
+        />
       </View>
-    </Modal>
+    </Dialog>
   );
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, justifyContent: 'center', padding: spacing.xl },
-  scrim: { ...StyleSheet.absoluteFill, backgroundColor: colors.scrim },
-  dialog: {
-    backgroundColor: colors.surface,
-    borderRadius: radii.dialog,
-    padding: spacing.xl,
-    gap: spacing.md,
-  },
   title: { ...typography.heading, color: colors.text },
   message: { ...typography.body, color: colors.text2 },
   actions: { flexDirection: 'row', gap: spacing.md, marginTop: spacing.sm },
