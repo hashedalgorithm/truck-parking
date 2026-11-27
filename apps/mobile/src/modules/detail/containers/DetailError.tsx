@@ -4,16 +4,17 @@ import { Button } from '@/components/ui/Button';
 import { colors, sizes } from '@/constants/theme';
 
 interface DetailErrorProps {
+  message: string;
   onRetry: () => void;
 }
 
-export function DetailError({ onRetry }: DetailErrorProps) {
+export function DetailError({ message, onRetry }: DetailErrorProps) {
   return (
     <StateMessage
       icon={<TriangleAlert size={sizes.iconLg} color={colors.danger} />}
       iconBackground={colors.dangerBg}
       title="Couldn’t load request"
-      message="Check your connection and try again."
+      message={message}
       action={<Button label="Retry" onPress={onRetry} />}
     />
   );

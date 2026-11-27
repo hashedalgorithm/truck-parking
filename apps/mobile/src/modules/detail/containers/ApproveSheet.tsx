@@ -18,7 +18,7 @@ interface ApproveSheetProps {
 }
 
 export function ApproveSheet({ request, actions }: ApproveSheetProps) {
-  const { dialog, isUpdating, spotError, closeDialog, submit } = actions;
+  const { dialog, isUpdating, approveError, closeDialog, submit } = actions;
   const { isWide } = useLayout();
   const Surface = isWide ? Dialog : BottomSheet;
   const { data: allSpots } = useGetParkingSpots();
@@ -68,7 +68,7 @@ export function ApproveSheet({ request, actions }: ApproveSheetProps) {
         onZoneChange={setZone}
         selectedId={spotId}
         onSelect={select}
-        error={error ?? spotError}
+        error={error ?? approveError}
       />
       <View style={styles.actions}>
         <Button label="Cancel" variant="secondary" onPress={close} style={styles.action} />

@@ -1,10 +1,14 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { colors, radii, spacing, typography } from '@/constants/theme';
 
-export function RefreshErrorBanner() {
+interface RefreshErrorBannerProps {
+  message: string;
+}
+
+export function RefreshErrorBanner({ message }: RefreshErrorBannerProps) {
   return (
     <View accessibilityRole="alert" style={styles.banner}>
-      <Text style={styles.text}>Couldn’t refresh. Showing the last loaded requests.</Text>
+      <Text style={styles.text}>Couldn’t refresh. {message}</Text>
     </View>
   );
 }

@@ -10,7 +10,7 @@ import { RequestListSkeleton } from '@/modules/home/containers/RequestListSkelet
 import { StatusFilterBar } from '@/modules/home/containers/StatusFilterBar';
 
 export function HomeContent() {
-  const { data, status, isRefetching, isRefetchError, refetch } = useGetRequests();
+  const { data, status, error, isRefetching, isRefetchError, refetch } = useGetRequests();
   const [filter, setFilter] = useState<StatusFilter>('all');
 
   const visible = (data ?? []).filter((request) => filter === 'all' || request.status === filter);
@@ -24,9 +24,11 @@ export function HomeContent() {
         status={data ? 'success' : status}
       />
       <StatusFilterBar filter={filter} setFilter={setFilter} />
-      {isRefetchError && <RefreshErrorBanner />}
+      {isRefetchError && <RefreshErrorBanner message={error.message} />}
       {status === 'pending' && <RequestListSkeleton />}
-      {status === 'error' && !data && <ErrorState onRetry={() => void refetch()} />}
+      {status === 'error' && !data && (
+        <ErrorState message={error.message} onRetry={() => void refetch()} />
+      )}
       {data && (
         <RequestList
           requests={visible}
