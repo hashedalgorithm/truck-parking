@@ -16,9 +16,9 @@
     "dev:web": "npm run web --workspace @truck-parking/mobile",
     "test": "npm run test --workspaces --if-present",
     "typecheck": "npm run typecheck --workspaces --if-present",
-    "format": "prettier --write ."
-  },
-  "devDependencies": {
-    "prettier": "^3.6.2"
+    "lint": "npm run lint --workspaces --if-present",
+    "lint:fix": "npm run lint:fix --workspaces --if-present",
+    "format": "npm run format --workspaces --if-present",
+    "format:check": "npm run format:check --workspaces --if-present"
   }
 }

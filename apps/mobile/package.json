@@ -19,6 +19,10 @@
   },
   "devDependencies": {
     "@types/react": "~19.3.0",
+    "eslint": "^9.39.5",
+    "eslint-config-expo": "^58.0.4",
+    "eslint-config-prettier": "^10.1.9",
+    "prettier": "^3.10.1",
     "typescript": "~6.0.3"
   },
   "scripts": {
@@ -33,7 +37,11 @@
     "preios": "npm run build --workspace @truck-parking/shared",
     "preweb": "npm run build --workspace @truck-parking/shared",
     "pretypecheck": "npm run build --workspace @truck-parking/shared",
-    "preexport:web": "npm run build --workspace @truck-parking/shared"
+    "preexport:web": "npm run build --workspace @truck-parking/shared",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "private": true
 }
