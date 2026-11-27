@@ -7,8 +7,16 @@ import { createRequestHandlers } from './requests';
 
 const context = { log: vi.fn(), error: vi.fn() } as unknown as InvocationContext;
 
-function fakeRequest(opts: { params?: Record<string, string>; body?: unknown; rawBody?: string }) {
+function fakeRequest(opts: {
+  method?: string;
+  params?: Record<string, string>;
+  body?: unknown;
+  rawBody?: string;
+}) {
   return {
+    method: opts.method ?? 'GET',
+    url: 'http://localhost:7071/api/requests',
+    query: new URLSearchParams(),
     params: opts.params ?? {},
     json: async () => (opts.rawBody !== undefined ? JSON.parse(opts.rawBody) : opts.body),
   } as unknown as HttpRequest;
@@ -24,6 +32,7 @@ const body = {
 
 let handlers: ReturnType<typeof createRequestHandlers>;
 const pendingId = seedRequests.find((r) => r.status === 'pending')!.id;
+const finalId = seedRequests.find((r) => r.status === 'rejected')!.id;
 
 beforeEach(() => {
   handlers = createRequestHandlers(
@@ -91,6 +100,45 @@ describe('request routes', () => {
     );
     expect(res.status).toBe(400);
   });
+
+  it('PATCH unknown id returns 404', async () => {
+    const res = await handlers.updateStatus(
+      fakeRequest({ method: 'PATCH', params: { id: 'nope' }, body: { status: 'rejected' } }),
+      context,
+    );
+    expect(res.status).toBe(404);
+  });
+
+  it('PATCH on a final state returns 409', async () => {
+    const res = await handlers.updateStatus(
+      fakeRequest({ method: 'PATCH', params: { id: finalId }, body: { status: 'checked_in' } }),
+      context,
+    );
+    expect(res.status).toBe(409);
+  });
+
+  it('PATCH with a parkingSpotId on a non-approve status returns 400', async () => {
+    const res = await handlers.updateStatus(
+      fakeRequest({
+        method: 'PATCH',
+        params: { id: pendingId },
+        body: { status: 'rejected', parkingSpotId: 'A-1' },
+      }),
+      context,
+    );
+    expect(res.status).toBe(400);
+  });
+
+  it.each([{ id: 'parking_x' }, { status: 'approved' }])(
+    'POST with client-set %o returns 400',
+    async (extra) => {
+      const res = await handlers.create(
+        fakeRequest({ method: 'POST', body: { ...body, ...extra } }),
+        context,
+      );
+      expect(res.status).toBe(400);
+    },
+  );
 
   it('PATCH invalid transition returns 409', async () => {
     const res = await handlers.updateStatus(

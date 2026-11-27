@@ -22,8 +22,11 @@ beforeEach(() => {
 });
 
 describe('ParkingRequestService', () => {
-  it('lists seeded requests', async () => {
-    expect(await service.list()).toHaveLength(seedRequests.length);
+  it('lists seeded requests ordered by requestedFrom', async () => {
+    const list = await service.list();
+    expect(list).toHaveLength(seedRequests.length);
+    const times = list.map((r) => Date.parse(r.requestedFrom));
+    expect(times).toEqual([...times].sort((a, b) => a - b));
   });
 
   it('creates a pending request with a generated id and persists it', async () => {

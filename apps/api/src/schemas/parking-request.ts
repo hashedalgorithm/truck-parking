@@ -14,7 +14,7 @@ export const createParkingRequestSchema: z.ZodType<CreateParkingRequestInput> = 
   truckType: z.enum(TRUCK_TYPES),
   requestedFrom: isoDateTime,
   requestedUntil: isoDateTime,
-  note: z.string().trim().min(1).optional(),
+  note: z.string().trim().optional(),
 });
 
 export const updateStatusSchema: z.ZodType<UpdateStatusInput> = z.discriminatedUnion('status', [

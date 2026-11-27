@@ -16,6 +16,10 @@ describe('createParkingRequestSchema', () => {
     expect(parseInput(createParkingRequestSchema, valid)).toEqual(valid);
   });
 
+  it('accepts an empty note', () => {
+    expect(parseInput(createParkingRequestSchema, { ...valid, note: '' }).note).toBe('');
+  });
+
   it.each([
     ['missing field', { ...valid, driverName: undefined }],
     ['blank field', { ...valid, licensePlate: '  ' }],

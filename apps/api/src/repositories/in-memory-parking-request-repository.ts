@@ -9,7 +9,9 @@ export class InMemoryParkingRequestRepository implements ParkingRequestRepositor
   }
 
   async findAll(): Promise<ParkingRequest[]> {
-    return [...this.store.values()];
+    return [...this.store.values()].sort(
+      (a, b) => Date.parse(a.requestedFrom) - Date.parse(b.requestedFrom),
+    );
   }
 
   async findById(id: string): Promise<ParkingRequest | undefined> {
