@@ -6,7 +6,7 @@ Monorepo for a truck parking request manager: Azure Functions API, Expo mobile a
 
 - Node.js 22 (`.nvmrc`; `nvm use`), npm 10+
 - Azure Functions Core Tools v4 is installed as a devDependency of `apps/api` (downloaded on `npm install`).
-  If the download fails (offline/proxy), install it manually: https://learn.microsoft.com/azure/azure-functions/functions-run-local
+  If the ~600MB download is interrupted, `func` will be missing; run `npm rebuild azure-functions-core-tools` to retry, or install it manually: https://learn.microsoft.com/azure/azure-functions/functions-run-local
 - Mobile native: Expo Go on a device, or Xcode / Android Studio for simulators
 - No Azure account or storage emulator needed for the health endpoint (`AzureWebJobsStorage` is empty).
 
