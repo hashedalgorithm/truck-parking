@@ -8,6 +8,10 @@ export default defineConfig([
   prettier,
   {
     files: ['**/*.{ts,tsx}'],
-    rules: { '@typescript-eslint/consistent-type-definitions': ['error', 'type'] },
+    rules: {
+      '@typescript-eslint/consistent-type-definitions': ['error', 'type'],
+      '@typescript-eslint/no-explicit-any': 'error',
+      '@typescript-eslint/consistent-type-assertions': ['error', { assertionStyle: 'never' }],
+    },
   },
 ]);
