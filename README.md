@@ -46,3 +46,8 @@ One npm-workspaces monorepo so the API and the app share a single source of trut
 
 Note: `@truck-parking/shared` is compiled with `tsc` to `dist` (CommonJS) so the Functions runtime can load it.
 The api and mobile scripts build it first automatically; `npm run build` builds everything.
+
+## Conventions
+
+- Lint/format per package: `npm run lint`, `npm run format:check` (each package has its own ESLint flat config and Prettier config).
+- API tests live next to the code (`src/**/*.test.ts`); the Functions entry glob is `dist/src/routes/*.js`.
