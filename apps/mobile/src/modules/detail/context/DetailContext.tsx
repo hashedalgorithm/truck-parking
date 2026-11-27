@@ -31,7 +31,7 @@ export const DetailContext = createContext<DetailContextValue | null>(null);
 type DetailProviderProps = { request: ParkingRequest; children: ReactNode };
 
 export function DetailProvider({ request, children }: DetailProviderProps) {
-  const { mutate, isPending, isError, error, variables } = useUpdateStatus(request.id);
+  const { mutate, reset, isPending, isError, error, variables } = useUpdateStatus(request.id);
   const { data: spots } = useParkingSpots();
   const [dialog, setDialog] = useState<DialogKind | null>(null);
   const [toast, setToast] = useState<ToastState | null>(null);
@@ -70,7 +70,10 @@ export function DetailProvider({ request, children }: DetailProviderProps) {
     [submit],
   );
 
-  const closeDialog = useCallback(() => setDialog(null), []);
+  const closeDialog = useCallback(() => {
+    setDialog(null);
+    reset();
+  }, [reset]);
   const dismissToast = useCallback(() => setToast(null), []);
 
   const value = useMemo<DetailContextValue>(

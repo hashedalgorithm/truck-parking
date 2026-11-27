@@ -14,15 +14,19 @@ export function RequestList() {
   const { isWide } = useLayout();
   const { id: selectedId } = useGlobalSearchParams<{ id?: string }>();
 
+  const select = useCallback(
+    (id: string) => {
+      const href = { pathname: '/requests/[id]', params: { id } } as const;
+      return isWide ? router.replace(href) : router.push(href);
+    },
+    [router, isWide],
+  );
+
   const renderItem = useCallback(
     ({ item }: ListRenderItemInfo<ParkingRequest>) => (
-      <RequestCard
-        request={item}
-        selected={item.id === selectedId}
-        onPress={(id) => router.push({ pathname: '/requests/[id]', params: { id } })}
-      />
+      <RequestCard request={item} selected={item.id === selectedId} onPress={select} />
     ),
-    [router, selectedId],
+    [select, selectedId],
   );
 
   return (

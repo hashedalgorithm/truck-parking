@@ -27,7 +27,7 @@ export default function DetailScreen({ id }: DetailScreenProps) {
         )
       ) : null}
       {data ? (
-        <DetailProvider request={data}>
+        <DetailProvider key={data.id} request={data}>
           <DetailBody />
         </DetailProvider>
       ) : null}

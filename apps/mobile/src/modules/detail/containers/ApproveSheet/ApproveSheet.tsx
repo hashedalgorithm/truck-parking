@@ -4,6 +4,7 @@ import { BottomSheet } from '@/components/ui/BottomSheet/BottomSheet';
 import { Button } from '@/components/ui/Button/Button';
 import { Dialog } from '@/components/ui/Dialog/Dialog';
 import { colors, spacing, typography } from '@/constants/theme';
+import { useParkingSpots } from '@/hooks/useParkingSpots';
 import { useLayout } from '@/hooks/useLayout';
 import { useDetail } from '../../hooks/useDetail';
 import { SpotPicker } from '../SpotPicker/SpotPicker';
@@ -14,7 +15,11 @@ export function ApproveSheet() {
   const { request, dialog, isUpdating, spotError, closeDialog, submit } = useDetail();
   const { isWide } = useLayout();
   const Surface = isWide ? Dialog : BottomSheet;
-  const [spotId, setSpotId] = useState<string>();
+  const { data: spots } = useParkingSpots();
+  const [pickedId, setPickedId] = useState<string>();
+  const spotId = spots?.some((spot) => spot.id === pickedId && spot.available)
+    ? pickedId
+    : undefined;
   const [error, setError] = useState<string>();
 
   const confirm = () => {
@@ -23,13 +28,13 @@ export function ApproveSheet() {
   };
 
   const close = () => {
-    setSpotId(undefined);
+    setPickedId(undefined);
     setError(undefined);
     closeDialog();
   };
 
   const select = (id: string) => {
-    setSpotId(id);
+    setPickedId(id);
     setError(undefined);
   };
 
