@@ -21,6 +21,14 @@ export type ParkingRequest = {
   status: ParkingRequestStatus;
   parkingSpotId?: string;
   note?: string;
+  createdAt: string;
+};
+
+export type ParkingSpot = {
+  id: string;
+  label: string;
+  zone: string;
+  available: boolean;
 };
 
 export type CreateParkingRequestInput = {
@@ -40,6 +48,7 @@ export const API_ERROR_CODES = [
   'VALIDATION_ERROR',
   'NOT_FOUND',
   'INVALID_TRANSITION',
+  'SPOT_UNAVAILABLE',
   'INTERNAL_ERROR',
 ] as const;
 export type ApiErrorCode = (typeof API_ERROR_CODES)[number];
