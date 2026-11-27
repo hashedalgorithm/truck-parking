@@ -23,7 +23,20 @@ const REQUIRED_OVERRIDES: Record<string, string> = {
 };
 
 const humanize = (value: unknown) => String(value).replace(/_/g, ' ');
-const labelOf = (key: string) => LABELS[key] ?? key;
+const sentenceCase = (key: string) => {
+  const words = key
+    .replace(/([A-Z])/g, ' $1')
+    .toLowerCase()
+    .trim();
+  return words.charAt(0).toUpperCase() + words.slice(1);
+};
+const labelOf = (key: string) => LABELS[key] ?? sentenceCase(key);
+
+function joinLabels(labels: string[]): string {
+  return labels.length < 2
+    ? labels.join('')
+    : `${labels.slice(0, -1).join(', ')} and ${labels[labels.length - 1]}`;
+}
 
 const isMissingKey = (input: unknown, key: string) =>
   typeof input === 'object' && input !== null && !(key in input);
@@ -45,10 +58,12 @@ export function formatIssue(issue: z.core.$ZodIssue): string {
       if (isMissingKey(issue.input, key)) return `${label} is required`;
       return `${label} must be one of: ${PARKING_REQUEST_STATUSES.map(humanize).join(', ')}`;
     case 'invalid_format':
-      return `${label} must be a valid ISO 8601 date and time`;
+      return `${label} must be a valid date and time`;
     case 'unrecognized_keys':
-      return `${issue.keys.map(labelOf).join(', ')} cannot be set`;
-    default:
+      return `${joinLabels(issue.keys.map(labelOf))} cannot be set`;
+    case 'custom':
       return issue.message;
+    default:
+      return `${label} is not valid`;
   }
 }

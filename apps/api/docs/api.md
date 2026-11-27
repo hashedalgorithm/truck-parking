@@ -68,6 +68,8 @@ Body: `{ "code": string, "message": string, "details"?: unknown }` (`ApiError`).
 | `VALIDATION_ERROR`   | `Truck type must be one of: solo, semi, tanker`              |
 | `VALIDATION_ERROR`   | `Parking spot not found`                                     |
 | `VALIDATION_ERROR`   | `Request body must be valid JSON`                            |
+| `VALIDATION_ERROR`   | `Id and Status cannot be set`                                |
+| `VALIDATION_ERROR`   | `Requested from must be a valid date and time`               |
 | `NOT_FOUND`          | `Parking request not found`                                  |
 | `SPOT_UNAVAILABLE`   | `Spot A-03 is already reserved for part of this time window` |
 | `INVALID_TRANSITION` | `Cannot change status from pending to checked in`            |

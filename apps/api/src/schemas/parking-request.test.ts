@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ValidationError } from '../errors';
 import { createParkingRequestSchema, updateStatusSchema } from './parking-request';
+import { spotQuerySchema } from './parking-spot';
 import { parseInput } from './parse';
 
 const valid = {
@@ -49,27 +50,26 @@ describe('updateStatusSchema', () => {
   });
 });
 
-describe('validation messages', () => {
-  const messageFor = (schema: Parameters<typeof parseInput>[0], body: unknown) => {
-    try {
-      parseInput(schema, body);
-    } catch (error) {
-      return error instanceof ValidationError ? error : undefined;
-    }
-    return undefined;
-  };
+const messageFor = (schema: Parameters<typeof parseInput>[0], body: unknown) => {
+  try {
+    parseInput(schema, body);
+  } catch (error) {
+    return error instanceof ValidationError ? error : undefined;
+  }
+  return undefined;
+};
 
+describe('validation messages', () => {
   it.each([
     [{ ...valid, driverName: undefined }, 'Driver name is required'],
     [{ ...valid, licensePlate: '  ' }, 'License plate is required'],
     [{ ...valid, truckType: undefined }, 'Truck type is required'],
     [{ ...valid, driverName: 5 }, 'Driver name must be text'],
     [{ ...valid, truckType: 'van' }, 'Truck type must be one of: solo, semi, tanker'],
-    [
-      { ...valid, requestedFrom: 'tomorrow' },
-      'Requested from must be a valid ISO 8601 date and time',
-    ],
-    [{ ...valid, id: 'x', status: 'approved' }, 'Id, Status cannot be set'],
+    [{ ...valid, requestedFrom: 'tomorrow' }, 'Requested from must be a valid date and time'],
+    [{ ...valid, id: 'x', status: 'approved' }, 'Id and Status cannot be set'],
+    [{ ...valid, foo: 1 }, 'Foo cannot be set'],
+    [{ ...valid, extraField: 1 }, 'Extra field cannot be set'],
     ['nope', 'Request body must be a JSON object'],
   ])('create: %j -> %s', (body, message) => {
     expect(messageFor(createParkingRequestSchema, body)?.message).toBe(message);
@@ -96,5 +96,49 @@ describe('validation messages', () => {
       'requestedFrom',
       'requestedUntil',
     ]);
+  });
+});
+
+describe('issue formatting', () => {
+  const badInputs: [Parameters<typeof parseInput>[0], unknown][] = [
+    [createParkingRequestSchema, {}],
+    [createParkingRequestSchema, { ...valid, driverName: 5, licensePlate: '', truckType: 'van' }],
+    [createParkingRequestSchema, { ...valid, requestedFrom: 'x', note: 1, id: 'a', zzz: 1 }],
+    [createParkingRequestSchema, 'nope'],
+    [updateStatusSchema, {}],
+    [updateStatusSchema, { status: 'done' }],
+    [updateStatusSchema, { status: 'approved', parkingSpotId: 5 }],
+    [updateStatusSchema, { status: 'rejected', parkingSpotId: 'a' }],
+    [spotQuerySchema, { available: 'maybe', from: 'x', zone: '' }],
+    [spotQuerySchema, { from: '2026-12-04T10:00:00Z' }],
+    [spotQuerySchema, { from: '2026-12-04T10:00:00Z', until: '2026-12-04T09:00:00Z' }],
+  ];
+  const zodPhrases = /invalid|expected|too small|unrecognized|iso 8601|discriminator/i;
+
+  it('only meets issue codes the formatter handles explicitly', () => {
+    const handled = [
+      'invalid_type',
+      'too_small',
+      'invalid_value',
+      'invalid_union',
+      'invalid_format',
+      'unrecognized_keys',
+      'custom',
+    ];
+    const codes = badInputs.flatMap(([schema, body]) => {
+      const result = schema.safeParse(body, { reportInput: true });
+      return result.success ? [] : result.error.issues.map((issue) => issue.code);
+    });
+    expect(codes.filter((code) => !handled.includes(code))).toEqual([]);
+  });
+
+  it('never leaks raw zod wording into messages', () => {
+    badInputs.forEach(([schema, body]) => {
+      const error = messageFor(schema, body);
+      expect(error).toBeDefined();
+      [error?.message, ...(error?.details ?? []).map((d) => d.message)].forEach((message) =>
+        expect(message).not.toMatch(zodPhrases),
+      );
+    });
   });
 });
