@@ -59,4 +59,19 @@ Body: `{ "code": string, "message": string, "details"?: unknown }` (`ApiError`).
 | 409  | `INVALID_TRANSITION` | Transition not allowed, including from a final state                                                                                |
 | 500  | `INTERNAL_ERROR`     | Unexpected failure (no internals leaked)                                                                                            |
 
-`details` on validation errors is a list of `{ path, message }`.
+`message` is written for end users and can be shown as is; clients need not map `code`. For validation errors `message` is the first problem and `details` lists all as `{ path, message }`.
+
+| `code`               | Example `message`                                            |
+| -------------------- | ------------------------------------------------------------ |
+| `VALIDATION_ERROR`   | `Requested until must be later than requested from`          |
+| `VALIDATION_ERROR`   | `Select a parking spot to approve this request`              |
+| `VALIDATION_ERROR`   | `Truck type must be one of: solo, semi, tanker`              |
+| `VALIDATION_ERROR`   | `Parking spot not found`                                     |
+| `VALIDATION_ERROR`   | `Request body must be valid JSON`                            |
+| `NOT_FOUND`          | `Parking request not found`                                  |
+| `SPOT_UNAVAILABLE`   | `Spot A-03 is already reserved for part of this time window` |
+| `INVALID_TRANSITION` | `Cannot change status from pending to checked in`            |
+| `INVALID_TRANSITION` | `This request is closed (rejected) and can no longer change` |
+| `INTERNAL_ERROR`     | `Something went wrong. Please try again.`                    |
+
+Unknown routes are answered by the Functions host with a plain 404 and no JSON body.
