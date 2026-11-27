@@ -1,27 +1,66 @@
-import { Pressable, StyleSheet, Text } from 'react-native';
+import {
+  ActivityIndicator,
+  Pressable,
+  StyleSheet,
+  Text,
+  type StyleProp,
+  type ViewStyle,
+} from 'react-native';
 import { colors, radii, sizes, spacing, typography } from '@/constants/theme';
+
+type Variant = 'primary' | 'secondary' | 'danger' | 'dangerOutline';
 
 type ButtonProps = {
   label: string;
   onPress: () => void;
-  variant?: 'primary' | 'secondary';
+  variant?: Variant;
+  loading?: boolean;
+  disabled?: boolean;
+  style?: StyleProp<ViewStyle>;
 };
 
-export function Button({ label, onPress, variant = 'primary' }: ButtonProps) {
-  const primary = variant === 'primary';
+const VARIANTS: Record<Variant, { container: ViewStyle; text: string }> = {
+  primary: { container: { backgroundColor: colors.primary }, text: colors.onPrimary },
+  secondary: {
+    container: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
+    text: colors.text,
+  },
+  danger: { container: { backgroundColor: colors.danger }, text: colors.onPrimary },
+  dangerOutline: {
+    container: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.danger },
+    text: colors.danger,
+  },
+};
+
+export function Button({
+  label,
+  onPress,
+  variant = 'primary',
+  loading = false,
+  disabled = false,
+  style,
+}: ButtonProps) {
+  const { container, text } = VARIANTS[variant];
+  const inactive = disabled || loading;
+
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityState={{ disabled: inactive, busy: loading }}
+      disabled={inactive}
       onPress={onPress}
       style={({ pressed }) => [
         styles.base,
-        primary ? styles.primary : styles.secondary,
-        pressed && styles.pressed,
+        container,
+        (pressed || inactive) && styles.dimmed,
+        style,
       ]}
     >
-      <Text style={[styles.label, { color: primary ? colors.onPrimary : colors.text }]}>
-        {label}
-      </Text>
+      {loading ? (
+        <ActivityIndicator color={text} />
+      ) : (
+        <Text style={[styles.label, { color: text }]}>{label}</Text>
+      )}
     </Pressable>
   );
 }
@@ -35,8 +74,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  primary: { backgroundColor: colors.primary },
-  secondary: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
-  pressed: { opacity: 0.85 },
+  dimmed: { opacity: 0.6 },
   label: typography.bodyStrong,
 });
