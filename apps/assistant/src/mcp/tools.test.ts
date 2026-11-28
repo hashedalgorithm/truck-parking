@@ -63,6 +63,39 @@ describe('propose_status_update', () => {
   });
 });
 
+describe('lenient arguments from small models', () => {
+  it('normalises status, truck type and blank values', async () => {
+    const result = await tool('list_requests').run({
+      status: 'Rejected',
+      truckType: 'Solos',
+      from: '',
+      until: null,
+    });
+    expect(result).toMatchObject({ requests: [{ id: 'closed' }] });
+  });
+
+  it('accepts string booleans and spaced statuses for proposals', async () => {
+    expect(
+      await tool('list_parking_spots').run({
+        from: '2026-12-01T08:00:00Z',
+        until: '2026-12-01T10:00:00Z',
+        available: 'true',
+      }),
+    ).toMatchObject({ spots: expect.any(Array) });
+    expect(
+      await tool('propose_status_update').run({
+        requestId: 'pending',
+        status: 'Checked In',
+        reason: 'x',
+      }),
+    ).toMatchObject({ valid: false });
+  });
+
+  it('still rejects genuinely invalid values', async () => {
+    await expect(tool('list_requests').run({ status: 'flying' })).rejects.toThrow();
+  });
+});
+
 describe('other tools', () => {
   it('list_requests filters by status', async () => {
     const result = await tool('list_requests').run({ status: 'rejected' });

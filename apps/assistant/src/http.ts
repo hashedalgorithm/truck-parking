@@ -80,7 +80,7 @@ function toHttpError(error: unknown, model: string): HttpError {
       code: 'ASSISTANT_UNAVAILABLE',
       message:
         error.userMessage ??
-        `The assistant model is not available. Start Ollama and pull ${model}.`,
+        `The assistant model is not available. Start Ollama and run: ollama pull ${model}`,
     });
   }
   if (error instanceof ApiUnavailableError) {

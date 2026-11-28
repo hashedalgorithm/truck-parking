@@ -1,19 +1,22 @@
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { createApiClient } from '../api/client';
 import { loadConfig } from '../config';
-import { createOllama } from '../llm';
+import { createLlmProvider } from '../llm';
 import { INDEX_PATH, KNOWLEDGE_DIR } from '../paths';
 import { loadIndex } from '../rag/index-store';
 import { loadKnowledgeDocs } from '../rag/loader';
-import { createRetriever } from '../rag/retriever';
+import { createLazyRetriever } from '../rag/retriever';
 import { createMcpServer } from './server';
 
 async function main(): Promise<void> {
   const config = loadConfig();
-  const index = await loadIndex(INDEX_PATH);
   const server = createMcpServer({
     api: createApiClient(config),
-    retriever: index ? createRetriever(index, createOllama(config)) : undefined,
+    retriever: createLazyRetriever(
+      () => loadIndex(INDEX_PATH),
+      createLlmProvider(config),
+      console.error,
+    ),
     docs: await loadKnowledgeDocs(KNOWLEDGE_DIR),
     now: () => new Date(),
     unusualMinHours: config.UNUSUAL_MIN_HOURS,

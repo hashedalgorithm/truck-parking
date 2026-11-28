@@ -1,12 +1,11 @@
 import {
-  PARKING_REQUEST_STATUSES,
-  TRUCK_TYPES,
   canTransition,
   getAllowedTransitions,
   type AssistantSuggestion,
 } from '@truck-parking/shared';
 import { z } from 'zod';
 import type { ApiClient } from '../api/client';
+import { booleanArg, optionalDateTime, optionalText, statusArg, truckTypeArg } from './args';
 import {
   findUnusualRequests,
   overlaps,
@@ -14,7 +13,7 @@ import {
   requestsForTonight,
   tonightWindow,
 } from '../domain/windows';
-import type { Retriever } from '../rag/retriever';
+import { IndexNotBuiltError, type Retriever } from '../rag/retriever';
 
 export type ToolDeps = {
   api: ApiClient;
@@ -52,10 +51,10 @@ export function createToolDefinitions(deps: ToolDeps): ToolDefinition[] {
       'list_requests',
       'List parking requests, optionally filtered by status, truck type and a time window (requests overlapping it).',
       {
-        status: z.enum(PARKING_REQUEST_STATUSES).optional(),
-        truckType: z.enum(TRUCK_TYPES).optional(),
-        from: isoDateTime.optional(),
-        until: isoDateTime.optional(),
+        status: statusArg.optional(),
+        truckType: truckTypeArg.optional(),
+        from: optionalDateTime,
+        until: optionalDateTime,
       },
       async ({ status, truckType, from, until }) => {
         const window = from && until ? { from: new Date(from), until: new Date(until) } : undefined;
@@ -83,8 +82,8 @@ export function createToolDefinitions(deps: ToolDeps): ToolDefinition[] {
       {
         from: isoDateTime,
         until: isoDateTime,
-        zone: z.string().min(1).optional(),
-        available: z.boolean().optional(),
+        zone: optionalText,
+        available: booleanArg.optional(),
       },
       async (query) => ({ spots: await api.getSpots(query) }),
     ),
@@ -114,8 +113,8 @@ export function createToolDefinitions(deps: ToolDeps): ToolDefinition[] {
       'Validate a status change and return a proposal. It never changes data; the operator applies it in the app after confirming.',
       {
         requestId: z.string().min(1),
-        status: z.enum(PARKING_REQUEST_STATUSES),
-        parkingSpotId: z.string().min(1).optional(),
+        status: statusArg,
+        parkingSpotId: optionalText,
         reason: z.string().min(1).max(300),
       },
       async ({ requestId, status, parkingSpotId, reason }) => {
@@ -159,10 +158,17 @@ export function createToolDefinitions(deps: ToolDeps): ToolDefinition[] {
       'Search the parking rules knowledge base (status rules, spot reservation rules, glossary, FAQ).',
       { query: z.string().min(2).max(300) },
       async ({ query }) => {
-        if (!deps.retriever) {
-          return { results: [], note: 'The knowledge index is not built. Run the index script.' };
+        const notBuilt = {
+          results: [],
+          note: 'The knowledge index is not built. Run the index script.',
+        };
+        if (!deps.retriever) return notBuilt;
+        try {
+          return { results: await deps.retriever.search(query, deps.ragTopK) };
+        } catch (error) {
+          if (error instanceof IndexNotBuiltError) return notBuilt;
+          throw error;
         }
-        return { results: await deps.retriever.search(query, deps.ragTopK) };
       },
     ),
   ];

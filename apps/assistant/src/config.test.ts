@@ -10,7 +10,6 @@ describe('loadConfig', () => {
       OLLAMA_EMBED_MODEL: 'nomic-embed-text',
       API_BASE_URL: 'http://localhost:7071/api',
       PORT: 8787,
-      ASSISTANT_PROVIDER: 'auto',
       UNUSUAL_MIN_HOURS: 24,
       HOST: '127.0.0.1',
       allowedOrigins: ['http://localhost:8081'],
@@ -25,7 +24,6 @@ describe('loadConfig', () => {
 
   it('rejects invalid values with a readable message', () => {
     expect(() => loadConfig({ PORT: 'abc' })).toThrow(/PORT/);
-    expect(() => loadConfig({ ASSISTANT_PROVIDER: 'gpt' })).toThrow(/ASSISTANT_PROVIDER/);
     expect(() => loadConfig({ OLLAMA_BASE_URL: 'nope' })).toThrow(/OLLAMA_BASE_URL/);
   });
 });

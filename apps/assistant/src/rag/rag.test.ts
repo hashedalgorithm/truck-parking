@@ -3,7 +3,7 @@ import { scriptedLlm } from '../test-support';
 import { chunkMarkdown } from './chunker';
 import { cosine } from './cosine';
 import { buildIndex } from './index-builder';
-import { createRetriever } from './retriever';
+import { IndexNotBuiltError, createLazyRetriever, createRetriever } from './retriever';
 
 describe('chunkMarkdown', () => {
   it('splits by heading and keeps the heading', () => {
@@ -25,6 +25,23 @@ describe('cosine', () => {
     expect(cosine([1, 0], [1, 0])).toBeCloseTo(1);
     expect(cosine([1, 0], [0, 1])).toBeCloseTo(0);
     expect(cosine([0, 0], [1, 1])).toBe(0);
+  });
+});
+
+describe('lazy retriever', () => {
+  it('throws until the index exists, then loads it once', async () => {
+    const store: { index?: Awaited<ReturnType<typeof buildIndex>> } = {};
+    let loads = 0;
+    const llm = scriptedLlm([]);
+    const retriever = createLazyRetriever(async () => {
+      loads += 1;
+      return store.index;
+    }, llm);
+    await expect(retriever.search('x', 1)).rejects.toThrow(IndexNotBuiltError);
+    store.index = await buildIndex([{ name: 'a', text: '# A\ntext' }], llm);
+    expect(await retriever.search('x', 1)).toHaveLength(1);
+    await retriever.search('y', 1);
+    expect(loads).toBe(2);
   });
 });
 

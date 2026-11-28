@@ -1,26 +1,22 @@
 import type { AssistantHealth } from '@truck-parking/shared';
 import type { ApiClient } from './api/client';
-import type { ProviderRouter } from './llm/router';
+import type { LlmProvider } from './llm/types';
 
 export function createHealthReporter(
-  router: ProviderRouter,
+  llm: Pick<LlmProvider, 'model' | 'status'>,
   api: Pick<ApiClient, 'isReachable'>,
-  model: string,
 ) {
   return async (): Promise<AssistantHealth> => {
-    const [{ ollamaUp, modelPresent, active }, apiReachable] = await Promise.all([
-      router.health(),
+    const [{ available, modelPresent }, apiReachable] = await Promise.all([
+      llm.status(),
       api.isReachable(),
     ]);
-    const usable = active.name === 'rules' || (ollamaUp && modelPresent);
     return {
-      status: usable && apiReachable ? 'ok' : 'degraded',
-      ollama: ollamaUp ? 'up' : 'down',
-      model,
+      status: available && modelPresent && apiReachable ? 'ok' : 'degraded',
+      ollama: available ? 'up' : 'down',
+      model: llm.model,
       modelAvailable: modelPresent,
       apiReachable,
-      provider: active.name,
-      fallback: active.fallback,
     };
   };
 }

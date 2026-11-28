@@ -37,6 +37,19 @@ describe('Ollama provider', () => {
     });
   });
 
+  it('accepts tool-call arguments sent as a JSON string', async () => {
+    const llm = createOllamaProvider(config, async () =>
+      json({
+        message: {
+          content: '',
+          tool_calls: [{ function: { name: 'list_requests', arguments: '{"status":"pending"}' } }],
+        },
+      }),
+    );
+    const reply = await llm.chat([], []);
+    expect(reply.toolCalls).toEqual([{ name: 'list_requests', arguments: { status: 'pending' } }]);
+  });
+
   it('returns embeddings', async () => {
     const llm = createOllamaProvider(config, async () =>
       json({

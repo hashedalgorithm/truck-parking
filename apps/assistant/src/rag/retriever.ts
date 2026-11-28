@@ -2,6 +2,8 @@ import type { LlmProvider } from '../llm/types';
 import { cosine } from './cosine';
 import type { KnowledgeIndex } from './index-store';
 
+export class IndexNotBuiltError extends Error {}
+
 export type SearchHit = { source: string; heading: string; text: string; score: number };
 
 export type Retriever = { search(query: string, topK: number): Promise<SearchHit[]> };
@@ -31,6 +33,25 @@ export function createRetriever(
         }))
         .sort((a, b) => b.score - a.score)
         .slice(0, topK);
+    },
+  };
+}
+
+// Loads the index on first use so it can be built while the service is running.
+export function createLazyRetriever(
+  load: () => Promise<KnowledgeIndex | undefined>,
+  llm: Pick<LlmProvider, 'embed' | 'embedModel'>,
+  warn?: (message: string) => void,
+): Retriever {
+  let current: Retriever | undefined;
+  return {
+    async search(query, topK) {
+      if (!current) {
+        const index = await load();
+        if (!index) throw new IndexNotBuiltError('The knowledge index is not built');
+        current = createRetriever(index, llm, warn);
+      }
+      return current.search(query, topK);
     },
   };
 }

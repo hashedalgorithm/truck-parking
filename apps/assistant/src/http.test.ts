@@ -12,11 +12,10 @@ let server: Server | undefined;
 
 const okHealth: AssistantHealth = {
   status: 'ok',
-  ollama: 'down',
+  ollama: 'up',
   model: 'test-model',
+  modelAvailable: true,
   apiReachable: true,
-  provider: 'rules',
-  fallback: true,
 };
 
 async function start(chat: Assistant['chat'], health: AssistantHealth = okHealth) {
@@ -74,7 +73,7 @@ describe('POST /chat', () => {
     expect(response.status).toBe(503);
     expect(await response.json()).toEqual({
       code: 'ASSISTANT_UNAVAILABLE',
-      message: 'The assistant model is not available. Start Ollama and pull test-model.',
+      message: 'The assistant model is not available. Start Ollama and run: ollama pull test-model',
     });
   });
 

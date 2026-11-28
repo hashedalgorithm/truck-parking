@@ -22,7 +22,16 @@ const embedResponseSchema = z.object({ embeddings: z.array(z.array(z.number())) 
 
 const tagsResponseSchema = z.object({ models: z.array(z.object({ name: z.string() })) });
 
-const argumentsSchema = z.record(z.string(), z.unknown());
+const parseArguments = (value: unknown) => {
+  if (typeof value !== 'string') return value;
+  try {
+    return JSON.parse(value);
+  } catch {
+    return value;
+  }
+};
+
+const argumentsSchema = z.preprocess(parseArguments, z.record(z.string(), z.unknown()));
 
 function toWireMessage(message: LlmMessage) {
   if (message.role === 'tool') {

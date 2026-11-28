@@ -1,12 +1,12 @@
 import { loadConfig } from '../config';
-import { createOllama } from '../llm';
+import { createLlmProvider } from '../llm';
 import { INDEX_PATH, KNOWLEDGE_DIR } from '../paths';
 import { buildIndex } from './index-builder';
 import { saveIndex } from './index-store';
 import { loadKnowledgeDocs } from './loader';
 
 async function main(): Promise<void> {
-  const llm = createOllama(loadConfig());
+  const llm = createLlmProvider(loadConfig());
   const index = await buildIndex(await loadKnowledgeDocs(KNOWLEDGE_DIR), llm);
   await saveIndex(INDEX_PATH, index);
   console.log(`Indexed ${index.chunks.length} chunks into ${INDEX_PATH}`);
