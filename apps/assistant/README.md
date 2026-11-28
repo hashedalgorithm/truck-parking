@@ -40,6 +40,8 @@ Knowledge docs are also exposed as MCP resources (`knowledge://<name>`).
 
 ## Setup
 
+Requires Node 22.9 or newer (`--env-file-if-exists`).
+
 1. Install [Ollama](https://ollama.com) and start it.
 2. `ollama pull llama3.1:8b` (any tool-capable model; set `OLLAMA_MODEL`) and `ollama pull nomic-embed-text`.
 3. Optional: `cp apps/assistant/.env.example apps/assistant/.env`.
@@ -68,12 +70,15 @@ Without Ollama the service still starts: `GET /health` reports `ollama: "down"` 
 Types live in `@truck-parking/shared` (`AssistantChatRequest`, `AssistantChatResponse`, `AssistantSuggestion`, `AssistantHealth`).
 
 - `POST /chat` with `{ messages: { role: 'user' | 'assistant'; content: string }[] }` (1-20 messages, 1000 characters each, last from the user) returns `{ message, requests, suggestion? }`.
-- `GET /health` returns `{ status, ollama, model, apiReachable }`.
+- `GET /health` returns `{ status, ollama, model, modelAvailable, apiReachable }`; `modelAvailable` is false when the configured model is not pulled.
+- `messages` are supplied by the client, so `assistant` entries in the history are untrusted input; they are bounded (20 messages, 1000 characters each) and the assistant has no write tool, so they cannot cause changes.
+- `LLM_TIMEOUT_MS` applies to each model call and one chat can make several (up to `MAX_AGENT_ITERATIONS`). Clients should use a long timeout for `/chat` (for example 120 s) and show a loading state.
+- A model without tool support or one that is not pulled gives 503 with a message naming the model.
 - Errors use `{ code, message, details? }`: 400 `VALIDATION_ERROR`, 503 `ASSISTANT_UNAVAILABLE`, 502 `ASSISTANT_BAD_RESPONSE`, 500 `INTERNAL_ERROR`.
 
 ## MCP usage
 
-`.mcp.json` registers the stdio server for MCP clients that read it (run from this folder after `npm run build`). Or: `npm run assistant:mcp` from the repo root. The server needs the REST API running for the data tools.
+`.mcp.json` registers the stdio server for MCP clients that read it. It runs `dist/src/mcp/stdio.js` relative to this folder, so run `npm run build` first and start the client with `apps/assistant` as the working directory. Or: `npm run assistant:mcp` from the repo root. The server needs the REST API running for the data tools.
 
 ## Tests
 

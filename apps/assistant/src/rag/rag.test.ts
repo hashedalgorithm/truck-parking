@@ -29,6 +29,15 @@ describe('cosine', () => {
 });
 
 describe('retriever', () => {
+  it('returns nothing and warns when the index was built with another embedding model', async () => {
+    const warnings: string[] = [];
+    const index = { model: 'other-embed', chunks: [] };
+    const retriever = createRetriever(index, scriptedLlm([]), (m) => warnings.push(m));
+    expect(await retriever.search('anything', 3)).toEqual([]);
+    expect(warnings[0]).toContain("'other-embed'");
+    expect(warnings[0]).toContain("'test-embed'");
+  });
+
   it('builds an index and returns the nearest chunks first', async () => {
     const vectors: Record<string, number[]> = {
       'A\n# A\ntransitions': [1, 0],
@@ -47,6 +56,7 @@ describe('retriever', () => {
       llm,
     );
     expect(index.chunks).toHaveLength(2);
+    expect(index.model).toBe('test-embed');
 
     const hits = await createRetriever(index, llm).search('which spot is free', 1);
     expect(hits).toHaveLength(1);

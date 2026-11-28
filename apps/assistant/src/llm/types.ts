@@ -15,11 +15,20 @@ export type LlmReply = { content: string; toolCalls: ToolCall[] };
 
 export type LlmProvider = {
   readonly model: string;
+  readonly embedModel: string;
   chat(messages: LlmMessage[], tools: ToolSpec[]): Promise<LlmReply>;
   embed(texts: string[]): Promise<number[][]>;
   isAvailable(): Promise<boolean>;
+  hasModel(): Promise<boolean>;
 };
 
-export class LlmUnavailableError extends Error {}
+export class LlmUnavailableError extends Error {
+  constructor(
+    message: string,
+    readonly userMessage?: string,
+  ) {
+    super(message);
+  }
+}
 
 export class LlmResponseError extends Error {}

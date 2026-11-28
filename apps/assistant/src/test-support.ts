@@ -38,6 +38,7 @@ export function scriptedLlm(replies: (LlmReply | Error)[]): ScriptedLlm {
   const calls: LlmMessage[][] = [];
   return {
     model: 'test-model',
+    embedModel: 'test-embed',
     calls,
     async chat(messages) {
       calls.push(messages.map((m) => ({ ...m })));
@@ -48,6 +49,7 @@ export function scriptedLlm(replies: (LlmReply | Error)[]): ScriptedLlm {
     },
     embed: async (texts) => texts.map(() => [1, 0]),
     isAvailable: async () => true,
+    hasModel: async () => true,
   };
 }
 

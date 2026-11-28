@@ -148,7 +148,7 @@ export function createToolDefinitions(deps: ToolDeps): ToolDefinition[] {
         const proposal: AssistantSuggestion = {
           requestId,
           status,
-          ...(parkingSpotId && { parkingSpotId }),
+          ...(status === 'approved' && parkingSpotId && { parkingSpotId }),
           reason,
         };
         return { valid: true, currentStatus: request.status, proposal };

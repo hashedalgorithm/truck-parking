@@ -20,6 +20,8 @@ const chatResponseSchema = z.object({
 
 const embedResponseSchema = z.object({ embeddings: z.array(z.array(z.number())) });
 
+const tagsResponseSchema = z.object({ models: z.array(z.object({ name: z.string() })) });
+
 const argumentsSchema = z.record(z.string(), z.unknown());
 
 function toWireMessage(message: LlmMessage) {
@@ -60,6 +62,15 @@ export function createOllamaProvider(
       throw new LlmUnavailableError(`Ollama is not reachable at ${base}`);
     }
     if (response.status === 404) throw new LlmUnavailableError(`Model '${model}' is not pulled`);
+    if (
+      response.status === 400 &&
+      (await response.clone().text()).includes('does not support tools')
+    ) {
+      throw new LlmUnavailableError(
+        `Model '${model}' does not support tools`,
+        `The model ${model} does not support tools. Pull a tool-capable model such as llama3.1:8b.`,
+      );
+    }
     if (!response.ok) throw new LlmResponseError(`Ollama returned ${response.status}`);
     try {
       return await response.json();
@@ -68,8 +79,20 @@ export function createOllamaProvider(
     }
   }
 
+  async function listModels(): Promise<string[] | undefined> {
+    try {
+      const response = await fetchImpl(`${base}/api/tags`, { signal: AbortSignal.timeout(3000) });
+      if (!response.ok) return undefined;
+      const parsed = tagsResponseSchema.safeParse(await response.json());
+      return parsed.success ? parsed.data.models.map((m) => m.name) : undefined;
+    } catch {
+      return undefined;
+    }
+  }
+
   return {
     model: config.OLLAMA_MODEL,
+    embedModel: config.OLLAMA_EMBED_MODEL,
 
     async chat(messages, tools: ToolSpec[]): Promise<LlmReply> {
       const raw = await post(
@@ -108,12 +131,15 @@ export function createOllamaProvider(
     },
 
     async isAvailable() {
-      try {
-        const response = await fetchImpl(`${base}/api/tags`, { signal: AbortSignal.timeout(3000) });
-        return response.ok;
-      } catch {
-        return false;
-      }
+      return (await listModels()) !== undefined;
+    },
+
+    async hasModel() {
+      const names = await listModels();
+      return (
+        names?.some((n) => n === config.OLLAMA_MODEL || n === `${config.OLLAMA_MODEL}:latest`) ??
+        false
+      );
     },
   };
 }

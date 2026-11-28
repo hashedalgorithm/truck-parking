@@ -32,7 +32,7 @@ export async function runAgent(
     try {
       const result = await tools.callTool(name, args);
       evidence.record(name, result);
-      return wrapToolData(JSON.stringify(result));
+      return wrapToolData(JSON.stringify(result).replace(/</g, '\\u003c'));
     } catch (error) {
       return `Tool error: ${error instanceof Error ? error.message : 'failed'}`;
     }

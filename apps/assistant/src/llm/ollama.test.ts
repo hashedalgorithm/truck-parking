@@ -65,6 +65,22 @@ describe('Ollama provider', () => {
     await expect(llm.chat([], [])).rejects.toThrow(LlmUnavailableError);
   });
 
+  it('maps a does-not-support-tools 400 to a model-specific message', async () => {
+    const llm = createOllamaProvider(config, async () =>
+      json({ error: 'registry.ollama.ai/library/m does not support tools' }, 400),
+    );
+    await expect(llm.chat([], [])).rejects.toMatchObject({
+      userMessage: expect.stringContaining('The model m does not support tools'),
+    });
+  });
+
+  it('checks whether the configured model is pulled', async () => {
+    const tags = (names: string[]) => async () => json({ models: names.map((name) => ({ name })) });
+    expect(await createOllamaProvider(config, tags(['m:latest'])).hasModel()).toBe(true);
+    expect(await createOllamaProvider(config, tags(['other'])).hasModel()).toBe(false);
+    expect(await createOllamaProvider(config, tags(['other'])).isAvailable()).toBe(true);
+  });
+
   it('rejects malformed responses', async () => {
     const llm = createOllamaProvider(config, async () => json({ nope: true }));
     await expect(llm.chat([], [])).rejects.toThrow(LlmResponseError);

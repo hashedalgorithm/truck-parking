@@ -9,7 +9,7 @@ import { LlmResponseError, LlmUnavailableError, type LlmProvider } from './llm/t
 
 export type HttpDeps = {
   config: Pick<Config, 'allowedOrigins'>;
-  llm: Pick<LlmProvider, 'model' | 'isAvailable'>;
+  llm: Pick<LlmProvider, 'model' | 'isAvailable' | 'hasModel'>;
   api: Pick<ApiClient, 'isReachable'>;
   assistant: Assistant;
   log?: (message: string, error: unknown) => void;
@@ -78,7 +78,9 @@ function toHttpError(error: unknown, model: string): HttpError {
   if (error instanceof LlmUnavailableError) {
     return new HttpError(503, {
       code: 'ASSISTANT_UNAVAILABLE',
-      message: `The assistant model is not available. Start Ollama and pull ${model}.`,
+      message:
+        error.userMessage ??
+        `The assistant model is not available. Start Ollama and pull ${model}.`,
     });
   }
   if (error instanceof ApiUnavailableError) {
@@ -110,14 +112,16 @@ export function createHttpServer(deps: HttpDeps): Server {
   async function route(request: IncomingMessage, response: ServerResponse): Promise<void> {
     const path = new URL(request.url ?? '/', 'http://localhost').pathname;
     if (request.method === 'GET' && path === '/health') {
-      const [ollama, apiReachable] = await Promise.all([
+      const [ollama, modelAvailable, apiReachable] = await Promise.all([
         deps.llm.isAvailable(),
+        deps.llm.hasModel(),
         deps.api.isReachable(),
       ]);
-      const health: AssistantHealth = {
-        status: ollama && apiReachable ? 'ok' : 'degraded',
+      const health: AssistantHealth & { modelAvailable: boolean } = {
+        status: ollama && modelAvailable && apiReachable ? 'ok' : 'degraded',
         ollama: ollama ? 'up' : 'down',
         model: deps.llm.model,
+        modelAvailable,
         apiReachable,
       };
       send(response, 200, health);

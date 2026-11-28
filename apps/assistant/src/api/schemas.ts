@@ -6,17 +6,19 @@ import {
 } from '@truck-parking/shared';
 import { z } from 'zod';
 
+const isoDateTime = z.iso.datetime({ offset: true });
+
 export const parkingRequestSchema: z.ZodType<ParkingRequest> = z.object({
   id: z.string(),
   driverName: z.string(),
   licensePlate: z.string(),
   truckType: z.enum(TRUCK_TYPES),
-  requestedFrom: z.string(),
-  requestedUntil: z.string(),
+  requestedFrom: isoDateTime,
+  requestedUntil: isoDateTime,
   status: z.enum(PARKING_REQUEST_STATUSES),
   parkingSpotId: z.string().optional(),
   note: z.string().optional(),
-  createdAt: z.string(),
+  createdAt: isoDateTime,
 });
 
 export const parkingSpotSchema: z.ZodType<ParkingSpot> = z.object({

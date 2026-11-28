@@ -7,7 +7,7 @@ export async function buildIndex(docs: KnowledgeDoc[], llm: LlmProvider): Promis
   const chunks = docs.flatMap((doc) => chunkMarkdown(doc.name, doc.text));
   const embeddings = await llm.embed(chunks.map((c) => `${c.heading}\n${c.text}`));
   return {
-    model: llm.model,
+    model: llm.embedModel,
     chunks: chunks.map((chunk, i) => ({ ...chunk, embedding: embeddings[i] ?? [] })),
   };
 }

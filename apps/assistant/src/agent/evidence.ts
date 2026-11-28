@@ -50,7 +50,7 @@ export function createEvidence(): Evidence {
       }
       if (toolName === 'propose_status_update') {
         const proposal = proposalResultSchema.safeParse(result);
-        lastProposal = proposal.success ? proposal.data : lastProposal;
+        lastProposal = proposal.success ? proposal.data : undefined;
       }
     },
 

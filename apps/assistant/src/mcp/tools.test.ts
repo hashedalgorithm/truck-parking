@@ -42,6 +42,12 @@ describe('propose_status_update', () => {
     expect(await propose(args)).toMatchObject({ valid: false, problem });
   });
 
+  it('includes parkingSpotId in a proposal only when approving', async () => {
+    const result = await propose({ status: 'rejected', parkingSpotId: 'a1' });
+    expect(result).toMatchObject({ valid: true, proposal: { status: 'rejected' } });
+    expect(JSON.stringify(result)).not.toContain('parkingSpotId');
+  });
+
   it('reports closed requests and unknown ids', async () => {
     expect(await propose({ requestId: 'closed', status: 'pending' })).toMatchObject({
       valid: false,

@@ -9,10 +9,14 @@ import { request } from './test-support';
 
 let server: Server | undefined;
 
-async function start(chat: Assistant['chat'], ollamaUp = true) {
+async function start(chat: Assistant['chat'], ollamaUp = true, modelPresent = ollamaUp) {
   server = createHttpServer({
     config: { allowedOrigins: ['http://localhost:8081'] },
-    llm: { model: 'test-model', isAvailable: async () => ollamaUp },
+    llm: {
+      model: 'test-model',
+      isAvailable: async () => ollamaUp,
+      hasModel: async () => modelPresent,
+    },
     api: { isReachable: async () => true },
     assistant: { chat },
   });
@@ -68,6 +72,21 @@ describe('POST /chat', () => {
     });
   });
 
+  it('uses the specific message when the model does not support tools', async () => {
+    const call = await start(async () => {
+      throw new LlmUnavailableError(
+        'no tools',
+        'The model test-model does not support tools. Pull a tool-capable model such as llama3.1:8b.',
+      );
+    });
+    const response = await call('/chat', post(validBody));
+    expect(response.status).toBe(503);
+    expect(await response.json()).toMatchObject({
+      code: 'ASSISTANT_UNAVAILABLE',
+      message: expect.stringContaining('does not support tools'),
+    });
+  });
+
   it('returns 502 when the model output is unusable', async () => {
     const call = await start(async () => {
       throw new AgentOutputError('bad');
@@ -98,7 +117,17 @@ describe('GET /health and CORS', () => {
       status: 'degraded',
       ollama: 'down',
       model: 'test-model',
+      modelAvailable: false,
       apiReachable: true,
+    });
+  });
+
+  it('reports a missing model while Ollama is up', async () => {
+    const call = await start(async () => ({ message: 'x', requests: [] }), true, false);
+    expect(await (await call('/health')).json()).toMatchObject({
+      status: 'degraded',
+      ollama: 'up',
+      modelAvailable: false,
     });
   });
 
