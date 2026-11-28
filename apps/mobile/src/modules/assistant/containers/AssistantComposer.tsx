@@ -34,7 +34,7 @@ export function AssistantComposer({ disabled, onSend }: AssistantComposerProps) 
         onChangeText={setText}
         onSubmitEditing={send}
         placeholder="Ask about parking requests..."
-        placeholderTextColor={colors.text3}
+        placeholderTextColor={colors.placeholder}
         returnKeyType="send"
         style={styles.input}
         value={text}

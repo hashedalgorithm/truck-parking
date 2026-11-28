@@ -3,6 +3,7 @@ import type { SpotQuery } from '@/api/spotQuery';
 import {
   createRequest,
   deleteRequest,
+  getAssistantHealth,
   getParkingSpots,
   getRequest,
   getRequests,
@@ -82,10 +83,17 @@ export function useDeleteRequest() {
 
   return useMutation<void, Error, string>({
     mutationFn: deleteRequest,
-    onSuccess: (_, id) => {
-      queryClient.removeQueries({ queryKey: requestKeys.detail(id) });
+    onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: requestKeys.list() });
       void queryClient.invalidateQueries({ queryKey: spotKeys.all });
     },
   });
 }
+
+export const useGetAssistantHealth = () =>
+  useQuery({
+    queryKey: ['assistant', 'health'],
+    queryFn: getAssistantHealth,
+    retry: false,
+    staleTime: 60_000,
+  });

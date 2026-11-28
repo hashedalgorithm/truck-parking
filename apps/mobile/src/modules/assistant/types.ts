@@ -6,4 +6,5 @@ export type ChatMessage = {
   content: string;
   requests?: ParkingRequest[];
   suggestion?: AssistantSuggestion;
+  examples?: string[];
 };

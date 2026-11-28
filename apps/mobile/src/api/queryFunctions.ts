@@ -1,6 +1,7 @@
 import { apiFetch, ASSISTANT_SERVICE } from '@/api/api';
 import {
   isAssistantChatResponse,
+  isAssistantHealth,
   isParkingRequest,
   isParkingRequestList,
   isParkingSpotList,
@@ -8,6 +9,7 @@ import {
 import { toQueryString, type SpotQuery } from '@/api/spotQuery';
 import type {
   AssistantChatResponse,
+  AssistantHealth,
   AssistantMessage,
   CreateParkingRequestInput,
   ParkingRequest,
@@ -71,3 +73,6 @@ export const postChat = async (messages: AssistantMessage[]): Promise<AssistantC
     ),
     isAssistantChatResponse,
   );
+
+export const getAssistantHealth = async (): Promise<AssistantHealth> =>
+  expect(await apiFetch('/health', undefined, ASSISTANT_SERVICE), isAssistantHealth);

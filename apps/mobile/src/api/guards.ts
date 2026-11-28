@@ -2,6 +2,7 @@ import {
   PARKING_REQUEST_STATUSES,
   TRUCK_TYPES,
   type AssistantChatResponse,
+  type AssistantHealth,
   type AssistantSuggestion,
   type ParkingRequest,
   type ParkingSpot,
@@ -45,6 +46,11 @@ export const isParkingSpot = (value: unknown): value is ParkingSpot =>
 export const isParkingSpotList = (value: unknown): value is ParkingSpot[] =>
   Array.isArray(value) && value.every(isParkingSpot);
 
+const PROVIDERS = ['ollama', 'rules'] as const;
+
+const isStringList = (value: unknown): value is string[] =>
+  Array.isArray(value) && value.every((item) => typeof item === 'string');
+
 const isSuggestion = (value: unknown): value is AssistantSuggestion =>
   isRecord(value) &&
   typeof value.requestId === 'string' &&
@@ -56,4 +62,14 @@ export const isAssistantChatResponse = (value: unknown): value is AssistantChatR
   isRecord(value) &&
   typeof value.message === 'string' &&
   isParkingRequestList(value.requests) &&
-  (value.suggestion === undefined || isSuggestion(value.suggestion));
+  (value.suggestion === undefined || isSuggestion(value.suggestion)) &&
+  (value.examples === undefined || isStringList(value.examples)) &&
+  (value.provider === undefined || isOneOf(PROVIDERS, value.provider));
+
+export const isAssistantHealth = (value: unknown): value is AssistantHealth =>
+  isRecord(value) &&
+  isOneOf(['ok', 'degraded'] as const, value.status) &&
+  isOneOf(['up', 'down'] as const, value.ollama) &&
+  typeof value.model === 'string' &&
+  typeof value.apiReachable === 'boolean' &&
+  (value.provider === undefined || isOneOf(PROVIDERS, value.provider));

@@ -1,14 +1,15 @@
-import { ChevronRight } from 'lucide-react-native';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { AiAvatar } from '@/components/ui/AiAvatar';
-import { interaction } from '@/components/ui/interaction';
-import { colors, radii, sizes, spacing, typography } from '@/constants/theme';
+import { QuestionRow } from '@/modules/assistant/containers/QuestionRow';
+import { colors, spacing, typography } from '@/constants/theme';
 
 const QUESTIONS = [
   'Which requests are still pending?',
   'Show me all approved tankers.',
   'Which requests are scheduled for tonight?',
   'Are there any unusually long parking requests?',
+  'Approve Anna Schmidt',
+  'Reject the request for B-TR 1234',
 ];
 
 interface AssistantEmptyProps {
@@ -27,15 +28,7 @@ export function AssistantEmpty({ onAsk }: AssistantEmptyProps) {
       <Text style={styles.overline}>TRY ASKING</Text>
       <View style={styles.questions}>
         {QUESTIONS.map((question) => (
-          <Pressable
-            key={question}
-            accessibilityRole="button"
-            onPress={() => onAsk(question)}
-            style={(state) => [styles.question, interaction(state)]}
-          >
-            <Text style={styles.questionText}>{question}</Text>
-            <ChevronRight size={sizes.iconSm} color={colors.text3} />
-          </Pressable>
+          <QuestionRow key={question} text={question} onPress={onAsk} />
         ))}
       </View>
     </View>
@@ -48,17 +41,4 @@ const styles = StyleSheet.create({
   message: { ...typography.body, color: colors.text2, textAlign: 'center' },
   overline: { ...typography.overline, color: colors.text2, marginTop: spacing.md },
   questions: { alignSelf: 'stretch', gap: spacing.md },
-  question: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-    minHeight: sizes.touchTarget,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.sm,
-    borderRadius: radii.pill,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
-  },
-  questionText: { ...typography.body, color: colors.text, flex: 1 },
 });

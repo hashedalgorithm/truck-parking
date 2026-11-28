@@ -6,6 +6,7 @@ import { AssistantComposer } from '@/modules/assistant/containers/AssistantCompo
 import { AssistantEmpty } from '@/modules/assistant/containers/AssistantEmpty';
 import { AssistantError } from '@/modules/assistant/containers/AssistantError';
 import { ChatBubble } from '@/modules/assistant/containers/ChatBubble';
+import { QuestionRow } from '@/modules/assistant/containers/QuestionRow';
 import { ResultList } from '@/modules/assistant/containers/ResultList';
 import { SuggestionCard } from '@/modules/assistant/containers/SuggestionCard';
 import { ThinkingBubble } from '@/modules/assistant/containers/ThinkingBubble';
@@ -26,10 +27,17 @@ export function AssistantContent() {
         content: content.slice(0, MAX_CHARS),
       })),
       {
-        onSuccess: ({ message, requests, suggestion }) =>
+        onSuccess: ({ message, requests, suggestion, examples }) =>
           setMessages([
             ...history,
-            { id: history.length, role: 'assistant', content: message, requests, suggestion },
+            {
+              id: history.length,
+              role: 'assistant',
+              content: message,
+              requests,
+              suggestion,
+              examples,
+            },
           ]),
       },
     );
@@ -53,7 +61,7 @@ export function AssistantContent() {
       >
         <View style={styles.column}>
           {messages.length === 0 && <AssistantEmpty onAsk={ask} />}
-          {messages.map(({ id, role, content, requests, suggestion }) => (
+          {messages.map(({ id, role, content, requests, suggestion, examples }) => (
             <ChatBubble
               key={id}
               role={role}
@@ -61,6 +69,13 @@ export function AssistantContent() {
               live={role === 'assistant' && id === messages.length - 1}
             >
               {requests && <ResultList requests={requests} />}
+              {examples && examples.length > 0 && (
+                <View style={styles.examples}>
+                  {examples.map((example) => (
+                    <QuestionRow key={example} text={example} onPress={ask} />
+                  ))}
+                </View>
+              )}
               {suggestion && <SuggestionCard suggestion={suggestion} requests={requests ?? []} />}
             </ChatBubble>
           ))}
@@ -79,6 +94,7 @@ const styles = StyleSheet.create({
   container: { flex: 1, minHeight: 0 },
   scroll: { flex: 1, minHeight: 0 },
   content: { padding: spacing.lg, flexGrow: 1 },
+  examples: { alignSelf: 'stretch', gap: spacing.sm },
   column: {
     width: '100%',
     maxWidth: layout.assistantMaxWidth,
