@@ -1,0 +1,77 @@
+import { useRef, useState, type ComponentRef } from 'react';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { useAssistantChat } from '@/api/queries';
+import { layout, spacing } from '@/constants/theme';
+import { AssistantComposer } from '@/modules/assistant/containers/AssistantComposer';
+import { AssistantEmpty } from '@/modules/assistant/containers/AssistantEmpty';
+import { AssistantError } from '@/modules/assistant/containers/AssistantError';
+import { ChatBubble } from '@/modules/assistant/containers/ChatBubble';
+import { ResultList } from '@/modules/assistant/containers/ResultList';
+import { SuggestionCard } from '@/modules/assistant/containers/SuggestionCard';
+import { ThinkingBubble } from '@/modules/assistant/containers/ThinkingBubble';
+import type { ChatMessage } from '@/modules/assistant/types';
+
+export function AssistantContent() {
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const chat = useAssistantChat();
+  const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
+
+  const send = (history: ChatMessage[]) =>
+    chat.mutate(
+      history.map(({ role, content }) => ({ role, content })),
+      {
+        onSuccess: ({ message, requests, suggestion }) =>
+          setMessages([
+            ...history,
+            { id: history.length, role: 'assistant', content: message, requests, suggestion },
+          ]),
+      },
+    );
+
+  const ask = (content: string) => {
+    const history: ChatMessage[] = [...messages, { id: messages.length, role: 'user', content }];
+    setMessages(history);
+    send(history);
+  };
+
+  return (
+    <KeyboardAvoidingView
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      style={styles.container}
+    >
+      <ScrollView
+        ref={scroll}
+        contentContainerStyle={styles.content}
+        onContentSizeChange={() => scroll.current?.scrollToEnd({ animated: true })}
+        style={styles.scroll}
+      >
+        <View accessibilityLiveRegion="polite" style={styles.column}>
+          {messages.length === 0 && <AssistantEmpty onAsk={ask} />}
+          {messages.map(({ id, role, content, requests, suggestion }) => (
+            <ChatBubble key={id} role={role} text={content}>
+              {requests && <ResultList requests={requests} />}
+              {suggestion && <SuggestionCard suggestion={suggestion} requests={requests ?? []} />}
+            </ChatBubble>
+          ))}
+          {chat.isPending && <ThinkingBubble />}
+          {chat.isError && (
+            <AssistantError message={chat.error.message} onRetry={() => send(messages)} />
+          )}
+        </View>
+      </ScrollView>
+      <AssistantComposer disabled={chat.isPending} onSend={ask} />
+    </KeyboardAvoidingView>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: { flex: 1, minHeight: 0 },
+  scroll: { flex: 1, minHeight: 0 },
+  content: { padding: spacing.lg, flexGrow: 1 },
+  column: {
+    width: '100%',
+    maxWidth: layout.assistantMaxWidth,
+    alignSelf: 'center',
+    gap: spacing.lg,
+  },
+});
