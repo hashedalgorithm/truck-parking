@@ -7,6 +7,7 @@ export const colors = {
   text: '#14202B',
   text2: '#5A6978',
   text3: '#8793A0',
+  placeholder: '#6B7785',
   primary: '#1F5FBF',
   primaryBg: '#E8F0FC',
   primaryBorder: '#A9C2EC',

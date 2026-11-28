@@ -13,14 +13,14 @@ export const createRequestSchema = z
       .trim()
       .min(2, 'Enter the driver’s name (at least 2 characters).')
       .max(80, 'Name can be at most 80 characters.')
-      .regex(/^[\p{L}][\p{L} .'-]*$/u, 'Use letters, spaces and . ’ - only.'),
+      .regex(/^[\p{L}][\p{L} .'’-]*$/u, 'Use letters, spaces and . ’ - only.'),
     licensePlate: z
       .string()
       .trim()
       .toUpperCase()
       .min(2, 'Enter the licence plate (at least 2 characters).')
       .max(10, 'Plate can be at most 10 characters.')
-      .regex(/^[A-Z0-9][A-Z0-9 -]*$/, 'Use letters, digits, spaces and hyphens only.'),
+      .regex(/^[\p{L}\d][\p{L}\d -]*$/u, 'Use letters, digits, spaces and hyphens only.'),
     truckType: z.enum(TRUCK_TYPES, { error: 'Choose a truck type.' }),
     requestedFrom: isoDateTime.refine(
       (value) => Date.parse(value) >= Date.now() - PAST_TOLERANCE_MS,

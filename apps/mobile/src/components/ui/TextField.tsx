@@ -16,7 +16,7 @@ export function TextField({ label, error, multiline, ...input }: TextFieldProps)
         accessibilityLabel={label}
         aria-invalid={!!error}
         multiline={multiline}
-        placeholderTextColor={colors.text3}
+        placeholderTextColor={colors.placeholder}
         style={[styles.input, multiline && styles.multiline, !!error && styles.inputError]}
         {...input}
       />

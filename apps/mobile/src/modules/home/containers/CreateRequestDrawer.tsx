@@ -40,26 +40,42 @@ interface CreateRequestDrawerProps {
 
 export function CreateRequestDrawer({ onClose, onCreated }: CreateRequestDrawerProps) {
   const create = useCreateRequest();
-  const { control, handleSubmit } = useForm<CreateRequestValues, unknown, CreateRequestOutput>({
+  const { control, handleSubmit, formState } = useForm<
+    CreateRequestValues,
+    unknown,
+    CreateRequestOutput
+  >({
     resolver: zodResolver(createRequestSchema),
     defaultValues: defaultValues(),
   });
 
-  const submit = handleSubmit(({ note, ...values }) =>
-    create.mutate({ ...values, ...(note ? { note } : {}) }, { onSuccess: onCreated }),
-  );
+  const busy = formState.isSubmitting || create.isPending;
+  const close = () => {
+    if (!busy) onClose();
+  };
+
+  const submit = handleSubmit(({ note, ...values }) => {
+    if (busy) return;
+    create.mutate({ ...values, ...(note ? { note } : {}) }, { onSuccess: onCreated });
+  });
 
   return (
     <Drawer
       visible
       title="New request"
-      onClose={onClose}
+      onClose={close}
       footer={
         <View style={styles.actions}>
-          <Button label="Cancel" variant="secondary" onPress={onClose} style={styles.action} />
+          <Button
+            label="Cancel"
+            variant="secondary"
+            disabled={busy}
+            onPress={close}
+            style={styles.action}
+          />
           <Button
             label="Create request"
-            loading={create.isPending}
+            loading={busy}
             onPress={() => void submit()}
             style={styles.action}
           />
@@ -72,8 +88,10 @@ export function CreateRequestDrawer({ onClose, onCreated }: CreateRequestDrawerP
         render={({ field, fieldState }) => (
           <TextField
             autoCapitalize="words"
+            autoFocus
             error={fieldState.error?.message}
             label="Driver name"
+            placeholder="e.g. Jan de Vries"
             maxLength={80}
             onBlur={field.onBlur}
             onChangeText={field.onChange}
@@ -89,6 +107,7 @@ export function CreateRequestDrawer({ onClose, onCreated }: CreateRequestDrawerP
             autoCapitalize="characters"
             error={fieldState.error?.message}
             label="Licence plate"
+            placeholder="e.g. NL-81-XB"
             maxLength={10}
             onBlur={field.onBlur}
             onChangeText={field.onChange}
@@ -140,6 +159,7 @@ export function CreateRequestDrawer({ onClose, onCreated }: CreateRequestDrawerP
           <TextField
             error={fieldState.error?.message}
             label="Note (optional)"
+            placeholder="Add remarks for the operator (optional)"
             maxLength={NOTE_MAX_LENGTH}
             multiline
             onBlur={field.onBlur}
