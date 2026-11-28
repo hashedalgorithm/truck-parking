@@ -10,6 +10,7 @@ interface ConfirmDialogProps {
   confirmLabel: string;
   destructive?: boolean;
   loading?: boolean;
+  error?: string;
   onConfirm: () => void;
   onCancel: () => void;
 }
@@ -21,6 +22,7 @@ export function ConfirmDialog({
   confirmLabel,
   destructive = false,
   loading = false,
+  error,
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
@@ -28,6 +30,11 @@ export function ConfirmDialog({
     <Dialog label={title} visible={visible} onClose={onCancel}>
       <Text style={styles.title}>{title}</Text>
       <Text style={styles.message}>{message}</Text>
+      {error ? (
+        <Text accessibilityRole="alert" style={styles.error}>
+          {error}
+        </Text>
+      ) : null}
       <View style={styles.actions}>
         <Button label="Cancel" onPress={onCancel} variant="secondary" style={styles.action} />
         <Button
@@ -44,6 +51,7 @@ export function ConfirmDialog({
 
 const styles = StyleSheet.create({
   title: { ...typography.heading, color: colors.text },
+  error: { ...typography.label, color: colors.danger },
   message: { ...typography.body, color: colors.text2 },
   actions: { flexDirection: 'row', gap: spacing.md, marginTop: spacing.sm },
   action: { flex: 1, minWidth: 0, paddingHorizontal: spacing.sm },

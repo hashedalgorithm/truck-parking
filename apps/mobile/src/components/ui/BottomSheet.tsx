@@ -35,6 +35,7 @@ const styles = StyleSheet.create({
     padding: spacing.lg,
     paddingBottom: spacing.xxl,
     gap: spacing.lg,
+    maxHeight: '90%',
   },
   handle: {
     alignSelf: 'center',
