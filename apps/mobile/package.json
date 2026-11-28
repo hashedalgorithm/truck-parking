@@ -4,6 +4,8 @@
   "main": "expo-router/entry",
   "dependencies": {
     "@expo-google-fonts/inter": "^0.4.2",
+    "@hookform/resolvers": "^7.0.9",
+    "@react-native-community/datetimepicker": "9.2.1",
     "@tanstack/react-query": "^5.108.4",
     "@truck-parking/shared": "*",
     "expo": "~58.1.0",
@@ -16,11 +18,13 @@
     "lucide-react-native": "^1.82.0",
     "react": "19.3.0",
     "react-dom": "19.3.0",
+    "react-hook-form": "^7.92.0",
     "react-native": "0.88.1",
     "react-native-safe-area-context": "~5.11.1",
     "react-native-screens": "~4.30.1",
     "react-native-svg": "15.16.0",
-    "react-native-web": "~0.21.4"
+    "react-native-web": "~0.21.4",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/react": "~19.3.0",
