@@ -1,5 +1,6 @@
 import { useRouter } from 'expo-router';
 import { ArrowRight, ChevronRight } from 'lucide-react-native';
+import { canTransition } from '@truck-parking/shared';
 import type {
   AssistantSuggestion,
   ParkingRequest,
@@ -16,10 +17,10 @@ import { STATUS_LABELS, TRUCK_TYPE_LABELS } from '@/constants/labels';
 import { colors, radii, sizes, spacing, typography } from '@/constants/theme';
 import { useLayout } from '@/hooks/useLayout';
 import { formatDateTime } from '@/lib/format';
-import { SpotPicker } from '@/modules/detail/containers/SpotPicker';
-import { useSpotSelection } from '@/modules/detail/hooks/useSpotSelection';
+import { SpotPicker } from '@/components/SpotPicker';
+import { useSpotSelection } from '@/hooks/useSpotSelection';
 import { actionFor } from '@/modules/detail/utils/actions';
-import { confirmCopy } from '@/modules/detail/utils/confirm';
+import { confirmCopy } from '@/lib/confirm';
 
 interface SuggestionPanelProps {
   suggestion: AssistantSuggestion;
@@ -41,6 +42,7 @@ export function SuggestionPanel({ suggestion, request, fromStatus }: SuggestionP
   const finalStatus = status === 'rejected' || status === 'checked_out' ? status : null;
 
   if (dismissed) return null;
+  const stale = !applied && !canTransition(request.status, status);
 
   const confirm = () => {
     if (status === 'approved') {
@@ -116,6 +118,11 @@ export function SuggestionPanel({ suggestion, request, fromStatus }: SuggestionP
               {update.error.message}
             </Text>
           )}
+          {stale && (
+            <Text accessibilityRole="alert" style={styles.error}>
+              No longer applicable. The request is now {STATUS_LABELS[request.status]}.
+            </Text>
+          )}
           <Text style={styles.note}>
             Nothing has changed yet. The request stays {STATUS_LABELS[request.status]} until you
             confirm.
@@ -129,6 +136,7 @@ export function SuggestionPanel({ suggestion, request, fromStatus }: SuggestionP
             />
             <Button
               label={update.isError ? 'Retry' : 'Confirm'}
+              disabled={stale}
               loading={update.isPending}
               onPress={confirm}
               style={styles.action}

@@ -6,11 +6,18 @@ import { colors, radii, sizes, spacing, typography } from '@/constants/theme';
 interface ChatBubbleProps {
   role: 'user' | 'assistant';
   tone?: 'default' | 'error';
+  live?: boolean;
   text?: string;
   children?: ReactNode;
 }
 
-export function ChatBubble({ role, tone = 'default', text, children }: ChatBubbleProps) {
+export function ChatBubble({
+  role,
+  tone = 'default',
+  live = false,
+  text,
+  children,
+}: ChatBubbleProps) {
   if (role === 'user') {
     return (
       <View style={styles.userBubble}>
@@ -23,7 +30,10 @@ export function ChatBubble({ role, tone = 'default', text, children }: ChatBubbl
     <View style={styles.assistantRow}>
       <AiAvatar />
       <View style={styles.assistantColumn}>
-        <View style={[styles.assistantBubble, tone === 'error' && styles.errorBubble]}>
+        <View
+          accessibilityLiveRegion={live ? 'polite' : undefined}
+          style={[styles.assistantBubble, tone === 'error' && styles.errorBubble]}
+        >
           {text ? (
             <Text style={[styles.assistantText, tone === 'error' && styles.errorText]}>{text}</Text>
           ) : (

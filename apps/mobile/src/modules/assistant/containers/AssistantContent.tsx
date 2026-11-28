@@ -11,6 +11,9 @@ import { SuggestionCard } from '@/modules/assistant/containers/SuggestionCard';
 import { ThinkingBubble } from '@/modules/assistant/containers/ThinkingBubble';
 import type { ChatMessage } from '@/modules/assistant/types';
 
+const MAX_TURNS = 19;
+const MAX_CHARS = 1000;
+
 export function AssistantContent() {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const chat = useAssistantChat();
@@ -18,7 +21,10 @@ export function AssistantContent() {
 
   const send = (history: ChatMessage[]) =>
     chat.mutate(
-      history.map(({ role, content }) => ({ role, content })),
+      history.slice(-MAX_TURNS).map(({ role, content }) => ({
+        role,
+        content: content.slice(0, MAX_CHARS),
+      })),
       {
         onSuccess: ({ message, requests, suggestion }) =>
           setMessages([
@@ -45,10 +51,15 @@ export function AssistantContent() {
         onContentSizeChange={() => scroll.current?.scrollToEnd({ animated: true })}
         style={styles.scroll}
       >
-        <View accessibilityLiveRegion="polite" style={styles.column}>
+        <View style={styles.column}>
           {messages.length === 0 && <AssistantEmpty onAsk={ask} />}
           {messages.map(({ id, role, content, requests, suggestion }) => (
-            <ChatBubble key={id} role={role} text={content}>
+            <ChatBubble
+              key={id}
+              role={role}
+              text={content}
+              live={role === 'assistant' && id === messages.length - 1}
+            >
               {requests && <ResultList requests={requests} />}
               {suggestion && <SuggestionCard suggestion={suggestion} requests={requests ?? []} />}
             </ChatBubble>

@@ -3,7 +3,7 @@ import type { ParkingRequest } from '@truck-parking/shared';
 import { StyleSheet, Text, View } from 'react-native';
 import { colors, spacing, typography } from '@/constants/theme';
 import { useLayout } from '@/hooks/useLayout';
-import { RequestCard } from '@/modules/home/containers/RequestCard';
+import { RequestCard } from '@/components/RequestCard';
 
 interface ResultListProps {
   requests: ParkingRequest[];
