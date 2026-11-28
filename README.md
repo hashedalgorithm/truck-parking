@@ -119,6 +119,8 @@ routes -> withErrorHandling -> services -> domain (pure) + repositories
 - No duplicate-plate check and no overlap check between requests of the same truck.
 - Error messages are written by the backend and shown by the app as is; the app does not map codes.
 - No offline mock in the app; it always talks to the API.
+- The detail screen shows the optional `note`, a deliberate deviation from the case study's field list, which leaves it out.
+- Android is untested. The native date/time field uses `@react-native-community/datetimepicker` and is iOS-first; web uses `datetime-local`.
 - Unknown routes get the Functions host's plain 404 without a JSON body.
 
 ## AI assistant
@@ -128,17 +130,17 @@ routes -> withErrorHandling -> services -> domain (pure) + repositories
 - It reads data through MCP tools over our REST API (list and get requests, spots, tonight, unusually long stays), plus RAG search over `rag/data` and markdown skills. Both providers sit behind an `LlmProvider` type and run through the same tools and response builder.
 - There is no write tool. `propose_status_update` only validates a change with the shared transition rules and returns a proposal. The app applies it through the existing status mutation after the user presses Confirm.
 - Responses are built by code: requests come from validated tool results and a suggestion is dropped unless it came from `propose_status_update` and is still valid.
-- The rules provider is deterministic and needs no model: it answers pending, approved tankers, tonight, unusually long (24 h or more, or over twice the median), driver or plate lookups and rule questions, and turns `approve|reject|check in|check out <name, plate or id>` into proposals. Unknown questions get example prompts.
+- The rules provider is deterministic and needs no model: it answers pending, approved tankers, tonight, unusually long (24 h or more, or over twice the median), driver or plate lookups and rule questions ("tonight" uses the assistant server's local timezone), and turns `approve|reject|check in|check out <name, plate or id>` into proposals. Unknown questions get example prompts.
 - In `auto` mode a missing Ollama falls back to rules (`fallback: true`). With `ASSISTANT_PROVIDER=ollama` a missing model returns 503 with a readable message; unusable model output (after one repair retry) returns 502. `GET /health` reports the active provider, Ollama, the model and API reachability.
 
-**Verified:** the rules provider path end to end against the running API (the four example questions and suggestions through `POST /chat`, CORS preflight from `http://localhost:8081` with curl) and 95 assistant tests with a mocked API.
+**Verified:** the rules provider path end to end against the running API (the four example questions and suggestions through `POST /chat`, CORS preflight from `http://localhost:8081` with curl) and 112 assistant tests with a mocked API.
 
 **Not verified:** the Ollama path has never run against a real model: real tool-calling and JSON quality, the embedding and index build, and latency. The full browser integration of the app with the service is not verified either.
 
 ## Missing and next steps
 
 - Not done: auth, persistence, deployment and CI, e2e tests, an accessibility audit, Android testing, and running the assistant against a real Ollama model.
-- Tests: `npm test` runs 126 API tests (11 files), 95 assistant tests (13 files) and 3 shared tests. The mobile app has no automated tests.
+- Tests: `npm test` runs 126 API tests (11 files), 112 assistant tests (13 files) and 3 shared tests. The mobile app has no automated tests.
 - Production concerns: CORS on the Function App, observability, pagination and filtering on the list endpoint, persisted reservations with transactional approval, a hosted LLM or inference setup for the assistant beyond the rules fallback.
 
 ## AI-assisted development

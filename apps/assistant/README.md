@@ -49,7 +49,7 @@ Knowledge docs are also exposed as MCP resources (`knowledge://<name>`).
 | `ollama`         | Ollama only; 503 with a readable message when unavailable                                                     |
 | `rules`          | Rules provider only                                                                                           |
 
-The rules provider needs no model. It understands: pending/approved/rejected/checked in/checked out requests, truck types, driver name or plate, tonight (18:00-06:00 local), unusually long stays (24 h or more, or over twice the median), rule questions (keyword search over `rag/data`), and `approve|reject|check in|check out <driver, plate or id>` suggestions. Suggestions go through `propose_status_update` only, so nothing is ever written. Unknown questions get a reply with example prompts (`examples`).
+The rules provider needs no model. It understands: pending/approved/rejected/checked in/checked out requests, truck types, driver name or plate, tonight (18:00-06:00 local), unusually long stays (24 h or more, or over twice the median), rule questions (keyword search over `rag/data`), and `approve|reject|check in|check out <driver, plate or id>` suggestions. Suggestions go through `propose_status_update` only, so nothing is ever written. Unknown or too generic questions and negated commands ("don't approve ...") get a reply with example prompts (`examples`) and never a proposal. "Tonight" uses the assistant server's local timezone (set `TZ` to change it).
 
 ## Setup (Ollama is optional)
 
