@@ -1,4 +1,4 @@
-import { Slot, useGlobalSearchParams } from 'expo-router';
+import { Slot, useGlobalSearchParams, usePathname } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 import { colors } from '@/constants/theme';
 import { useLayout } from '@/hooks/useLayout';
@@ -8,8 +8,9 @@ import { AppBar } from '@/modules/shell/containers/AppBar';
 export function ShellLayout() {
   const { isWide, listPaneWidth } = useLayout();
   const { id } = useGlobalSearchParams<{ id?: string }>();
-  const showList = isWide || !id;
-  const showDetail = isWide || !!id;
+  const pathname = usePathname();
+  const showList = isWide || (!id && pathname !== '/assistant');
+  const showDetail = isWide || !!id || pathname === '/assistant';
 
   return (
     <View style={styles.root}>

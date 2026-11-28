@@ -34,7 +34,7 @@ npm run dev:mobile     # Expo dev server; press i for the iOS simulator
 npm run dev:web        # web at http://localhost:8081
 ```
 
-- `EXPO_PUBLIC_API_URL` (see `apps/mobile/.env.example`) is the only app setting. `localhost` works on the iOS simulator and web; Android emulator: `10.0.2.2`, device: LAN IP.
+- `EXPO_PUBLIC_API_URL` and `EXPO_PUBLIC_ASSISTANT_URL` (see `apps/mobile/.env.example`) are the only app settings; the app works without the assistant service. `localhost` works on the iOS simulator and web; Android emulator: `10.0.2.2`, device: LAN IP.
 - `local.settings.json` sets `Host.CORS` to `*` so Expo web can call the API. This is local only; configure CORS on the Function App in production.
 - Scripts (run from the root for all workspaces): `npm test`, `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm run build`.
 

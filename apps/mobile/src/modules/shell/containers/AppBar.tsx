@@ -1,7 +1,11 @@
 import { StyleSheet, Text, View } from 'react-native';
+import { AskAssistantButton } from '@/components/AskAssistantButton';
+import { useLayout } from '@/hooks/useLayout';
 import { colors, radii, sizes, spacing, typography } from '@/constants/theme';
 
 export function AppBar() {
+  const { isWide } = useLayout();
+
   return (
     <View style={styles.bar}>
       <View style={styles.logo}>
@@ -13,6 +17,11 @@ export function AppBar() {
       <Text numberOfLines={1} style={styles.subtitle}>
         Request manager
       </Text>
+      {isWide && (
+        <View style={styles.entry}>
+          <AskAssistantButton variant="bar" />
+        </View>
+      )}
     </View>
   );
 }
@@ -37,6 +46,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   logoText: { ...typography.bodyStrong, color: colors.onPrimary },
+  entry: { marginLeft: 'auto' },
   title: { ...typography.heading, color: colors.text, flexShrink: 0 },
   subtitle: { ...typography.meta, color: colors.text2, flexShrink: 1 },
 });

@@ -1,5 +1,5 @@
 import { Separator } from '@/components/ui/Separator';
-import { colors, spacing } from '@/constants/theme';
+import { colors, sizes, spacing } from '@/constants/theme';
 import { useLayout } from '@/hooks/useLayout';
 import type { ParkingRequest } from '@truck-parking/shared';
 import { useGlobalSearchParams, useRouter } from 'expo-router';
@@ -63,5 +63,9 @@ export function RequestList({
   );
 }
 const styles = StyleSheet.create({
-  content: { paddingTop: spacing.md, paddingHorizontal: spacing.lg, paddingBottom: spacing.xl },
+  content: {
+    paddingTop: spacing.md,
+    paddingHorizontal: spacing.lg,
+    paddingBottom: sizes.fab + spacing.xxl,
+  },
 });

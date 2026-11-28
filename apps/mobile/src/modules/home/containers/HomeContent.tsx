@@ -1,4 +1,6 @@
 import { useGetRequests } from '@/api/queries';
+import { AskAssistantButton } from '@/components/AskAssistantButton';
+import { useLayout } from '@/hooks/useLayout';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import type { StatusFilter } from '@/modules/home/types';
@@ -11,6 +13,7 @@ import { StatusFilterBar } from '@/modules/home/containers/StatusFilterBar';
 
 export function HomeContent() {
   const { data, status, error, isRefetching, isRefetchError, refetch } = useGetRequests();
+  const { isWide } = useLayout();
   const [filter, setFilter] = useState<StatusFilter>('all');
 
   const visible = (data ?? []).filter((request) => filter === 'all' || request.status === filter);
@@ -38,6 +41,7 @@ export function HomeContent() {
           onShowAll={() => setFilter('all')}
         />
       )}
+      {!isWide && <AskAssistantButton variant="floating" />}
     </View>
   );
 }
