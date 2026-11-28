@@ -1,4 +1,8 @@
+import { useRouter } from 'expo-router';
+import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
+import { useDeleteRequest } from '@/api/queries';
+import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { Toast } from '@/components/ui/Toast';
 import { layout, spacing } from '@/constants/theme';
 import { useLayout } from '@/hooks/useLayout';
@@ -12,6 +16,7 @@ import { ConfirmActionDialog } from '@/modules/detail/containers/ConfirmActionDi
 import { DetailsCard } from '@/modules/detail/containers/DetailsCard';
 import { FinalInfoBox } from '@/modules/detail/containers/FinalInfoBox';
 import { StatusBanner } from '@/modules/detail/containers/StatusBanner';
+import { Button } from '@/components/ui/Button';
 
 interface DetailBodyProps {
   request: ParkingRequest;
@@ -22,6 +27,14 @@ export function DetailBody({ request }: DetailBodyProps) {
   const { allowedActions, toast, dismissToast } = actions;
   const { isWide } = useLayout();
   const isFinal = allowedActions.length === 0;
+  const router = useRouter();
+  const remove = useDeleteRequest();
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
+
+  const confirmDelete = () =>
+    remove.mutate(request.id, {
+      onSuccess: () => router.replace({ pathname: '/', params: { notice: 'deleted' } }),
+    });
 
   return (
     <View style={styles.container}>
@@ -34,6 +47,11 @@ export function DetailBody({ request }: DetailBodyProps) {
             <ActionButtons actions={actions} />
           </ActionsCard>
         ) : null}
+        <Button
+          label="Delete request"
+          variant="dangerOutline"
+          onPress={() => setConfirmingDelete(true)}
+        />
       </ScrollView>
       {isWide || isFinal ? null : (
         <ActionBar>
@@ -47,6 +65,20 @@ export function DetailBody({ request }: DetailBodyProps) {
       ) : null}
       <ApproveSheet request={request} actions={actions} />
       <ConfirmActionDialog request={request} actions={actions} />
+      <ConfirmDialog
+        visible={confirmingDelete}
+        destructive
+        title="Delete this request?"
+        message={`The request from ${request.driverName} (${request.licensePlate}) will be permanently deleted. This cannot be undone.`}
+        confirmLabel="Delete"
+        loading={remove.isPending}
+        error={remove.error?.message}
+        onConfirm={confirmDelete}
+        onCancel={() => {
+          setConfirmingDelete(false);
+          remove.reset();
+        }}
+      />
     </View>
   );
 }

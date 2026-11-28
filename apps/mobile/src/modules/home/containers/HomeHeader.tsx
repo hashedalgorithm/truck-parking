@@ -3,7 +3,7 @@ import { interaction } from '@/components/ui/interaction';
 import { colors, radii, sizes, spacing, typography } from '@/constants/theme';
 import { useLayout } from '@/hooks/useLayout';
 import type { UseQueryResult } from '@tanstack/react-query';
-import { RotateCw } from 'lucide-react-native';
+import { Plus, RotateCw } from 'lucide-react-native';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { StatusFilter } from '@/modules/home/types';
 
@@ -12,26 +12,37 @@ interface HomeHeaderProps {
   refetch: () => void;
   filter: StatusFilter;
   requestsLength: number;
+  onCreate: () => void;
 }
-export function HomeHeader({ refetch, status, filter, requestsLength }: HomeHeaderProps) {
+export function HomeHeader({ refetch, status, filter, requestsLength, onCreate }: HomeHeaderProps) {
   const { isWide } = useLayout();
 
   return (
-    <View style={styles.row}>
-      <View style={styles.titles}>
-        <Text style={styles.title}>Parking requests</Text>
-        <Text style={styles.subtitle}>{subtitle(status, filter, requestsLength)}</Text>
-      </View>
+    <View style={styles.header}>
       <Pressable
-        accessibilityLabel="Refresh"
         accessibilityRole="button"
-        hitSlop={(sizes.touchTarget - sizes.iconButton) / 2}
-        onPress={refetch}
-        style={(state) => [isWide ? styles.refreshWide : styles.refresh, interaction(state)]}
+        onPress={onCreate}
+        style={(state) => [styles.create, interaction(state)]}
       >
-        <RotateCw size={sizes.iconSm} color={colors.text} />
-        {isWide ? <Text style={styles.refreshLabel}>Refresh</Text> : null}
+        <Plus size={sizes.iconSm} color={colors.onPrimary} />
+        <Text style={styles.createLabel}>New request</Text>
       </Pressable>
+      <View style={styles.row}>
+        <View style={styles.titles}>
+          <Text style={styles.title}>Parking requests</Text>
+          <Text style={styles.subtitle}>{subtitle(status, filter, requestsLength)}</Text>
+        </View>
+        <Pressable
+          accessibilityLabel="Refresh"
+          accessibilityRole="button"
+          hitSlop={(sizes.touchTarget - sizes.iconButton) / 2}
+          onPress={refetch}
+          style={(state) => [isWide ? styles.refreshWide : styles.refresh, interaction(state)]}
+        >
+          <RotateCw size={sizes.iconSm} color={colors.text} />
+          {isWide ? <Text style={styles.refreshLabel}>Refresh</Text> : null}
+        </Pressable>
+      </View>
     </View>
   );
 }
@@ -44,14 +55,27 @@ function subtitle(state: HomeHeaderProps['status'], filter: StatusFilter, count:
 }
 
 const styles = StyleSheet.create({
+  header: { paddingTop: spacing.lg, gap: spacing.md },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: spacing.lg,
-    paddingTop: spacing.lg,
+    gap: spacing.sm,
   },
   titles: { flex: 1 },
+  create: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+    height: sizes.iconButton,
+    paddingHorizontal: spacing.lg,
+    marginHorizontal: spacing.lg,
+    alignSelf: 'flex-start',
+    borderRadius: radii.pill,
+    backgroundColor: colors.primary,
+  },
+  createLabel: { ...typography.labelStrong, color: colors.onPrimary },
   title: { ...typography.display, color: colors.text },
   subtitle: { ...typography.body, color: colors.text2, marginTop: spacing.xs },
   refreshWide: {

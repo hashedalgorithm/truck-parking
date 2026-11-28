@@ -42,6 +42,7 @@ export function DetailsCard({ request }: DetailsCardProps) {
       <Row label="Requested from" value={formatFullDateTime(request.requestedFrom)} />
       <Row label="Requested until" value={formatFullDateTime(request.requestedUntil)} />
       <Row label="Parking spot" value={spotLabel ?? 'Not assigned'} muted={!spotLabel} />
+      {request.note ? <Row label="Note" value={request.note} /> : null}
       <Row label="Request ID" value={request.id} last compact />
     </View>
   );
