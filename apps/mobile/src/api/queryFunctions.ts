@@ -9,6 +9,7 @@ import { toQueryString, type SpotQuery } from '@/api/spotQuery';
 import type {
   AssistantChatResponse,
   AssistantMessage,
+  CreateParkingRequestInput,
   ParkingRequest,
   ParkingSpot,
   UpdateStatusInput,
@@ -43,11 +44,18 @@ export const updateRequestStatus = async (
     isParkingRequest,
   );
 
+export const createRequest = async (input: CreateParkingRequestInput): Promise<ParkingRequest> =>
+  expect(
+    await apiFetch('/requests', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(input),
+    }),
+    isParkingRequest,
+  );
+
 export const deleteRequest = async (id: string): Promise<void> => {
-  await apiFetch(`${requestPath(id)}/delete`, {
-    method: 'DELETE',
-    headers: { 'Content-Type': 'application/json' },
-  });
+  await apiFetch(requestPath(id), { method: 'DELETE' });
 };
 
 export const postChat = async (messages: AssistantMessage[]): Promise<AssistantChatResponse> =>

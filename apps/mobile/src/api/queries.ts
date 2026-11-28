@@ -1,6 +1,8 @@
 import { requestKeys, spotKeys } from '@/api/queryKeys';
 import type { SpotQuery } from '@/api/spotQuery';
 import {
+  createRequest,
+  deleteRequest,
   getParkingSpots,
   getRequest,
   getRequests,
@@ -11,6 +13,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import type {
   AssistantChatResponse,
   AssistantMessage,
+  CreateParkingRequestInput,
   ParkingRequest,
   UpdateStatusInput,
 } from '@truck-parking/shared';
@@ -64,3 +67,25 @@ export function useUpdateRequestStatus(id: string) {
 
 export const useAssistantChat = () =>
   useMutation<AssistantChatResponse, Error, AssistantMessage[]>({ mutationFn: postChat });
+
+export function useCreateRequest() {
+  const queryClient = useQueryClient();
+
+  return useMutation<ParkingRequest, Error, CreateParkingRequestInput>({
+    mutationFn: createRequest,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: requestKeys.list() }),
+  });
+}
+
+export function useDeleteRequest() {
+  const queryClient = useQueryClient();
+
+  return useMutation<void, Error, string>({
+    mutationFn: deleteRequest,
+    onSuccess: (_, id) => {
+      queryClient.removeQueries({ queryKey: requestKeys.detail(id) });
+      void queryClient.invalidateQueries({ queryKey: requestKeys.list() });
+      void queryClient.invalidateQueries({ queryKey: spotKeys.all });
+    },
+  });
+}
