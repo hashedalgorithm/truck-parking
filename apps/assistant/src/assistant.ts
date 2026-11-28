@@ -4,7 +4,8 @@ import { runAgent } from './agent/agent';
 import { buildSystemPrompt } from './agent/prompt';
 import type { Skill } from './agent/skills';
 import type { Config } from './config';
-import { LlmUnavailableError } from './llm/types';
+import { AgentOutputError } from './agent/errors';
+import { LlmResponseError, LlmUnavailableError } from './llm/types';
 import type { ActiveProvider, ProviderRouter } from './llm/router';
 import { createMcpServer } from './mcp/server';
 import { connectToolClient } from './mcp/tool-client';
@@ -65,7 +66,12 @@ export function createAssistant(deps: AssistantDeps): Assistant {
         return await answerWith(active, messages);
       } catch (error) {
         const fallback = deps.router.fallback();
-        if (error instanceof LlmUnavailableError && active.name === 'ollama' && fallback) {
+        if (active.name !== 'ollama' || !fallback) throw error;
+        if (error instanceof LlmUnavailableError) {
+          deps.router.markUnavailable();
+          return answerWith(fallback, messages);
+        }
+        if (error instanceof LlmResponseError || error instanceof AgentOutputError) {
           return answerWith(fallback, messages);
         }
         throw error;
