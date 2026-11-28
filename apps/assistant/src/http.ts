@@ -9,7 +9,7 @@ import { LlmResponseError, LlmUnavailableError, type LlmProvider } from './llm/t
 
 export type HttpDeps = {
   config: Pick<Config, 'allowedOrigins'>;
-  llm: Pick<LlmProvider, 'model' | 'isAvailable' | 'hasModel'>;
+  llm: Pick<LlmProvider, 'model' | 'status'>;
   api: Pick<ApiClient, 'isReachable'>;
   assistant: Assistant;
   log?: (message: string, error: unknown) => void;
@@ -112,11 +112,9 @@ export function createHttpServer(deps: HttpDeps): Server {
   async function route(request: IncomingMessage, response: ServerResponse): Promise<void> {
     const path = new URL(request.url ?? '/', 'http://localhost').pathname;
     if (request.method === 'GET' && path === '/health') {
-      const [ollama, modelAvailable, apiReachable] = await Promise.all([
-        deps.llm.isAvailable(),
-        deps.llm.hasModel(),
-        deps.api.isReachable(),
-      ]);
+      const [{ available: ollama, modelPresent: modelAvailable }, apiReachable] = await Promise.all(
+        [deps.llm.status(), deps.api.isReachable()],
+      );
       const health: AssistantHealth & { modelAvailable: boolean } = {
         status: ollama && modelAvailable && apiReachable ? 'ok' : 'degraded',
         ollama: ollama ? 'up' : 'down',

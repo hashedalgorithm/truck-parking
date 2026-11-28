@@ -8,14 +8,17 @@ import { LlmUnavailableError } from './llm/types';
 import { request } from './test-support';
 
 let server: Server | undefined;
+let statusCalls = 0;
 
 async function start(chat: Assistant['chat'], ollamaUp = true, modelPresent = ollamaUp) {
   server = createHttpServer({
     config: { allowedOrigins: ['http://localhost:8081'] },
     llm: {
       model: 'test-model',
-      isAvailable: async () => ollamaUp,
-      hasModel: async () => modelPresent,
+      status: async () => {
+        statusCalls += 1;
+        return { available: ollamaUp, modelPresent };
+      },
     },
     api: { isReachable: async () => true },
     assistant: { chat },
@@ -34,6 +37,7 @@ const post = (body: unknown) => ({
 const validBody = { messages: [{ role: 'user', content: 'Which requests are pending?' }] };
 
 afterEach(() => {
+  statusCalls = 0;
   server?.close();
   server = undefined;
 });
@@ -120,6 +124,12 @@ describe('GET /health and CORS', () => {
       modelAvailable: false,
       apiReachable: true,
     });
+  });
+
+  it('queries the model status once per health check', async () => {
+    const call = await start(async () => ({ message: 'x', requests: [] }));
+    await call('/health');
+    expect(statusCalls).toBe(1);
   });
 
   it('reports a missing model while Ollama is up', async () => {

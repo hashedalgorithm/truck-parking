@@ -57,7 +57,7 @@ describe('Ollama provider', () => {
       throw new TypeError('fetch failed');
     });
     await expect(llm.chat([], [])).rejects.toThrow(LlmUnavailableError);
-    await expect(llm.isAvailable()).resolves.toBe(false);
+    await expect(llm.status()).resolves.toEqual({ available: false, modelPresent: false });
   });
 
   it('maps a missing model (404) to LlmUnavailableError', async () => {
@@ -76,9 +76,9 @@ describe('Ollama provider', () => {
 
   it('checks whether the configured model is pulled', async () => {
     const tags = (names: string[]) => async () => json({ models: names.map((name) => ({ name })) });
-    expect(await createOllamaProvider(config, tags(['m:latest'])).hasModel()).toBe(true);
-    expect(await createOllamaProvider(config, tags(['other'])).hasModel()).toBe(false);
-    expect(await createOllamaProvider(config, tags(['other'])).isAvailable()).toBe(true);
+    const status = (names: string[]) => createOllamaProvider(config, tags(names)).status();
+    expect(await status(['m:latest'])).toEqual({ available: true, modelPresent: true });
+    expect(await status(['other'])).toEqual({ available: true, modelPresent: false });
   });
 
   it('rejects malformed responses', async () => {

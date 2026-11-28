@@ -130,16 +130,14 @@ export function createOllamaProvider(
       return parsed.data.embeddings;
     },
 
-    async isAvailable() {
-      return (await listModels()) !== undefined;
-    },
-
-    async hasModel() {
+    async status() {
       const names = await listModels();
-      return (
-        names?.some((n) => n === config.OLLAMA_MODEL || n === `${config.OLLAMA_MODEL}:latest`) ??
-        false
-      );
+      return {
+        available: names !== undefined,
+        modelPresent:
+          names?.some((n) => n === config.OLLAMA_MODEL || n === `${config.OLLAMA_MODEL}:latest`) ??
+          false,
+      };
     },
   };
 }

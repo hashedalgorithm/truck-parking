@@ -48,8 +48,7 @@ export function scriptedLlm(replies: (LlmReply | Error)[]): ScriptedLlm {
       return next;
     },
     embed: async (texts) => texts.map(() => [1, 0]),
-    isAvailable: async () => true,
-    hasModel: async () => true,
+    status: async () => ({ available: true, modelPresent: true }),
   };
 }
 

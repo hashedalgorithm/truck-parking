@@ -18,8 +18,7 @@ export type LlmProvider = {
   readonly embedModel: string;
   chat(messages: LlmMessage[], tools: ToolSpec[]): Promise<LlmReply>;
   embed(texts: string[]): Promise<number[][]>;
-  isAvailable(): Promise<boolean>;
-  hasModel(): Promise<boolean>;
+  status(): Promise<{ available: boolean; modelPresent: boolean }>;
 };
 
 export class LlmUnavailableError extends Error {
