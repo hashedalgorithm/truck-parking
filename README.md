@@ -73,7 +73,7 @@ npm run dev:assistant     # http://127.0.0.1:8787 (start the API first)
 - In-memory store: seeded on start, resets on restart. The mutex is per process; a real store needs transactions.
 - DELETE works in any status and releases the reservation. A PATCH to the current status returns 409.
 - The detail screen also shows the optional `note`. This deviates from the case study's field list, on purpose.
-- No duplicate-plate check. Create-form length limits exist only in the app.
+- No duplicate-plate check. Input limits (driver name 2-80, license plate 2-10, note 500) live in shared and are enforced by both the API and the app. "Not in the past" is app-only so the API can backfill. Validation errors are 400 (no 422).
 - The Android platform was not tested. The mobile app has no automated tests.
 
 ## Not done

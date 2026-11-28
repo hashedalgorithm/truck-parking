@@ -13,10 +13,18 @@ export const spotQuerySchema = z
     message: 'Provide both from and until, or neither',
     path: ['from'],
   })
-  .refine((q) => !q.from || !q.until || Date.parse(q.until) > Date.parse(q.from), {
-    message: 'Until must be later than from',
-    path: ['until'],
-  })
+  .refine(
+    (q) =>
+      !q.from ||
+      !q.until ||
+      Number.isNaN(Date.parse(q.from)) ||
+      Number.isNaN(Date.parse(q.until)) ||
+      Date.parse(q.until) > Date.parse(q.from),
+    {
+      message: 'Until must be later than from',
+      path: ['until'],
+    },
+  )
   .transform(({ from, until, zone, available }) => ({
     window: from && until ? { from, until } : undefined,
     zone,

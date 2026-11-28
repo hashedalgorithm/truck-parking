@@ -21,6 +21,8 @@ Types come from `@truck-parking/shared`. There is no general edit endpoint.
 
 - Required: `driverName`, `licensePlate`, `truckType` (`solo` | `semi` | `tanker`), `requestedFrom`, `requestedUntil`.
 - Optional: `note`; an empty note is accepted and stored as an empty string.
+- Limits (constants in `@truck-parking/shared`): `driverName` 2-80 characters, letters, spaces and `. ' -` only; `licensePlate` 2-10 characters after trimming and upper-casing, letters, digits, spaces and hyphens; `note` at most 500 characters.
+- Dates in the past are accepted: backfilling is legitimate. "Not in the past" is enforced by the app only.
 - `requestedFrom` / `requestedUntil`: ISO 8601 strings; `requestedUntil` must be later than `requestedFrom`.
 - `id` (`parking_<uuid>`), `status` (`pending`) and `createdAt` (ISO 8601, set on creation) are server-set; any client value is rejected.
 
@@ -55,25 +57,32 @@ Body: `{ "code": string, "message": string, "details"?: unknown }` (`ApiError`).
 | ---- | -------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
 | 400  | `VALIDATION_ERROR`   | Malformed JSON, missing or invalid fields, `requestedUntil <= requestedFrom`, approve without `parkingSpotId`, unknown parking spot |
 | 404  | `NOT_FOUND`          | Unknown request id                                                                                                                  |
+| 405  | `METHOD_NOT_ALLOWED` | Unsupported method on a known route; the `Allow` header lists the supported ones                                                    |
 | 409  | `SPOT_UNAVAILABLE`   | Approving a spot reserved for an overlapping time window                                                                            |
 | 409  | `INVALID_TRANSITION` | Transition not allowed, including from a final state                                                                                |
 | 500  | `INTERNAL_ERROR`     | Unexpected failure (no internals leaked)                                                                                            |
 
-`message` is written for end users and can be shown as is; clients need not map `code`. For validation errors `message` is the first problem and `details` lists all as `{ path, message }`.
+`message` is written for end users and can be shown as is; clients need not map `code`. For validation errors `message` is the first problem and `details` lists every problem as `{ path, message }`, one entry per field (`path` is the field name, `body` for object-level problems, one entry per unrecognised key). All validation problems use 400; 422 is not used.
 
-| `code`               | Example `message`                                            |
-| -------------------- | ------------------------------------------------------------ |
-| `VALIDATION_ERROR`   | `Requested until must be later than requested from`          |
-| `VALIDATION_ERROR`   | `Select a parking spot to approve this request`              |
-| `VALIDATION_ERROR`   | `Truck type must be one of: solo, semi, tanker`              |
-| `VALIDATION_ERROR`   | `Parking spot not found`                                     |
-| `VALIDATION_ERROR`   | `Request body must be valid JSON`                            |
-| `VALIDATION_ERROR`   | `Id and Status cannot be set`                                |
-| `VALIDATION_ERROR`   | `Requested from must be a valid date and time`               |
-| `NOT_FOUND`          | `Parking request not found`                                  |
-| `SPOT_UNAVAILABLE`   | `Spot A-03 is already reserved for part of this time window` |
-| `INVALID_TRANSITION` | `Cannot change status from pending to checked in`            |
-| `INVALID_TRANSITION` | `This request is closed (rejected) and can no longer change` |
-| `INTERNAL_ERROR`     | `Something went wrong. Please try again.`                    |
+| `code`               | Example `message`                                                                       |
+| -------------------- | --------------------------------------------------------------------------------------- |
+| `VALIDATION_ERROR`   | `Requested until must be later than requested from`                                     |
+| `VALIDATION_ERROR`   | `Parking spot is required to approve a request`                                         |
+| `VALIDATION_ERROR`   | `Parking spot can only be set when approving`                                           |
+| `VALIDATION_ERROR`   | `Status must be one of: pending, approved, rejected, checked_in, checked_out`           |
+| `VALIDATION_ERROR`   | `Request body is required`                                                              |
+| `VALIDATION_ERROR`   | `Driver name must be at least 2 characters`                                             |
+| `VALIDATION_ERROR`   | `Truck type must be one of: solo, semi, tanker`                                         |
+| `VALIDATION_ERROR`   | `Parking spot not found`                                                                |
+| `VALIDATION_ERROR`   | `Request body must be valid JSON`                                                       |
+| `VALIDATION_ERROR`   | `Id, Status and Created at cannot be set`                                               |
+| `VALIDATION_ERROR`   | `Requested from must be a valid date and time with timezone, e.g. 2026-12-01T10:00:00Z` |
+| `NOT_FOUND`          | `Parking request not found`                                                             |
+| `SPOT_UNAVAILABLE`   | `Spot A-03 is already reserved for part of this time window`                            |
+| `INVALID_TRANSITION` | `Cannot change status from pending to checked in`                                       |
+| `INVALID_TRANSITION` | `Request is already pending` (same status)                                              |
+| `METHOD_NOT_ALLOWED` | `PUT is not allowed here. Use GET or DELETE.`                                           |
+| `INVALID_TRANSITION` | `This request is closed (rejected) and can no longer change`                            |
+| `INTERNAL_ERROR`     | `Something went wrong. Please try again.`                                               |
 
-Unknown routes are answered by the Functions host with a plain 404 and no JSON body.
+Unsupported methods on the four routes get a JSON 405. Unknown paths are answered by the Functions host with a plain 404 and no JSON body.

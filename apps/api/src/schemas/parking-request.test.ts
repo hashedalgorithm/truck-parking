@@ -66,7 +66,20 @@ describe('validation messages', () => {
     [{ ...valid, truckType: undefined }, 'Truck type is required'],
     [{ ...valid, driverName: 5 }, 'Driver name must be text'],
     [{ ...valid, truckType: 'van' }, 'Truck type must be one of: solo, semi, tanker'],
-    [{ ...valid, requestedFrom: 'tomorrow' }, 'Requested from must be a valid date and time'],
+    [
+      { ...valid, requestedFrom: 'tomorrow' },
+      'Requested from must be a valid date and time with timezone, e.g. 2026-12-01T10:00:00Z',
+    ],
+    [{ ...valid, driverName: 'A' }, 'Driver name must be at least 2 characters'],
+    [{ ...valid, driverName: 'x'.repeat(81) }, 'Driver name must be at most 80 characters'],
+    [{ ...valid, driverName: 'R2-D2' }, "Driver name can only contain letters, spaces and . ' -"],
+    [{ ...valid, licensePlate: 'X' }, 'License plate must be at least 2 characters'],
+    [{ ...valid, licensePlate: 'ABCDEFGHIJK' }, 'License plate must be at most 10 characters'],
+    [
+      { ...valid, licensePlate: 'AB#1' },
+      'License plate can only contain letters, digits, spaces and hyphens',
+    ],
+    [{ ...valid, note: 'n'.repeat(501) }, 'Note must be at most 500 characters'],
     [{ ...valid, id: 'x', status: 'approved' }, 'Id and Status cannot be set'],
     [{ ...valid, foo: 1 }, 'Foo cannot be set'],
     [{ ...valid, extraField: 1 }, 'Extra field cannot be set'],
@@ -76,12 +89,12 @@ describe('validation messages', () => {
   });
 
   it.each([
-    [{ status: 'approved' }, 'Select a parking spot to approve this request'],
+    [{ status: 'approved' }, 'Parking spot is required to approve a request'],
     [
       { status: 'done' },
-      'Status must be one of: pending, approved, rejected, checked in, checked out',
+      'Status must be one of: pending, approved, rejected, checked_in, checked_out',
     ],
-    [{ status: 'rejected', parkingSpotId: 'a' }, 'Parking spot cannot be set'],
+    [{ status: 'rejected', parkingSpotId: 'a' }, 'Parking spot can only be set when approving'],
   ])('status: %j -> %s', (body, message) => {
     expect(messageFor(updateStatusSchema, body)?.message).toBe(message);
   });

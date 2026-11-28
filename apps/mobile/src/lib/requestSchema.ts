@@ -1,8 +1,16 @@
-import { TRUCK_TYPES } from '@truck-parking/shared';
+import {
+  DRIVER_NAME_MAX_LENGTH,
+  DRIVER_NAME_MIN_LENGTH,
+  DRIVER_NAME_PATTERN,
+  LICENSE_PLATE_MAX_LENGTH,
+  LICENSE_PLATE_MIN_LENGTH,
+  LICENSE_PLATE_PATTERN,
+  NOTE_MAX_LENGTH,
+  TRUCK_TYPES,
+} from '@truck-parking/shared';
 import { z } from 'zod';
 
 const PAST_TOLERANCE_MS = 5 * 60_000;
-const NOTE_MAX_LENGTH = 500;
 
 const isoDateTime = z.iso.datetime({ offset: true, error: 'Enter a valid date and time.' });
 
@@ -11,16 +19,16 @@ export const createRequestSchema = z
     driverName: z
       .string()
       .trim()
-      .min(2, 'Enter the driver’s name (at least 2 characters).')
-      .max(80, 'Name can be at most 80 characters.')
-      .regex(/^[\p{L}][\p{L} .'’-]*$/u, 'Use letters, spaces and . ’ - only.'),
+      .min(DRIVER_NAME_MIN_LENGTH, 'Enter the driver’s name (at least 2 characters).')
+      .max(DRIVER_NAME_MAX_LENGTH, 'Name can be at most 80 characters.')
+      .regex(DRIVER_NAME_PATTERN, 'Use letters, spaces and . ’ - only.'),
     licensePlate: z
       .string()
       .trim()
       .toUpperCase()
-      .min(2, 'Enter the licence plate (at least 2 characters).')
-      .max(10, 'Plate can be at most 10 characters.')
-      .regex(/^[\p{L}\d][\p{L}\d -]*$/u, 'Use letters, digits, spaces and hyphens only.'),
+      .min(LICENSE_PLATE_MIN_LENGTH, 'Enter the licence plate (at least 2 characters).')
+      .max(LICENSE_PLATE_MAX_LENGTH, 'Plate can be at most 10 characters.')
+      .regex(LICENSE_PLATE_PATTERN, 'Use letters, digits, spaces and hyphens only.'),
     truckType: z.enum(TRUCK_TYPES, { error: 'Choose a truck type.' }),
     requestedFrom: isoDateTime.refine(
       (value) => Date.parse(value) >= Date.now() - PAST_TOLERANCE_MS,

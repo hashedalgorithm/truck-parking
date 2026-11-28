@@ -22,7 +22,7 @@ function fakeRequest(opts: {
     url: 'http://localhost:7071/api/requests',
     query: new URLSearchParams(),
     params: opts.params ?? {},
-    json: async () => (opts.rawBody !== undefined ? JSON.parse(opts.rawBody) : opts.body),
+    text: async () => opts.rawBody ?? (opts.body === undefined ? '' : JSON.stringify(opts.body)),
   } as unknown as HttpRequest;
 }
 
@@ -160,7 +160,7 @@ describe('request routes', () => {
     );
     expect(res.status).toBe(400);
     expect(res.jsonBody).toMatchObject({
-      message: 'Select a parking spot to approve this request',
+      message: 'Parking spot is required to approve a request',
     });
   });
 
