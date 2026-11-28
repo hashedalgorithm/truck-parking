@@ -46,8 +46,6 @@ export const isParkingSpot = (value: unknown): value is ParkingSpot =>
 export const isParkingSpotList = (value: unknown): value is ParkingSpot[] =>
   Array.isArray(value) && value.every(isParkingSpot);
 
-const PROVIDERS = ['ollama', 'rules'] as const;
-
 const isStringList = (value: unknown): value is string[] =>
   Array.isArray(value) && value.every((item) => typeof item === 'string');
 
@@ -63,13 +61,12 @@ export const isAssistantChatResponse = (value: unknown): value is AssistantChatR
   typeof value.message === 'string' &&
   isParkingRequestList(value.requests) &&
   (value.suggestion === undefined || isSuggestion(value.suggestion)) &&
-  (value.examples === undefined || isStringList(value.examples)) &&
-  (value.provider === undefined || isOneOf(PROVIDERS, value.provider));
+  (value.examples === undefined || isStringList(value.examples));
 
 export const isAssistantHealth = (value: unknown): value is AssistantHealth =>
   isRecord(value) &&
   isOneOf(['ok', 'degraded'] as const, value.status) &&
   isOneOf(['up', 'down'] as const, value.ollama) &&
   typeof value.model === 'string' &&
-  typeof value.apiReachable === 'boolean' &&
-  (value.provider === undefined || isOneOf(PROVIDERS, value.provider));
+  typeof value.modelAvailable === 'boolean' &&
+  typeof value.apiReachable === 'boolean';
