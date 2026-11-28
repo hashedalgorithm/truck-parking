@@ -1,9 +1,7 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import { requestKeys } from '@/api/queryKeys';
 import { useDeleteRequest } from '@/api/queries';
-import { useQueryClient } from '@tanstack/react-query';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { Toast } from '@/components/ui/Toast';
 import { layout, spacing } from '@/constants/theme';
@@ -31,18 +29,11 @@ export function DetailBody({ request }: DetailBodyProps) {
   const isFinal = allowedActions.length === 0;
   const router = useRouter();
   const remove = useDeleteRequest();
-  const queryClient = useQueryClient();
   const [confirmingDelete, setConfirmingDelete] = useState(false);
 
   const confirmDelete = () =>
     remove.mutate(request.id, {
-      onSuccess: () => {
-        router.replace({ pathname: '/', params: { notice: 'deleted' } });
-        const queryKey = requestKeys.detail(request.id);
-        void queryClient
-          .cancelQueries({ queryKey })
-          .then(() => queryClient.removeQueries({ queryKey }));
-      },
+      onSuccess: () => router.replace({ pathname: '/', params: { notice: 'deleted' } }),
     });
 
   return (
