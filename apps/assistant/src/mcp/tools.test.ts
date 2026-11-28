@@ -1,0 +1,72 @@
+import { describe, expect, it } from 'vitest';
+import { fakeApi, request, spot } from '../test-support';
+import { createToolDefinitions } from './tools';
+
+const requests = [
+  request({ id: 'pending', status: 'pending' }),
+  request({ id: 'closed', status: 'rejected' }),
+];
+
+function tool(name: string, spots = [spot('a1'), spot('a2', false)]) {
+  const definition = createToolDefinitions({
+    api: fakeApi(requests, spots),
+    retriever: undefined,
+    now: () => new Date('2026-12-01T12:00:00'),
+    unusualMinHours: 48,
+    ragTopK: 3,
+  }).find((t) => t.name === name);
+  if (!definition) throw new Error(`missing ${name}`);
+  return definition;
+}
+
+describe('propose_status_update', () => {
+  const propose = (args: Record<string, unknown>) =>
+    tool('propose_status_update').run({ requestId: 'pending', reason: 'because', ...args });
+
+  it('accepts a valid approval with a free spot', async () => {
+    expect(await propose({ status: 'approved', parkingSpotId: 'a1' })).toMatchObject({
+      valid: true,
+      proposal: { requestId: 'pending', status: 'approved', parkingSpotId: 'a1' },
+    });
+  });
+
+  it.each([
+    [{ status: 'checked_in' }, 'Cannot change status from pending to checked in'],
+    [{ status: 'approved' }, 'A parking spot is required to approve a request'],
+    [{ status: 'approved', parkingSpotId: 'zz' }, 'Parking spot not found'],
+    [
+      { status: 'approved', parkingSpotId: 'a2' },
+      'Spot A2 is already reserved for part of this time window',
+    ],
+  ])('rejects %j', async (args, problem) => {
+    expect(await propose(args)).toMatchObject({ valid: false, problem });
+  });
+
+  it('reports closed requests and unknown ids', async () => {
+    expect(await propose({ requestId: 'closed', status: 'pending' })).toMatchObject({
+      valid: false,
+      problem: 'This request is closed (rejected) and can no longer change',
+    });
+    expect(await propose({ requestId: 'nope', status: 'rejected' })).toMatchObject({
+      valid: false,
+    });
+  });
+
+  it('rejects invalid input', async () => {
+    await expect(propose({ status: 'flying' })).rejects.toThrow();
+  });
+});
+
+describe('other tools', () => {
+  it('list_requests filters by status', async () => {
+    const result = await tool('list_requests').run({ status: 'rejected' });
+    expect(result).toMatchObject({ requests: [{ id: 'closed' }] });
+  });
+
+  it('search_knowledge degrades without an index', async () => {
+    expect(await tool('search_knowledge').run({ query: 'rules' })).toMatchObject({
+      results: [],
+      note: expect.stringContaining('not built'),
+    });
+  });
+});
