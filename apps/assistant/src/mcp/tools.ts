@@ -42,6 +42,20 @@ function define<Shape extends z.ZodRawShape>(
   return { name, description, inputSchema, run: async (args) => run(schema.parse(args)) };
 }
 
+const compact = (text: string) => text.toLowerCase().replace(/[^a-z0-9]/g, '');
+
+// Small models pass a plate or driver name instead of the id; accept a unique match.
+async function findRequest(api: ApiClient, reference: string) {
+  const byId = await api.getRequest(reference);
+  if (byId) return byId;
+  const matches = (await api.getRequests()).filter(
+    (r) =>
+      compact(r.licensePlate) === compact(reference) ||
+      compact(r.driverName) === compact(reference),
+  );
+  return matches.length === 1 ? matches[0] : undefined;
+}
+
 const humanize = (status: string) => status.replace(/_/g, ' ');
 
 export function createToolDefinitions(deps: ToolDeps): ToolDefinition[] {
@@ -110,7 +124,7 @@ export function createToolDefinitions(deps: ToolDeps): ToolDefinition[] {
     ),
     define(
       'propose_status_update',
-      'Validate a status change and return a proposal. It never changes data; the operator applies it in the app after confirming.',
+      'Validate a status change and return a proposal. requestId is the request id (parking_...) or the driver name or license plate. For approvals the spot is optional: the first free spot is chosen. It never changes data; the operator applies it in the app after confirming.',
       {
         requestId: z.string().min(1),
         status: statusArg,
@@ -118,12 +132,13 @@ export function createToolDefinitions(deps: ToolDeps): ToolDefinition[] {
         reason: z.string().min(1).max(300),
       },
       async ({ requestId, status, parkingSpotId, reason }) => {
-        const request = await api.getRequest(requestId);
+        const request = await findRequest(api, requestId);
         if (!request) return { valid: false, problem: 'Parking request not found' };
         const invalid = (problem: string) => ({
           valid: false,
           currentStatus: request.status,
           problem,
+          request,
         });
         if (!canTransition(request.status, status)) {
           return invalid(
@@ -132,25 +147,32 @@ export function createToolDefinitions(deps: ToolDeps): ToolDefinition[] {
               : `Cannot change status from ${humanize(request.status)} to ${humanize(status)}`,
           );
         }
+        let spotId = parkingSpotId;
         if (status === 'approved') {
-          if (!parkingSpotId) return invalid('A parking spot is required to approve a request');
           const spots = await api.getSpots({
             from: request.requestedFrom,
             until: request.requestedUntil,
           });
-          const spot = spots.find((s) => s.id === parkingSpotId);
-          if (!spot) return invalid('Parking spot not found');
+          const spot = spotId
+            ? spots.find((s) => s.id === spotId || s.label === spotId)
+            : spots.find((s) => s.available);
+          if (!spot) {
+            return invalid(
+              spotId ? 'Parking spot not found' : 'No parking spot is free for that time window',
+            );
+          }
           if (!spot.available) {
             return invalid(`Spot ${spot.label} is already reserved for part of this time window`);
           }
+          spotId = spot.id;
         }
         const proposal: AssistantSuggestion = {
-          requestId,
+          requestId: request.id,
           status,
-          ...(status === 'approved' && parkingSpotId && { parkingSpotId }),
+          ...(status === 'approved' && spotId && { parkingSpotId: spotId }),
           reason,
         };
-        return { valid: true, currentStatus: request.status, proposal };
+        return { valid: true, currentStatus: request.status, proposal, request };
       },
     ),
     define(

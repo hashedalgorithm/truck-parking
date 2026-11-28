@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { extractTextToolCalls } from './text-tool-calls';
 import type { Config } from '../config';
 import {
   LlmResponseError,
@@ -52,7 +53,7 @@ function toWireMessage(message: LlmMessage) {
 export function createOllamaProvider(
   config: Pick<
     Config,
-    'OLLAMA_BASE_URL' | 'OLLAMA_MODEL' | 'OLLAMA_EMBED_MODEL' | 'LLM_TIMEOUT_MS'
+    'OLLAMA_BASE_URL' | 'OLLAMA_MODEL' | 'OLLAMA_EMBED_MODEL' | 'OLLAMA_THINK' | 'LLM_TIMEOUT_MS'
   >,
   fetchImpl: typeof fetch = fetch,
 ): LlmProvider {
@@ -109,6 +110,7 @@ export function createOllamaProvider(
         {
           model: config.OLLAMA_MODEL,
           stream: false,
+          think: config.OLLAMA_THINK,
           messages: messages.map(toWireMessage),
           tools: tools.map((t) => ({
             type: 'function',
@@ -123,6 +125,13 @@ export function createOllamaProvider(
         const args = argumentsSchema.safeParse(call.function.arguments ?? {});
         return args.success ? [{ name: call.function.name, arguments: args.data }] : [];
       });
+      if (toolCalls.length === 0) {
+        const textCalls = extractTextToolCalls(
+          parsed.data.message.content,
+          tools.map((t) => t.name),
+        );
+        if (textCalls.length > 0) return { content: '', toolCalls: textCalls };
+      }
       return { content: parsed.data.message.content, toolCalls };
     },
 

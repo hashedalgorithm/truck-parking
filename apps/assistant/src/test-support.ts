@@ -57,7 +57,7 @@ export const toolCall = (name: string, args: Record<string, unknown> = {}): LlmR
   toolCalls: [{ name, arguments: args }],
 });
 
-export const finalAnswer = (message: string, requestIds: string[] = []): LlmReply => ({
-  content: JSON.stringify({ message, requestIds }),
+export const finalAnswer = (message: string): LlmReply => ({
+  content: message,
   toolCalls: [],
 });

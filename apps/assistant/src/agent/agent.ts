@@ -3,7 +3,8 @@ import type { LlmMessage, LlmProvider } from '../llm/types';
 import type { ToolClient } from '../mcp/tool-client';
 import { AgentOutputError } from './errors';
 import { createEvidence } from './evidence';
-import { REPAIR_PROMPT, parseModelOutput } from './output';
+import { requestedStatuses } from './intent';
+import { EXAMPLE_QUESTIONS, NUDGE_PROMPT, REPAIR_PROMPT, extractAnswer } from './output';
 
 export type AgentOptions = {
   llm: LlmProvider;
@@ -12,11 +13,15 @@ export type AgentOptions = {
   maxIterations: number;
 };
 
+const MAX_NUDGES = 1;
 const MAX_TOOL_CALLS_PER_TURN = 4;
 const MAX_TOOL_OUTPUT_CHARS = 12_000;
 
 const wrapToolData = (data: string) =>
   `<tool_data>${data.slice(0, MAX_TOOL_OUTPUT_CHARS)}</tool_data>`;
+
+const lastUserText = (history: AssistantMessage[]) =>
+  [...history].reverse().find((m) => m.role === 'user')?.content ?? '';
 
 export async function runAgent(
   history: AssistantMessage[],
@@ -24,14 +29,18 @@ export async function runAgent(
 ): Promise<AssistantChatResponse> {
   const specs = await tools.listTools();
   const allowed = new Set(specs.map((s) => s.name));
-  const evidence = createEvidence();
+  const evidence = createEvidence(requestedStatuses(lastUserText(history)));
+  let toolCallsMade = 0;
+  let nudges = 0;
   const messages: LlmMessage[] = [{ role: 'system', content: systemPrompt }, ...history];
 
   async function execute(name: string, args: Record<string, unknown>): Promise<string> {
     if (!allowed.has(name)) return `Unknown tool '${name}'.`;
     try {
       const result = await tools.callTool(name, args);
-      evidence.record(name, result);
+      if (!evidence.record(name, args, result)) {
+        return 'Tool error: the operator did not ask for this status change, so nothing was proposed.';
+      }
       return wrapToolData(JSON.stringify(result).replace(/</g, '\\u003c'));
     } catch (error) {
       return `Tool error: ${error instanceof Error ? error.message : 'failed'}`;
@@ -39,13 +48,13 @@ export async function runAgent(
   }
 
   const finish = (content: string): AssistantChatResponse | undefined => {
-    const output = parseModelOutput(content);
-    if (!output) return undefined;
+    const message = extractAnswer(content);
+    if (!message) return undefined;
     const suggestion = evidence.suggestion();
     return {
-      message: output.message,
-      requests: evidence.requestsById(output.requestIds ?? []),
-      ...(output.examples?.length && { examples: output.examples }),
+      message,
+      requests: evidence.requests(),
+      ...(toolCallsMade === 0 && { examples: EXAMPLE_QUESTIONS }),
       ...(suggestion && { suggestion }),
     };
   };
@@ -53,6 +62,7 @@ export async function runAgent(
   for (let i = 0; i < maxIterations; i += 1) {
     const reply = await llm.chat(messages, specs);
     if (reply.toolCalls.length > 0) {
+      toolCallsMade += reply.toolCalls.length;
       const calls = reply.toolCalls.slice(0, MAX_TOOL_CALLS_PER_TURN);
       messages.push({ role: 'assistant', content: reply.content, toolCalls: calls });
       for (const call of calls) {
@@ -62,6 +72,13 @@ export async function runAgent(
           content: await execute(call.name, call.arguments),
         });
       }
+      continue;
+    }
+
+    if (toolCallsMade === 0 && nudges < MAX_NUDGES) {
+      nudges += 1;
+      messages.push({ role: 'assistant', content: reply.content });
+      messages.push({ role: 'user', content: NUDGE_PROMPT });
       continue;
     }
 

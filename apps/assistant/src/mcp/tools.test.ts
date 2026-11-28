@@ -32,7 +32,6 @@ describe('propose_status_update', () => {
 
   it.each([
     [{ status: 'checked_in' }, 'Cannot change status from pending to checked in'],
-    [{ status: 'approved' }, 'A parking spot is required to approve a request'],
     [{ status: 'approved', parkingSpotId: 'zz' }, 'Parking spot not found'],
     [
       { status: 'approved', parkingSpotId: 'a2' },
@@ -55,6 +54,25 @@ describe('propose_status_update', () => {
     });
     expect(await propose({ requestId: 'nope', status: 'rejected' })).toMatchObject({
       valid: false,
+    });
+  });
+
+  it('picks the first free spot when none is given', async () => {
+    expect(await propose({ status: 'approved' })).toMatchObject({
+      valid: true,
+      proposal: { parkingSpotId: 'a1' },
+    });
+  });
+
+  it('reports when no spot is free', async () => {
+    const result = await tool('propose_status_update', [spot('a1', false)]).run({
+      requestId: 'pending',
+      status: 'approved',
+      reason: 'x',
+    });
+    expect(result).toMatchObject({
+      valid: false,
+      problem: 'No parking spot is free for that time window',
     });
   });
 

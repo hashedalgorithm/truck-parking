@@ -1,25 +1,32 @@
 import { z } from 'zod';
 
-const modelOutputSchema = z.object({
-  message: z.string().trim().min(1).max(2000),
-  requestIds: z.array(z.string()).max(50).optional(),
-  examples: z.array(z.string().max(120)).max(8).optional(),
-});
+const MAX_ANSWER_CHARS = 2000;
 
-export type ModelOutput = z.infer<typeof modelOutputSchema>;
+const jsonAnswerSchema = z.object({ message: z.string() });
 
-// Tolerates code fences and surrounding prose; anything else is rejected.
-export function parseModelOutput(content: string): ModelOutput | undefined {
-  const start = content.indexOf('{');
-  const end = content.lastIndexOf('}');
-  if (start < 0 || end <= start) return undefined;
-  try {
-    const parsed = modelOutputSchema.safeParse(JSON.parse(content.slice(start, end + 1)));
-    return parsed.success ? parsed.data : undefined;
-  } catch {
-    return undefined;
+// Small models sometimes wrap the answer in a code fence or JSON; the answer is plain text.
+export function extractAnswer(content: string): string | undefined {
+  let text = content.replace(/```(?:json)?/gi, '').trim();
+  if (text.startsWith('{')) {
+    try {
+      const parsed = jsonAnswerSchema.safeParse(JSON.parse(text));
+      if (parsed.success) text = parsed.data.message.trim();
+    } catch {
+      // not JSON, keep the text
+    }
   }
+  return text ? text.slice(0, MAX_ANSWER_CHARS) : undefined;
 }
 
 export const REPAIR_PROMPT =
-  'Reply again with only a JSON object: {"message": string, "requestIds": string[]}. No other text.';
+  'Your answer was empty. Reply with a short plain-text answer for the operator (1 to 3 sentences). No JSON.';
+
+export const NUDGE_PROMPT =
+  'You answered without calling a tool. For any question about parking requests, spots, times or rules you must call a tool first: list_requests, requests_for_tonight, find_unusual_requests, list_parking_spots, get_request, propose_status_update or search_knowledge. Call the right tool now.';
+
+export const EXAMPLE_QUESTIONS = [
+  'Which requests are pending?',
+  'Show me all approved tankers',
+  'Which requests are scheduled for tonight?',
+  'Are there any unusually long requests?',
+];

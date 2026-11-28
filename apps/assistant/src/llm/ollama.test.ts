@@ -6,6 +6,7 @@ const config = {
   OLLAMA_BASE_URL: 'http://ollama.test',
   OLLAMA_MODEL: 'm',
   OLLAMA_EMBED_MODEL: 'e',
+  OLLAMA_THINK: false,
   LLM_TIMEOUT_MS: 1000,
 };
 
@@ -48,6 +49,17 @@ describe('Ollama provider', () => {
     );
     const reply = await llm.chat([], []);
     expect(reply.toolCalls).toEqual([{ name: 'list_requests', arguments: { status: 'pending' } }]);
+  });
+
+  it('turns a tool call written as text into a real tool call', async () => {
+    const llm = createOllamaProvider(config, async () =>
+      json({ message: { content: '<tool_code>list_requests{}</tool_code>' } }),
+    );
+    const reply = await llm.chat(
+      [],
+      [{ name: 'list_requests', description: 'd', parameters: { type: 'object' } }],
+    );
+    expect(reply).toEqual({ content: '', toolCalls: [{ name: 'list_requests', arguments: {} }] });
   });
 
   it('returns embeddings', async () => {

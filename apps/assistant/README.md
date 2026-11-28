@@ -57,6 +57,7 @@ Requires Node 22.9 or newer (`--env-file-if-exists`) and [Ollama](https://ollama
 | `OLLAMA_BASE_URL`                  | `http://localhost:11434`                  |
 | `OLLAMA_MODEL`                     | `gemma4:e2b`                              |
 | `OLLAMA_EMBED_MODEL`               | `nomic-embed-text`                        |
+| `OLLAMA_THINK`                     | `false` (thinking is much slower)         |
 | `API_BASE_URL`                     | `http://localhost:7071/api`               |
 | `HOST`, `PORT`                     | `127.0.0.1`, `8787`                       |
 | `ALLOWED_ORIGINS`                  | `http://localhost:8081` (comma separated) |
@@ -79,6 +80,10 @@ Types live in `@truck-parking/shared` (`AssistantChatRequest`, `AssistantChatRes
 ## MCP usage
 
 `.mcp.json` registers the stdio server for MCP clients that read it. It runs `dist/src/mcp/stdio.js` relative to this folder, so run `npm run build` first and start the client with `apps/assistant` as the working directory. Or: `npm run assistant:mcp` from the repo root. The server needs the REST API running for the data tools.
+
+## Known limits (gemma4:e2b)
+
+Checked live against the API: list, tonight, unusual, rules, approve/reject suggestions (also by plate or name), negation and off-topic questions work in about 3-5 s each (13 s for rule questions). The model is small and not deterministic: it occasionally fails to call a tool or phrases the answer oddly ("The operator has to confirm ..."), and multi-step requests can need a rephrase. Guards in code limit the damage: the response lists only requests from tool results, a proposal is dropped unless the operator's message asked for that exact action (and was not negated), and nothing is ever written.
 
 ## Tests
 
