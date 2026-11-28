@@ -3,7 +3,7 @@ import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-nat
 import { Button } from '@/components/ui/Button';
 import { Chip } from '@/components/ui/Chip';
 import { useLayout } from '@/hooks/useLayout';
-import type { SpotSelection } from '@/modules/detail/hooks/useSpotSelection';
+import type { SpotSelection } from '@/hooks/useSpotSelection';
 import { OptionList, type Option } from '@/components/ui/OptionList';
 import { colors, spacing, typography } from '@/constants/theme';
 

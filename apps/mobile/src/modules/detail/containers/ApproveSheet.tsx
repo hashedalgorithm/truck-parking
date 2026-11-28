@@ -4,10 +4,10 @@ import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
 import { colors, spacing, typography } from '@/constants/theme';
 import { useLayout } from '@/hooks/useLayout';
-import { useSpotSelection } from '@/modules/detail/hooks/useSpotSelection';
+import { useSpotSelection } from '@/hooks/useSpotSelection';
 import type { ParkingRequest } from '@truck-parking/shared';
 import type { StatusActions } from '@/modules/detail/hooks/useStatusActions';
-import { SpotPicker } from '@/modules/detail/containers/SpotPicker';
+import { SpotPicker } from '@/components/SpotPicker';
 
 interface ApproveSheetProps {
   request: ParkingRequest;

@@ -1,7 +1,7 @@
 import { useSpotLabel } from '@/api/queries';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import type { StatusActions } from '@/modules/detail/hooks/useStatusActions';
-import { confirmCopy } from '@/modules/detail/utils/confirm';
+import { confirmCopy } from '@/lib/confirm';
 import type { ParkingRequest } from '@truck-parking/shared';
 
 interface ConfirmActionDialogProps {

@@ -7,7 +7,7 @@ import { useCallback } from 'react';
 import { FlatList, type ListRenderItemInfo, RefreshControl, StyleSheet } from 'react-native';
 import type { StatusFilter } from '@/modules/home/types';
 import { EmptyState } from '@/modules/home/containers/EmptyState';
-import { RequestCard } from '@/modules/home/containers/RequestCard';
+import { RequestCard } from '@/components/RequestCard';
 interface RequestListProps {
   requests: ParkingRequest[];
   isRefetching: boolean;
