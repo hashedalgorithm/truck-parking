@@ -6,7 +6,7 @@ describe('loadConfig', () => {
     const config = loadConfig({});
     expect(config).toMatchObject({
       OLLAMA_BASE_URL: 'http://localhost:11434',
-      OLLAMA_MODEL: 'llama3.1:8b',
+      OLLAMA_MODEL: 'gemma4:e2b',
       OLLAMA_EMBED_MODEL: 'nomic-embed-text',
       API_BASE_URL: 'http://localhost:7071/api',
       PORT: 8787,

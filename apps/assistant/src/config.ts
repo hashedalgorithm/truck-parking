@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 const configSchema = z.object({
   OLLAMA_BASE_URL: z.url().default('http://localhost:11434'),
-  OLLAMA_MODEL: z.string().min(1).default('llama3.1:8b'),
+  OLLAMA_MODEL: z.string().min(1).default('gemma4:e2b'),
   OLLAMA_EMBED_MODEL: z.string().min(1).default('nomic-embed-text'),
   API_BASE_URL: z.url().default('http://localhost:7071/api'),
   HOST: z.string().min(1).default('127.0.0.1'),
