@@ -13,10 +13,11 @@ const QUESTIONS = [
 ];
 
 interface AssistantEmptyProps {
+  disabled: boolean;
   onAsk: (question: string) => void;
 }
 
-export function AssistantEmpty({ onAsk }: AssistantEmptyProps) {
+export function AssistantEmpty({ disabled, onAsk }: AssistantEmptyProps) {
   return (
     <View style={styles.container}>
       <AiAvatar large />
@@ -28,7 +29,7 @@ export function AssistantEmpty({ onAsk }: AssistantEmptyProps) {
       <Text style={styles.overline}>TRY ASKING</Text>
       <View style={styles.questions}>
         {QUESTIONS.map((question) => (
-          <QuestionRow key={question} text={question} onPress={onAsk} />
+          <QuestionRow key={question} text={question} disabled={disabled} onPress={onAsk} />
         ))}
       </View>
     </View>

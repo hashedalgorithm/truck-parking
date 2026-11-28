@@ -66,8 +66,13 @@ export function useUpdateRequestStatus(id: string) {
   });
 }
 
+export const ASSISTANT_CHAT_KEY = ['assistant', 'chat'] as const;
+
 export const useAssistantChat = () =>
-  useMutation<AssistantChatResponse, Error, AssistantMessage[]>({ mutationFn: postChat });
+  useMutation<AssistantChatResponse, Error, AssistantMessage[]>({
+    mutationKey: ASSISTANT_CHAT_KEY,
+    mutationFn: postChat,
+  });
 
 export function useCreateRequest() {
   const queryClient = useQueryClient();

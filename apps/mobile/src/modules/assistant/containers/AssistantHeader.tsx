@@ -1,7 +1,9 @@
 import { useRouter } from 'expo-router';
 import { ArrowLeft, X } from 'lucide-react-native';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { useGetAssistantHealth } from '@/api/queries';
+import { ASSISTANT_CHAT_KEY, useGetAssistantHealth } from '@/api/queries';
+import { isAssistantChatResponse } from '@/api/guards';
+import { useMutationState } from '@tanstack/react-query';
 import { interaction } from '@/components/ui/interaction';
 import { colors, fonts, radii, sizes, spacing, typography } from '@/constants/theme';
 import { useLayout } from '@/hooks/useLayout';
@@ -12,6 +14,14 @@ export function AssistantHeader() {
   const close = () => (router.canGoBack() && !isWide ? router.back() : router.replace('/'));
   const Icon = isWide ? X : ArrowLeft;
   const { data: health } = useGetAssistantHealth();
+  const latest = useMutationState({
+    filters: { mutationKey: ASSISTANT_CHAT_KEY, status: 'success' },
+    select: ({ state }) => state.data,
+  })
+    .filter(isAssistantChatResponse)
+    .at(-1);
+  const provider = latest?.provider ?? health?.provider;
+  const fallback = latest ? latest.fallback : health?.fallback;
 
   return (
     <View style={[styles.row, isWide && styles.rowWide]}>
@@ -31,11 +41,11 @@ export function AssistantHeader() {
           Parking assistant
         </Text>
         <Text style={styles.subtitle}>Suggests only. You confirm every change.</Text>
-        {health?.provider && (
+        {provider && (
           <View style={styles.badge}>
             <Text style={styles.badgeText}>
-              {health.provider === 'rules' ? 'Rules' : 'Ollama'}
-              {health.fallback ? ' · fallback' : ''}
+              {provider === 'rules' ? 'Rules' : 'Ollama'}
+              {fallback ? ' · fallback' : ''}
             </Text>
           </View>
         )}

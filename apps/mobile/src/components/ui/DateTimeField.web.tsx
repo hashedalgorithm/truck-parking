@@ -49,7 +49,7 @@ export function DateTimeField({ label, value, onChange, error }: DateTimeFieldPr
           value={toLocalInput(value)}
         />
         {showPlaceholder && (
-          <Text pointerEvents="none" style={styles.placeholder}>
+          <Text aria-hidden pointerEvents="none" style={styles.placeholder}>
             Select date and time
           </Text>
         )}

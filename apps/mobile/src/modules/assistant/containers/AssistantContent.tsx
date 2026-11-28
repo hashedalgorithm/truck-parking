@@ -43,6 +43,7 @@ export function AssistantContent() {
     );
 
   const ask = (content: string) => {
+    if (chat.isPending) return;
     const history: ChatMessage[] = [...messages, { id: messages.length, role: 'user', content }];
     setMessages(history);
     send(history);
@@ -60,7 +61,7 @@ export function AssistantContent() {
         style={styles.scroll}
       >
         <View style={styles.column}>
-          {messages.length === 0 && <AssistantEmpty onAsk={ask} />}
+          {messages.length === 0 && <AssistantEmpty disabled={chat.isPending} onAsk={ask} />}
           {messages.map(({ id, role, content, requests, suggestion, examples }) => (
             <ChatBubble
               key={id}
@@ -72,7 +73,12 @@ export function AssistantContent() {
               {examples && examples.length > 0 && (
                 <View style={styles.examples}>
                   {examples.map((example) => (
-                    <QuestionRow key={example} text={example} onPress={ask} />
+                    <QuestionRow
+                      key={example}
+                      text={example}
+                      disabled={chat.isPending}
+                      onPress={ask}
+                    />
                   ))}
                 </View>
               )}
