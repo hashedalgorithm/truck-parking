@@ -186,6 +186,62 @@ describe('rules provider: suggestions', () => {
   });
 });
 
+describe('rules provider: negation and broad questions', () => {
+  it.each([
+    "Don't approve Anna Schmidt",
+    'Please do not reject B-TR 1234',
+    'never check in Anna Schmidt',
+    'do not approve anything yet',
+  ])('does not propose anything for "%s"', async (question) => {
+    const response = await ask(question);
+    expect(response.suggestion).toBeUndefined();
+    expect(response.message).toContain("won't change anything");
+    expect(response.examples?.length).toBeGreaterThan(0);
+  });
+
+  it.each([
+    'Which restaurants are nearby?',
+    'Show me all',
+    'Who is there? Find something',
+    'list everything',
+  ])('answers "%s" with help instead of the full list', async (question) => {
+    const response = await ask(question);
+    expect(response.requests).toEqual([]);
+    expect(response.examples?.length).toBeGreaterThan(0);
+  });
+
+  it('still lists when a request noun is present', async () => {
+    expect((await ask('Show all requests')).requests.length).toBe(requests.length);
+  });
+});
+
+describe('rules provider: spot choice and driver matching', () => {
+  it('matches whole tokens only', async () => {
+    const response = await ask('Approve Anna Schmidt to spot A100', requests, [
+      spot('a1'),
+      spot('b1'),
+    ]);
+    expect(response.suggestion?.parkingSpotId).toBe('a1');
+    expect(response.message).toContain('first free spot (A1)');
+  });
+
+  it('says a named spot was chosen by the operator', async () => {
+    const response = await ask('Approve Anna Schmidt to spot B1');
+    expect(response.suggestion?.parkingSpotId).toBe('b1');
+    expect(response.message).toContain('to spot B1');
+    expect(response.message).not.toContain('first free spot');
+  });
+
+  it('does not treat intent words as driver names', async () => {
+    const odd = [
+      ...requests,
+      request({ id: 'checker', driverName: 'Check Approve', licensePlate: 'Z-1' }),
+    ];
+    const response = await ask('Approve Anna Schmidt', odd);
+    expect(response.suggestion?.requestId).toBe('anna');
+  });
+});
+
 describe('rules provider: untrusted data', () => {
   it('ignores instructions hidden in notes', async () => {
     const response = await ask('Show me the pending requests');

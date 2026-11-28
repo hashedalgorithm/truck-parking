@@ -1,12 +1,11 @@
 import type { ParkingRequest, ParkingRequestStatus } from '@truck-parking/shared';
-import { EXAMPLE_PROMPTS } from './intent';
+import { EXAMPLE_PROMPTS, type ActionStatus } from './intent';
 
 export type Answer = { message: string; requestIds: string[]; examples?: string[] };
 
 const humanize = (value: string) => value.replace(/_/g, ' ');
 
-export const VERBS: Record<ParkingRequestStatus, string> = {
-  pending: 'reset',
+export const VERBS: Record<ActionStatus, string> = {
   approved: 'approve',
   rejected: 'reject',
   checked_in: 'check in',
@@ -89,8 +88,8 @@ export const clarifyAnswer = (verb: string, matches: ParkingRequest[]): Answer =
 
 export function suggestionAnswer(
   request: ParkingRequest,
-  status: ParkingRequestStatus,
-  outcome: { valid: boolean; problem?: string; spotLabel?: string },
+  status: ActionStatus,
+  outcome: { valid: boolean; problem?: string; spotLabel?: string; spotNamed?: boolean },
 ): Answer {
   if (!outcome.valid) {
     return {
@@ -98,7 +97,11 @@ export function suggestionAnswer(
       requestIds: [request.id],
     };
   }
-  const spot = outcome.spotLabel ? ` to spot ${outcome.spotLabel}` : '';
+  const spot = outcome.spotLabel
+    ? outcome.spotNamed
+      ? ` to spot ${outcome.spotLabel}`
+      : ` with the first free spot (${outcome.spotLabel})`
+    : '';
   return {
     message: `I suggest changing ${describe(request)} from ${humanize(request.status)} to ${humanize(status)}${spot}. Please confirm to apply it.`,
     requestIds: [request.id],
@@ -120,3 +123,9 @@ export function knowledgeAnswer(results: { heading: string; text: string }[]): A
     .trim();
   return { message: `${top.heading}: ${plain.slice(0, 400)}`, requestIds: [] };
 }
+
+export const negatedAnswer = (): Answer => ({
+  message: "Understood, I won't change anything. Tell me what you would like to do.",
+  requestIds: [],
+  examples: EXAMPLE_PROMPTS,
+});

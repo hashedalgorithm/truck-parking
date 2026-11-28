@@ -1,14 +1,17 @@
 import type { ParkingRequestStatus, TruckType } from '@truck-parking/shared';
 
+export type ActionStatus = Exclude<ParkingRequestStatus, 'pending'>;
+
 export type Intent =
-  | { kind: 'suggest'; status: ParkingRequestStatus }
+  | { kind: 'suggest'; status: ActionStatus }
+  | { kind: 'negated' }
   | { kind: 'tonight' }
   | { kind: 'unusual' }
   | { kind: 'knowledge' }
   | { kind: 'list'; status?: ParkingRequestStatus; truckType?: TruckType }
   | { kind: 'help' };
 
-const ACTIONS: [RegExp, ParkingRequestStatus][] = [
+const ACTIONS: [RegExp, ActionStatus][] = [
   [/\bapprove\b/, 'approved'],
   [/\b(reject|decline|deny)\b/, 'rejected'],
   [/\bcheck[- ]?in\b/, 'checked_in'],
@@ -29,12 +32,18 @@ const TRUCKS: [RegExp, TruckType][] = [
   [/\btankers?\b/, 'tanker'],
 ];
 
+const NEGATED_ACTION =
+  /\b(?:do not|don't|dont|never|not)\b(?:\s+\w+){0,2}\s+(?:approve|reject|decline|deny|check[- ]?in|check[- ]?out|checkout)\b/;
+
+const REQUEST_NOUN = /\b(requests?|bookings?|reservations?|trucks?|drivers?)\b/;
+
 const first = <T>(table: [RegExp, T][], text: string): T | undefined =>
   table.find(([pattern]) => pattern.test(text))?.[1];
 
 export function parseIntent(question: string): Intent {
   const text = question.toLowerCase();
   const action = first(ACTIONS, text);
+  if (action && NEGATED_ACTION.test(text)) return { kind: 'negated' };
   if (action) return { kind: 'suggest', status: action };
   if (/tonight|overnight|this night/.test(text)) return { kind: 'tonight' };
   if (/unusual|too long|excessive|longest|long stay|long request|overstay|lengthy/.test(text)) {
@@ -45,7 +54,7 @@ export function parseIntent(question: string): Intent {
   }
   const status = first(STATUSES, text);
   const truckType = first(TRUCKS, text);
-  if (status || truckType || /\b(requests?|show|list|all|who|which|find)\b/.test(text)) {
+  if (status || truckType || REQUEST_NOUN.test(text)) {
     return { kind: 'list', status, truckType };
   }
   return { kind: 'help' };

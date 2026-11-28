@@ -1,7 +1,35 @@
 import type { ParkingRequest } from '@truck-parking/shared';
 
 const normalize = (text: string) => text.toLowerCase().replace(/[^a-z0-9]/g, '');
-const words = (text: string) => text.toLowerCase().match(/[a-z0-9]{3,}/g) ?? [];
+const KEYWORDS = new Set([
+  'approve',
+  'reject',
+  'decline',
+  'deny',
+  'check',
+  'request',
+  'requests',
+  'spot',
+  'zone',
+  'plate',
+  'license',
+  'driver',
+  'truck',
+  'please',
+  'parking',
+  'the',
+  'for',
+  'with',
+  'pending',
+  'approved',
+  'rejected',
+  'tonight',
+  'show',
+  'find',
+]);
+
+const words = (text: string) =>
+  (text.toLowerCase().match(/[a-z0-9]{3,}/g) ?? []).filter((w) => !KEYWORDS.has(w));
 
 function score(request: ParkingRequest, question: string): number {
   const flat = normalize(question);

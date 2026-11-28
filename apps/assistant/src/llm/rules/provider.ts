@@ -10,6 +10,7 @@ import {
   helpAnswer,
   knowledgeAnswer,
   listAnswer,
+  negatedAnswer,
   noSpotAnswer,
   suggestionAnswer,
   tonightAnswer,
@@ -42,6 +43,11 @@ const unreadable: Answer = {
   requestIds: [],
 };
 
+const compact = (text: string) => text.toLowerCase().replace(/[^a-z0-9]/g, '');
+
+const questionTokens = (question: string) =>
+  new Set((question.toLowerCase().match(/[a-z0-9]+(?:-[a-z0-9]+)*/g) ?? []).map(compact));
+
 const done = (results: ToolResult[], name: string) => results.some((r) => r.toolName === name);
 
 function suggestStep(
@@ -59,6 +65,7 @@ function suggestStep(
 
   let spotId: string | undefined;
   let spotLabel: string | undefined;
+  let spotNamed = false;
   if (intent.status === 'approved') {
     if (!done(results, 'list_parking_spots')) {
       const zone = /\bzone ([a-z])\b/i.exec(question)?.[1]?.toUpperCase();
@@ -70,12 +77,12 @@ function suggestStep(
       });
     }
     const spots = spotsOf(latest(results, 'list_parking_spots')) ?? [];
-    const flat = question.toLowerCase().replace(/[^a-z0-9]/g, '');
-    const chosen =
-      spots.find((s) => flat.includes(s.label.toLowerCase().replace(/[^a-z0-9]/g, ''))) ?? spots[0];
+    const named = spots.find((s) => questionTokens(question).has(compact(s.label)));
+    const chosen = named ?? spots[0];
     if (!chosen) return { answer: noSpotAnswer(target) };
     spotId = chosen.id;
     spotLabel = chosen.label;
+    spotNamed = Boolean(named);
   }
 
   if (!done(results, 'propose_status_update')) {
@@ -88,7 +95,7 @@ function suggestStep(
   }
   const outcome = proposalOf(latest(results, 'propose_status_update'));
   if (!outcome) return { answer: unreadable };
-  return { answer: suggestionAnswer(target, intent.status, { ...outcome, spotLabel }) };
+  return { answer: suggestionAnswer(target, intent.status, { ...outcome, spotLabel, spotNamed }) };
 }
 
 function plan(intent: Intent, question: string, results: ToolResult[]): Step {
@@ -122,6 +129,8 @@ function plan(intent: Intent, question: string, results: ToolResult[]): Step {
     }
     case 'suggest':
       return suggestStep(intent, question, results);
+    case 'negated':
+      return { answer: negatedAnswer() };
     case 'help':
       return { answer: helpAnswer() };
   }

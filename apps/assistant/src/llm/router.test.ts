@@ -45,6 +45,24 @@ describe('provider router', () => {
     expect(router.fallback()).toBeUndefined();
   });
 
+  it('skips Ollama for the TTL after it was marked unavailable', async () => {
+    let now = 0;
+    const o = ollama(true, true);
+    const router = createProviderRouter({
+      mode: 'auto',
+      ollama: o,
+      rules,
+      ttlMs: 1000,
+      clock: () => now,
+    });
+    await router.resolve();
+    router.markUnavailable();
+    expect(await router.resolve()).toMatchObject({ name: 'rules', fallback: true });
+    expect(o.checks).toBe(1);
+    now = 2000;
+    expect(await router.resolve()).toMatchObject({ name: 'ollama' });
+  });
+
   it('caches the availability check for a short time', async () => {
     let now = 0;
     const o = ollama(true, true);

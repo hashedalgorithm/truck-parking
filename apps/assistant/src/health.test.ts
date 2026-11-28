@@ -8,6 +8,7 @@ const llm = scriptedLlm([]);
 const router = (health: Awaited<ReturnType<ProviderRouter['health']>>): ProviderRouter => ({
   resolve: async () => health.active,
   fallback: () => undefined,
+  markUnavailable: () => undefined,
   health: async () => health,
 });
 

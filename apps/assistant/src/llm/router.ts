@@ -14,6 +14,7 @@ export type ProviderHealth = {
 export type ProviderRouter = {
   resolve(): Promise<ActiveProvider>;
   fallback(): ActiveProvider | undefined;
+  markUnavailable(): void;
   health(): Promise<ProviderHealth>;
 };
 
@@ -51,6 +52,9 @@ export function createProviderRouter(options: {
   return {
     resolve: select,
     fallback: () => (mode === 'auto' ? rulesFallback : undefined),
+    markUnavailable() {
+      cached = { at: clock(), ready: false };
+    },
     async health() {
       const { up, present } =
         mode === 'rules' ? { up: false, present: false } : await ollamaReady(true);
