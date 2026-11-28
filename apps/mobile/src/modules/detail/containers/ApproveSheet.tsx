@@ -1,16 +1,13 @@
-import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
 import { colors, spacing, typography } from '@/constants/theme';
 import { useLayout } from '@/hooks/useLayout';
-import { useGetParkingSpots, useGetWindowSpots } from '@/api/queries';
+import { useSpotSelection } from '@/modules/detail/hooks/useSpotSelection';
 import type { ParkingRequest } from '@truck-parking/shared';
 import type { StatusActions } from '@/modules/detail/hooks/useStatusActions';
 import { SpotPicker } from '@/modules/detail/containers/SpotPicker';
-
-const REQUIRED_MESSAGE = 'Select a parking spot.';
 
 interface ApproveSheetProps {
   request: ParkingRequest;
@@ -20,34 +17,16 @@ interface ApproveSheetProps {
 export function ApproveSheet({ request, actions }: ApproveSheetProps) {
   const { dialog, isUpdating, approveError, closeDialog, submit } = actions;
   const { isWide } = useLayout();
-  const { data: allSpots } = useGetParkingSpots();
-  const [zone, setZone] = useState<string>();
-  const windowSpots = useGetWindowSpots(
-    { from: request.requestedFrom, until: request.requestedUntil, zone },
-    dialog === 'approve',
-  );
-  const zones = [...new Set((allSpots ?? []).map((spot) => spot.zone))].sort();
-  const [pickedId, setPickedId] = useState<string>();
-  const spotId = windowSpots.data?.some((spot) => spot.id === pickedId && spot.available)
-    ? pickedId
-    : undefined;
-  const [error, setError] = useState<string>();
+  const selection = useSpotSelection(request, dialog === 'approve');
 
   const confirm = () => {
-    if (!spotId) return setError(REQUIRED_MESSAGE);
-    submit({ status: 'approved', parkingSpotId: spotId });
+    const parkingSpotId = selection.validate();
+    if (parkingSpotId) submit({ status: 'approved', parkingSpotId });
   };
 
   const close = () => {
-    setPickedId(undefined);
-    setZone(undefined);
-    setError(undefined);
+    selection.reset();
     closeDialog();
-  };
-
-  const select = (id: string) => {
-    setPickedId(id);
-    setError(undefined);
   };
 
   const content = (
@@ -57,18 +36,7 @@ export function ApproveSheet({ request, actions }: ApproveSheetProps) {
         Choose a parking spot for {request.driverName} ({request.licensePlate}). It is required to
         approve.
       </Text>
-      <SpotPicker
-        spots={windowSpots.data}
-        isPending={windowSpots.isPending}
-        isError={windowSpots.isError}
-        onRetry={() => void windowSpots.refetch()}
-        zones={zones}
-        zone={zone}
-        onZoneChange={setZone}
-        selectedId={spotId}
-        onSelect={select}
-        error={error ?? approveError}
-      />
+      <SpotPicker selection={selection} error={approveError} />
       <View style={styles.actions}>
         <Button label="Cancel" variant="secondary" onPress={close} style={styles.action} />
         <Button label="Approve" loading={isUpdating} onPress={confirm} style={styles.action} />

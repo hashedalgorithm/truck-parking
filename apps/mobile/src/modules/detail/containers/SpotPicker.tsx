@@ -3,35 +3,21 @@ import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-nat
 import { Button } from '@/components/ui/Button';
 import { Chip } from '@/components/ui/Chip';
 import { useLayout } from '@/hooks/useLayout';
+import type { SpotSelection } from '@/modules/detail/hooks/useSpotSelection';
 import { OptionList, type Option } from '@/components/ui/OptionList';
 import { colors, spacing, typography } from '@/constants/theme';
 
 interface SpotPickerProps {
-  spots: ParkingSpot[] | undefined;
-  isPending: boolean;
-  isError: boolean;
-  onRetry: () => void;
-  zones: string[];
-  zone: string | undefined;
-  onZoneChange: (zone: string | undefined) => void;
-  selectedId: string | undefined;
-  onSelect: (id: string) => void;
+  selection: SpotSelection;
   error?: string;
 }
 
-export function SpotPicker({
-  spots,
-  isPending,
-  isError,
-  onRetry,
-  zones,
-  zone,
-  onZoneChange,
-  selectedId,
-  onSelect,
-  error,
-}: SpotPickerProps) {
+export function SpotPicker({ selection, error }: SpotPickerProps) {
+  const { windowSpots, zones, zone, setZone, spotId, select } = selection;
+  const { data: spots, isPending, isError } = windowSpots;
+  const message = error ?? selection.error;
   const { isWide } = useLayout();
+
   return (
     <View style={styles.container}>
       <ScrollView
@@ -39,25 +25,25 @@ export function SpotPicker({
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={[styles.zones, isWide && styles.zonesWrap]}
       >
-        <Chip label="All zones" selected={!zone} onPress={() => onZoneChange(undefined)} />
+        <Chip label="All zones" selected={!zone} onPress={() => setZone(undefined)} />
         {zones.map((name) => (
           <Chip
             key={name}
             label={`Zone ${name}`}
             selected={zone === name}
-            onPress={() => onZoneChange(name)}
+            onPress={() => setZone(name)}
           />
         ))}
       </ScrollView>
       {renderSpots()}
-      {error ? <Text style={styles.error}>{error}</Text> : null}
+      {message ? <Text style={styles.error}>{message}</Text> : null}
     </View>
   );
 
   function renderSpots() {
     if (spots)
       return spots.length ? (
-        <OptionList options={toOptions(spots)} selectedId={selectedId} onSelect={onSelect} />
+        <OptionList options={toOptions(spots)} selectedId={spotId} onSelect={select} />
       ) : (
         <Text style={styles.hint}>No parking spots in this zone.</Text>
       );
@@ -65,7 +51,7 @@ export function SpotPicker({
       return (
         <View style={styles.status}>
           <Text style={styles.error}>Couldn’t load parking spots.</Text>
-          <Button label="Retry" variant="secondary" onPress={onRetry} />
+          <Button label="Retry" variant="secondary" onPress={() => void windowSpots.refetch()} />
         </View>
       );
     }
