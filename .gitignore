@@ -16,3 +16,6 @@ npm-debug.log*
 /apps/mobile/android
 apps/mobile/.env
 package-lock.json
+
+apps/assistant/rag/index/
+apps/assistant/.env
