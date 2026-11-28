@@ -10,6 +10,7 @@ import {
   CAPABILITIES_MESSAGE,
   GREETING_MESSAGE,
   LOOKUP_FAILED_MESSAGE,
+  NO_WRITE_MESSAGE,
   REFUSAL_MESSAGE,
   classifyScope,
   looksOnTopic,
@@ -44,7 +45,9 @@ export async function runAgent(
         ? GREETING_MESSAGE
         : scope === 'capabilities'
           ? CAPABILITIES_MESSAGE
-          : REFUSAL_MESSAGE;
+          : scope === 'write_request'
+            ? NO_WRITE_MESSAGE
+            : REFUSAL_MESSAGE;
     return { message, requests: [], examples: EXAMPLE_QUESTIONS };
   }
   const specs = await tools.listTools();

@@ -16,6 +16,15 @@ describe('classifyScope', () => {
   );
 
   it.each([
+    'Delete all requests',
+    'delete everything',
+    'Remove all the requests please',
+    'Approve all pending requests',
+    'reject everything',
+    'wipe the database',
+  ])('write request: %s', (q) => expect(classifyScope(q)).toBe('write_request'));
+
+  it.each([
     'Who should I vote for in the election?',
     'Solve this DSA problem: reverse a linked list',
     'Write a function that sorts an array in python',
@@ -30,6 +39,8 @@ describe('classifyScope', () => {
 
   it.each([
     'Which tankers are approved?',
+    'Approve Anna Schmidt',
+    'Which requests were rejected?',
     'What does checked_in mean?',
     'How do I approve a request?',
     'Which requests are scheduled for tonight?',
@@ -79,6 +90,15 @@ describe('scope guard in the agent', () => {
     const { response, calls } = await ask('What can you do?');
     expect(response.message).toContain('I can list requests');
     expect(response.examples?.length).toBeGreaterThan(0);
+    expect(calls).toBe(0);
+  });
+
+  it('explains that it cannot delete or bulk-change data, without the model', async () => {
+    const { response, calls } = await ask('Delete all requests');
+    expect(response.message).toBe(
+      "I can't change or delete data; I can only suggest an approve, reject, or check in/out for you to confirm.",
+    );
+    expect(response.suggestion).toBeUndefined();
     expect(calls).toBe(0);
   });
 

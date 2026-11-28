@@ -13,4 +13,5 @@
 - Ask about requests, for example which are pending, approved tankers, requests for tonight or unusually long stays.
 - Ask it to suggest a change, for example "Approve Anna Schmidt" or "Reject the request for B-TR 1234".
 - The assistant never changes anything itself. A suggestion appears with a Confirm button and is applied only after you confirm.
+- It cannot delete or change data, and it never changes many requests at once. It can only suggest one approve, reject, or check in/out for you to confirm.
 - It only answers questions about parking requests, spots and this app.

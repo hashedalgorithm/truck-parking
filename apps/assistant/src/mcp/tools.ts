@@ -2,6 +2,8 @@ import {
   canTransition,
   getAllowedTransitions,
   type AssistantSuggestion,
+  type ParkingRequest,
+  type ParkingRequestStatus,
 } from '@truck-parking/shared';
 import { z } from 'zod';
 import type { ApiClient } from '../api/client';
@@ -55,6 +57,23 @@ async function findRequest(api: ApiClient, reference: string) {
   );
   return matches.length === 1 ? matches[0] : undefined;
 }
+
+const ACTION_LABELS: Record<ParkingRequestStatus, string> = {
+  pending: 'Reset',
+  approved: 'Approve',
+  rejected: 'Reject',
+  checked_in: 'Check in',
+  checked_out: 'Check out',
+};
+
+const reasonFor = (
+  status: ParkingRequestStatus,
+  request: ParkingRequest,
+  spotLabel: string | undefined,
+) =>
+  `${ACTION_LABELS[status]} request for ${request.driverName} (${request.licensePlate})${
+    spotLabel ? ` and assign spot ${spotLabel}` : ''
+  }`;
 
 const humanize = (status: string) => status.replace(/_/g, ' ');
 
@@ -129,9 +148,9 @@ export function createToolDefinitions(deps: ToolDeps): ToolDefinition[] {
         requestId: z.string().min(1),
         status: statusArg,
         parkingSpotId: optionalText,
-        reason: z.string().min(1).max(300),
+        reason: optionalText,
       },
-      async ({ requestId, status, parkingSpotId, reason }) => {
+      async ({ requestId, status, parkingSpotId }) => {
         const request = await findRequest(api, requestId);
         if (!request) return { valid: false, problem: 'Parking request not found' };
         const invalid = (problem: string) => ({
@@ -148,6 +167,7 @@ export function createToolDefinitions(deps: ToolDeps): ToolDefinition[] {
           );
         }
         let spotId = parkingSpotId;
+        let spotLabel: string | undefined;
         if (status === 'approved') {
           const spots = await api.getSpots({
             from: request.requestedFrom,
@@ -165,12 +185,13 @@ export function createToolDefinitions(deps: ToolDeps): ToolDefinition[] {
             return invalid(`Spot ${spot.label} is already reserved for part of this time window`);
           }
           spotId = spot.id;
+          spotLabel = spot.label;
         }
         const proposal: AssistantSuggestion = {
           requestId: request.id,
           status,
           ...(status === 'approved' && spotId && { parkingSpotId: spotId }),
-          reason,
+          reason: reasonFor(status, request, spotLabel),
         };
         return { valid: true, currentStatus: request.status, proposal, request };
       },

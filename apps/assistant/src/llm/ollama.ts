@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { extractTextToolCalls } from './text-tool-calls';
-import type { Config } from '../config';
+import { DEFAULT_OLLAMA_MODEL, type Config } from '../config';
 import {
   LlmResponseError,
   LlmUnavailableError,
@@ -78,7 +78,7 @@ export function createOllamaProvider(
     ) {
       throw new LlmUnavailableError(
         `Model '${model}' does not support tools`,
-        `The model ${model} does not support tools. Pull a tool-capable model such as llama3.1:8b.`,
+        `The model ${model} does not support tools. Pull a tool-capable model such as ${DEFAULT_OLLAMA_MODEL}.`,
       );
     }
     if (!response.ok) throw new LlmResponseError(`Ollama returned ${response.status}`);

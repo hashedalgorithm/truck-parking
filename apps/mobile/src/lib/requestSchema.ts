@@ -19,15 +19,21 @@ export const createRequestSchema = z
     driverName: z
       .string()
       .trim()
-      .min(DRIVER_NAME_MIN_LENGTH, 'Enter the driver’s name (at least 2 characters).')
-      .max(DRIVER_NAME_MAX_LENGTH, 'Name can be at most 80 characters.')
+      .min(
+        DRIVER_NAME_MIN_LENGTH,
+        `Enter the driver’s name (at least ${DRIVER_NAME_MIN_LENGTH} characters).`,
+      )
+      .max(DRIVER_NAME_MAX_LENGTH, `Name can be at most ${DRIVER_NAME_MAX_LENGTH} characters.`)
       .regex(DRIVER_NAME_PATTERN, 'Use letters, spaces and . ’ - only.'),
     licensePlate: z
       .string()
       .trim()
       .toUpperCase()
-      .min(LICENSE_PLATE_MIN_LENGTH, 'Enter the licence plate (at least 2 characters).')
-      .max(LICENSE_PLATE_MAX_LENGTH, 'Plate can be at most 10 characters.')
+      .min(
+        LICENSE_PLATE_MIN_LENGTH,
+        `Enter the licence plate (at least ${LICENSE_PLATE_MIN_LENGTH} characters).`,
+      )
+      .max(LICENSE_PLATE_MAX_LENGTH, `Plate can be at most ${LICENSE_PLATE_MAX_LENGTH} characters.`)
       .regex(LICENSE_PLATE_PATTERN, 'Use letters, digits, spaces and hyphens only.'),
     truckType: z.enum(TRUCK_TYPES, { error: 'Choose a truck type.' }),
     requestedFrom: isoDateTime.refine(

@@ -1,5 +1,9 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { TRUCK_TYPES } from '@truck-parking/shared';
+import {
+  DRIVER_NAME_MAX_LENGTH,
+  LICENSE_PLATE_MAX_LENGTH,
+  TRUCK_TYPES,
+} from '@truck-parking/shared';
 import { Controller, useForm } from 'react-hook-form';
 import { StyleSheet, Text, View } from 'react-native';
 import { useCreateRequest } from '@/api/queries';
@@ -92,7 +96,7 @@ export function CreateRequestDrawer({ onClose, onCreated }: CreateRequestDrawerP
             error={fieldState.error?.message}
             label="Driver name"
             placeholder="e.g. Jan de Vries"
-            maxLength={80}
+            maxLength={DRIVER_NAME_MAX_LENGTH}
             onBlur={field.onBlur}
             onChangeText={field.onChange}
             value={field.value}
@@ -108,7 +112,7 @@ export function CreateRequestDrawer({ onClose, onCreated }: CreateRequestDrawerP
             error={fieldState.error?.message}
             label="Licence plate"
             placeholder="e.g. NL-81-XB"
-            maxLength={10}
+            maxLength={LICENSE_PLATE_MAX_LENGTH}
             onBlur={field.onBlur}
             onChangeText={field.onChange}
             value={field.value}

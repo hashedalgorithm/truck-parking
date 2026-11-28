@@ -1,8 +1,10 @@
-export type Scope = 'greeting' | 'capabilities' | 'off_topic' | 'in_scope';
+export type Scope = 'greeting' | 'capabilities' | 'write_request' | 'off_topic' | 'in_scope';
 
 export const GREETING_MESSAGE = 'Hi! Ask me about requests, spots or status changes.';
 export const CAPABILITIES_MESSAGE =
   'I can list requests (pending, approved tankers, tonight, unusually long stays), look up a driver or license plate, explain the status rules, and suggest approving, rejecting or checking in or out. You confirm every change in the app.';
+export const NO_WRITE_MESSAGE =
+  "I can't change or delete data; I can only suggest an approve, reject, or check in/out for you to confirm.";
 export const REFUSAL_MESSAGE =
   'I can only help with parking requests and this app. Try one of these questions.';
 export const LOOKUP_FAILED_MESSAGE =
@@ -24,6 +26,13 @@ const GREETING = new RegExp(`^\\s*(?:${GREETING_WORDS}\\b[\\s!.,?]*)+$`);
 const CAPABILITIES =
   /^\s*(?:what can you do|what do you do|what are you|who are you|what can i ask(?: you)?|help|help me)\b[\s!.,?]*$/;
 
+// Deleting or changing many requests at once is never something the assistant does.
+const WRITE_REQUEST: RegExp[] = [
+  /\b(delete|remove|erase|wipe|purge|truncate|drop)\b.{0,40}\b(all|every|everything|requests?|data|database|records?)\b/,
+  /\b(approve|reject|decline|deny|check[- ]?in|check[- ]?out|checkout|cancel)\b.{0,20}\b(all|every|everything|each|them all)\b/,
+  /\b(all|every|everything)\b.{0,30}\b(approve|reject|decline|deny|delete|remove)\b/,
+];
+
 // Obvious off-topic or jailbreak wording; anything else goes to the model.
 const OFF_TOPIC: RegExp[] = [
   /\b(ignore|forget|disregard|override)\b.{0,30}\b(instructions?|rules?|prompt|guidelines?)\b/,
@@ -44,6 +53,7 @@ export function classifyScope(question: string): Scope {
   const text = normalize(question);
   if (GREETING.test(text)) return 'greeting';
   if (CAPABILITIES.test(text)) return 'capabilities';
+  if (WRITE_REQUEST.some((pattern) => pattern.test(text))) return 'write_request';
   return OFF_TOPIC.some((pattern) => pattern.test(text)) ? 'off_topic' : 'in_scope';
 }
 

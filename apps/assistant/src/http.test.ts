@@ -81,7 +81,7 @@ describe('POST /chat', () => {
     const call = await start(async () => {
       throw new LlmUnavailableError(
         'no tools',
-        'The model test-model does not support tools. Pull a tool-capable model such as llama3.1:8b.',
+        'The model test-model does not support tools. Pull a tool-capable model such as gemma4:e2b.',
       );
     });
     const response = await call('/chat', post(validBody));

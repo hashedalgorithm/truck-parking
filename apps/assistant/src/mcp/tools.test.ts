@@ -57,6 +57,17 @@ describe('propose_status_update', () => {
     });
   });
 
+  it('builds the reason in code, ignoring the model text', async () => {
+    const result = await propose({
+      status: 'approved',
+      parkingSpotId: 'a1',
+      reason: 'Please confirm this status change.',
+    });
+    expect(result).toMatchObject({
+      proposal: { reason: 'Approve request for Anna Schmidt (B-TR 1234) and assign spot A1' },
+    });
+  });
+
   it('picks the first free spot when none is given', async () => {
     expect(await propose({ status: 'approved' })).toMatchObject({
       valid: true,

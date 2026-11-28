@@ -1,8 +1,10 @@
 import { z } from 'zod';
 
+export const DEFAULT_OLLAMA_MODEL = 'gemma4:e2b';
+
 const configSchema = z.object({
   OLLAMA_BASE_URL: z.url().default('http://localhost:11434'),
-  OLLAMA_MODEL: z.string().min(1).default('gemma4:e2b'),
+  OLLAMA_MODEL: z.string().min(1).default(DEFAULT_OLLAMA_MODEL),
   OLLAMA_THINK: z
     .enum(['true', 'false'])
     .default('false')

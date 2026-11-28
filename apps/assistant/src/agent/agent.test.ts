@@ -111,7 +111,7 @@ describe('agent loop', () => {
     expect(response.suggestion).toEqual({
       requestId: 'r2',
       status: 'checked_in',
-      reason: 'Driver arrived',
+      reason: 'Check in request for Anna Schmidt (B-TR 1234)',
     });
   });
 

@@ -81,6 +81,10 @@ Types live in `@truck-parking/shared` (`AssistantChatRequest`, `AssistantChatRes
 
 `.mcp.json` registers the stdio server for MCP clients that read it. It runs `dist/src/mcp/stdio.js` relative to this folder, so run `npm run build` first and start the client with `apps/assistant` as the working directory. Or: `npm run assistant:mcp` from the repo root. The server needs the REST API running for the data tools.
 
+## Scope guard
+
+The assistant only answers about parking requests, spots, statuses and this app. Obvious off-topic questions and jailbreaks ("ignore your instructions"), greetings, "what can you do?" and delete or bulk-change asks are handled in code before the model runs: a fixed short reply plus example questions, no tool calls. Those replies are text only; no data is ever canned. Answers without tool evidence are replaced by a refusal or "couldn't look that up". Proposal reasons are built in code from the request, not taken from the model.
+
 ## Known limits (gemma4:e2b)
 
 Checked live against the API: list, tonight, unusual, rules, approve/reject suggestions (also by plate or name), negation and off-topic questions work in about 3-5 s each (13 s for rule questions). The model is small and not deterministic: it occasionally fails to call a tool or phrases the answer oddly ("The operator has to confirm ..."), and multi-step requests can need a rephrase. Guards in code limit the damage: the response lists only requests from tool results, a proposal is dropped unless the operator's message asked for that exact action (and was not negated), and nothing is ever written.
