@@ -31,7 +31,7 @@ export function OptionList({ options, selectedId, onSelect }: OptionListProps) {
             onPress={() => onSelect(id)}
             style={(state) => [
               styles.row,
-              interaction(state, disabled),
+              interaction(state, disabled, true),
               selected && styles.selected,
               disabled && styles.disabled,
             ]}

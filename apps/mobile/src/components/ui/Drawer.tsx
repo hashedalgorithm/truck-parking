@@ -64,6 +64,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
   },
   title: { ...typography.heading, color: colors.text },
-  scroll: { flexShrink: 1 },
-  body: { gap: spacing.lg },
+  scroll: { flexShrink: 1, marginHorizontal: -spacing.xs },
+  body: { gap: spacing.lg, padding: spacing.xs },
 });

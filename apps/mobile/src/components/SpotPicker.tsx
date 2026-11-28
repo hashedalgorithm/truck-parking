@@ -70,7 +70,7 @@ const toOptions = (spots: ParkingSpot[]): Option[] =>
 const styles = StyleSheet.create({
   container: { gap: spacing.sm },
   zonesWrap: { flexDirection: 'row', flexWrap: 'wrap' },
-  zones: { gap: spacing.sm, paddingVertical: spacing.sm },
+  zones: { gap: spacing.sm, padding: spacing.sm },
   status: { alignItems: 'center', gap: spacing.md, paddingVertical: spacing.lg },
   hint: { ...typography.body, color: colors.text2, paddingVertical: spacing.lg },
   error: { ...typography.caption, color: colors.danger },

@@ -6,6 +6,7 @@ type PressableState = PressableStateCallbackType & { focused?: boolean };
 export const interaction = (
   { pressed, hovered, focused }: PressableState,
   disabled = false,
+  inset = false,
 ): ViewStyle =>
   disabled
     ? {}
@@ -16,6 +17,6 @@ export const interaction = (
           outlineStyle: 'solid',
           outlineWidth: 2,
           outlineColor: colors.primary,
-          outlineOffset: 2,
+          outlineOffset: inset ? -2 : 2,
         }),
       };
