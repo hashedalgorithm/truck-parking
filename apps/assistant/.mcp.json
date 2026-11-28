@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "truck-parking": {
+      "command": "node",
+      "args": ["--env-file-if-exists=.env", "dist/src/mcp/stdio.js"]
+    }
+  }
+}
