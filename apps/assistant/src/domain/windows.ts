@@ -39,7 +39,7 @@ export function findUnusualRequests(
   requests: ParkingRequest[],
   options: { minHours: number; medianFactor?: number },
 ): UnusualRequest[] {
-  const medianFactor = options.medianFactor ?? 3;
+  const medianFactor = options.medianFactor ?? 2;
   const durations = requests.map(durationHours).sort((a, b) => a - b);
   const median = durations.length ? (durations[Math.floor((durations.length - 1) / 2)] ?? 0) : 0;
   return requests.flatMap((request) => {

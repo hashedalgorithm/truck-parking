@@ -45,6 +45,7 @@ export async function runAgent(
     return {
       message: output.message,
       requests: evidence.requestsById(output.requestIds ?? []),
+      ...(output.examples?.length && { examples: output.examples }),
       ...(suggestion && { suggestion }),
     };
   };

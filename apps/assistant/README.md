@@ -5,15 +5,16 @@ Optional AI assistant, a separate service next to the API. It answers operator q
 ## How it works
 
 ```
-app -> POST /chat -> agent loop -> LlmProvider (Ollama)
+app -> POST /chat -> agent loop -> LlmProvider (Ollama or built-in rules)
                          |
                          +-> MCP client -> MCP server (read-only tools over the REST API, RAG search)
 ```
 
-- `src/llm`: `LlmProvider` type (`chat`, `embed`) and the Ollama implementation (`/api/chat` with tool calling, `/api/embed`). Provider is chosen in `src/llm/index.ts`.
+- `src/llm`: `LlmProvider` type (`chat`, `embed`, `status`), the Ollama implementation (`/api/chat` with tool calling, `/api/embed`), the deterministic rules provider (`rules/`, no model needed) and the router that picks between them.
+- Both providers run through the same agent loop, MCP tools and response builder, so the safety guarantees are identical.
 - `src/mcp`: MCP server exposing the tools below, an in-process MCP client for the agent, and a stdio entry for other MCP clients.
 - `src/agent`: tool loop with an iteration limit, skills and system prompt, output validation with one repair retry.
-- `src/rag`: chunker, embedding index builder and cosine retriever over `rag/data/*.md`.
+- `src/rag`: chunker, embedding index builder and cosine retriever over `rag/data/*.md`, plus a keyword retriever used when no embeddings are available.
 - `skills/`, `prompts/system.md`: instructions loaded into the system prompt.
 
 ### Tools
@@ -38,7 +39,21 @@ Knowledge docs are also exposed as MCP resources (`knowledge://<name>`).
 - Tool output is wrapped in `<tool_data>` and the system prompt treats it as untrusted data.
 - Malformed model output gets one repair retry, then a 502.
 
-## Setup
+## Providers
+
+`ASSISTANT_PROVIDER` selects the provider:
+
+| Value            | Behaviour                                                                                                     |
+| ---------------- | ------------------------------------------------------------------------------------------------------------- |
+| `auto` (default) | Ollama if it is reachable and the model is pulled, otherwise the rules provider (`fallback: true` in replies) |
+| `ollama`         | Ollama only; 503 with a readable message when unavailable                                                     |
+| `rules`          | Rules provider only                                                                                           |
+
+The rules provider needs no model. It understands: pending/approved/rejected/checked in/checked out requests, truck types, driver name or plate, tonight (18:00-06:00 local), unusually long stays (24 h or more, or over twice the median), rule questions (keyword search over `rag/data`), and `approve|reject|check in|check out <driver, plate or id>` suggestions. Suggestions go through `propose_status_update` only, so nothing is ever written. Unknown questions get a reply with example prompts (`examples`).
+
+## Setup (Ollama is optional)
+
+The service works out of the box in `auto` mode with the rules provider. To use a model:
 
 Requires Node 22.9 or newer (`--env-file-if-exists`).
 
@@ -48,7 +63,7 @@ Requires Node 22.9 or newer (`--env-file-if-exists`).
 4. Start the API (`npm run dev:api`), then build the knowledge index: `npm run assistant:index`.
 5. `npm run dev:assistant` serves http://127.0.0.1:8787.
 
-Without Ollama the service still starts: `GET /health` reports `ollama: "down"` and `POST /chat` answers 503 with a readable message. Without an index, `search_knowledge` says the index is not built.
+Without Ollama the service still starts and, in `auto` mode, answers with the rules provider: `GET /health` reports `ollama: "down"`, `provider: "rules"` and `fallback: true`. In `ollama` mode `POST /chat` answers 503 with a readable message. Without an index the vector search is off and the keyword search is used.
 
 ### Configuration
 
@@ -62,15 +77,16 @@ Without Ollama the service still starts: `GET /health` reports `ollama: "down"` 
 | `ALLOWED_ORIGINS`                  | `http://localhost:8081` (comma separated) |
 | `LLM_TIMEOUT_MS`, `API_TIMEOUT_MS` | `60000`, `10000`                          |
 | `MAX_AGENT_ITERATIONS`             | `6`                                       |
-| `UNUSUAL_MIN_HOURS`                | `48`                                      |
+| `ASSISTANT_PROVIDER`               | `auto`                                    |
+| `UNUSUAL_MIN_HOURS`                | `24`                                      |
 | `RAG_TOP_K`                        | `3`                                       |
 
 ## HTTP contract
 
 Types live in `@truck-parking/shared` (`AssistantChatRequest`, `AssistantChatResponse`, `AssistantSuggestion`, `AssistantHealth`).
 
-- `POST /chat` with `{ messages: { role: 'user' | 'assistant'; content: string }[] }` (1-20 messages, 1000 characters each, last from the user) returns `{ message, requests, suggestion? }`.
-- `GET /health` returns `{ status, ollama, model, modelAvailable, apiReachable }`; `modelAvailable` is false when the configured model is not pulled.
+- `POST /chat` with `{ messages: { role: 'user' | 'assistant'; content: string }[] }` (1-20 messages, 1000 characters each, last from the user) returns `{ message, requests, suggestion?, examples?, provider?, fallback? }`.
+- `GET /health` returns `{ status, ollama, model, modelAvailable, apiReachable, provider, fallback }`; `modelAvailable` is false when the configured model is not pulled and `fallback` is true when the rules provider answers because Ollama is unavailable.
 - `messages` are supplied by the client, so `assistant` entries in the history are untrusted input; they are bounded (20 messages, 1000 characters each) and the assistant has no write tool, so they cannot cause changes.
 - `LLM_TIMEOUT_MS` applies to each model call and one chat can make several (up to `MAX_AGENT_ITERATIONS`). Clients should use a long timeout for `/chat` (for example 120 s) and show a loading state.
 - A model without tool support or one that is not pulled gives 503 with a message naming the model.

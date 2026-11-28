@@ -1,3 +1,4 @@
+import type { AssistantHealth } from '@truck-parking/shared';
 import type { Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -8,19 +9,21 @@ import { LlmUnavailableError } from './llm/types';
 import { request } from './test-support';
 
 let server: Server | undefined;
-let statusCalls = 0;
 
-async function start(chat: Assistant['chat'], ollamaUp = true, modelPresent = ollamaUp) {
+const okHealth: AssistantHealth = {
+  status: 'ok',
+  ollama: 'down',
+  model: 'test-model',
+  apiReachable: true,
+  provider: 'rules',
+  fallback: true,
+};
+
+async function start(chat: Assistant['chat'], health: AssistantHealth = okHealth) {
   server = createHttpServer({
     config: { allowedOrigins: ['http://localhost:8081'] },
-    llm: {
-      model: 'test-model',
-      status: async () => {
-        statusCalls += 1;
-        return { available: ollamaUp, modelPresent };
-      },
-    },
-    api: { isReachable: async () => true },
+    model: 'test-model',
+    health: async () => health,
     assistant: { chat },
   });
   await new Promise<void>((resolve) => server?.listen(0, '127.0.0.1', resolve));
@@ -37,7 +40,6 @@ const post = (body: unknown) => ({
 const validBody = { messages: [{ role: 'user', content: 'Which requests are pending?' }] };
 
 afterEach(() => {
-  statusCalls = 0;
   server?.close();
   server = undefined;
 });
@@ -114,31 +116,9 @@ describe('POST /chat', () => {
 });
 
 describe('GET /health and CORS', () => {
-  it('reports Ollama and API status', async () => {
-    const call = await start(async () => ({ message: 'x', requests: [] }), false);
-    const response = await call('/health');
-    expect(await response.json()).toEqual({
-      status: 'degraded',
-      ollama: 'down',
-      model: 'test-model',
-      modelAvailable: false,
-      apiReachable: true,
-    });
-  });
-
-  it('queries the model status once per health check', async () => {
+  it('returns the reported health', async () => {
     const call = await start(async () => ({ message: 'x', requests: [] }));
-    await call('/health');
-    expect(statusCalls).toBe(1);
-  });
-
-  it('reports a missing model while Ollama is up', async () => {
-    const call = await start(async () => ({ message: 'x', requests: [] }), true, false);
-    expect(await (await call('/health')).json()).toMatchObject({
-      status: 'degraded',
-      ollama: 'up',
-      modelAvailable: false,
-    });
+    expect(await (await call('/health')).json()).toEqual(okHealth);
   });
 
   it('answers preflight for an allowed origin only', async () => {

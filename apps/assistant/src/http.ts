@@ -1,16 +1,16 @@
 import type { ApiError, AssistantChatRequest, AssistantHealth } from '@truck-parking/shared';
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import { z } from 'zod';
-import { ApiUnavailableError, type ApiClient } from './api/client';
+import { ApiUnavailableError } from './api/client';
 import { AgentOutputError } from './agent/errors';
 import type { Assistant } from './assistant';
 import type { Config } from './config';
-import { LlmResponseError, LlmUnavailableError, type LlmProvider } from './llm/types';
+import { LlmResponseError, LlmUnavailableError } from './llm/types';
 
 export type HttpDeps = {
   config: Pick<Config, 'allowedOrigins'>;
-  llm: Pick<LlmProvider, 'model' | 'status'>;
-  api: Pick<ApiClient, 'isReachable'>;
+  model: string;
+  health: () => Promise<AssistantHealth>;
   assistant: Assistant;
   log?: (message: string, error: unknown) => void;
 };
@@ -112,17 +112,7 @@ export function createHttpServer(deps: HttpDeps): Server {
   async function route(request: IncomingMessage, response: ServerResponse): Promise<void> {
     const path = new URL(request.url ?? '/', 'http://localhost').pathname;
     if (request.method === 'GET' && path === '/health') {
-      const [{ available: ollama, modelPresent: modelAvailable }, apiReachable] = await Promise.all(
-        [deps.llm.status(), deps.api.isReachable()],
-      );
-      const health: AssistantHealth & { modelAvailable: boolean } = {
-        status: ollama && modelAvailable && apiReachable ? 'ok' : 'degraded',
-        ollama: ollama ? 'up' : 'down',
-        model: deps.llm.model,
-        modelAvailable,
-        apiReachable,
-      };
-      send(response, 200, health);
+      send(response, 200, await deps.health());
       return;
     }
     if (request.method === 'POST' && path === '/chat') {
@@ -149,7 +139,7 @@ export function createHttpServer(deps: HttpDeps): Server {
       return;
     }
     route(request, response).catch((error: unknown) => {
-      const httpError = toHttpError(error, deps.llm.model);
+      const httpError = toHttpError(error, deps.model);
       if (httpError.status === 500) deps.log?.('Assistant request failed', error);
       send(response, httpError.status, httpError.body);
     });

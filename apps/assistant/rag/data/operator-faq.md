@@ -10,7 +10,7 @@ Rejected and checked-out requests are final and cannot change status.
 
 ## What counts as an unusually long request?
 
-A stay of 48 hours or more, or much longer than the typical stay of the other requests.
+A stay of 24 hours or more, or more than twice the median stay of all requests.
 
 ## What does tonight mean?
 

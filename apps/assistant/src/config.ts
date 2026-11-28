@@ -11,7 +11,8 @@ const configSchema = z.object({
   LLM_TIMEOUT_MS: z.coerce.number().int().positive().default(60_000),
   API_TIMEOUT_MS: z.coerce.number().int().positive().default(10_000),
   MAX_AGENT_ITERATIONS: z.coerce.number().int().min(1).max(12).default(6),
-  UNUSUAL_MIN_HOURS: z.coerce.number().positive().default(48),
+  UNUSUAL_MIN_HOURS: z.coerce.number().positive().default(24),
+  ASSISTANT_PROVIDER: z.enum(['auto', 'ollama', 'rules']).default('auto'),
   RAG_TOP_K: z.coerce.number().int().min(1).max(10).default(3),
 });
 
