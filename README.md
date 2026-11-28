@@ -7,6 +7,7 @@ A small full-stack app for managing truck parking requests: an Azure Functions A
 - API: create, list, read, update status, delete; app: list, detail, status updates, spot selection.
 - Validated status lifecycle; the app shows only the allowed actions and confirms final states.
 - Spot availability computed per time window; approval reserves the spot.
+- Optional AI parking assistant (separate service, needs local Ollama): ask questions about requests and get status suggestions the operator confirms.
 - List with status filter, pull to refresh (Refresh button on wide web), loading, empty and error states; list and detail side by side on wide web.
 
 ## Layout
@@ -14,6 +15,7 @@ A small full-stack app for managing truck parking requests: an Azure Functions A
 ```
 apps/api          Azure Functions (Node 22, v4 model), zod, Vitest
 apps/mobile       Expo + expo-router, React Query (iOS, Android, web)
+apps/assistant    Optional AI assistant service (Ollama, MCP, RAG), Vitest
 packages/shared   @truck-parking/shared: types, error codes, status transition table
 ```
 
@@ -24,6 +26,7 @@ One npm-workspaces monorepo so the API and the app share a single contract. Shar
 - Node.js 22 (`.nvmrc`, `nvm use`), npm 10+ (`engine-strict` in `.npmrc`).
 - Azure Functions Core Tools v4 comes with `npm install` (large download). If it was interrupted and `func` is missing: `npm rebuild azure-functions-core-tools`, or install it manually.
 - No Azure account or storage emulator needed.
+- Assistant only: [Ollama](https://ollama.com) and Node 22.9+.
 - Mobile: Expo Go or a simulator (Xcode for iOS, Android Studio for Android).
 
 ```
@@ -32,6 +35,14 @@ cp apps/api/local.settings.sample.json apps/api/local.settings.json   # Windows:
 npm run dev:api        # http://localhost:7071/api
 npm run dev:mobile     # Expo dev server; press i for the iOS simulator
 npm run dev:web        # web at http://localhost:8081
+```
+
+Optional assistant (details in [apps/assistant/README.md](apps/assistant/README.md)):
+
+```
+ollama pull llama3.1:8b && ollama pull nomic-embed-text
+npm run assistant:index   # build the knowledge index (API not required)
+npm run dev:assistant     # http://127.0.0.1:8787; the app reads EXPO_PUBLIC_ASSISTANT_URL
 ```
 
 - `EXPO_PUBLIC_API_URL` and `EXPO_PUBLIC_ASSISTANT_URL` (see `apps/mobile/.env.example`) are the only app settings; the app works without the assistant service. `localhost` works on the iOS simulator and web; Android emulator: `10.0.2.2`, device: LAN IP.
@@ -109,18 +120,23 @@ routes -> withErrorHandling -> services -> domain (pure) + repositories
 - No offline mock in the app; it always talks to the API.
 - Unknown routes get the Functions host's plain 404 without a JSON body.
 
+## AI assistant
+
+`apps/assistant` is a separate service ([README](apps/assistant/README.md)). The app sends the chat to `POST /chat` and the service runs an agent loop against a local Ollama model:
+
+- It reads data through MCP tools over our REST API (list and get requests, spots, tonight, unusually long stays), plus RAG search over `rag/data` and markdown skills. The Ollama provider sits behind an `LlmProvider` type.
+- There is no write tool. `propose_status_update` only validates a change with the shared transition rules and returns a proposal. The app applies it through the existing status mutation after the user presses Confirm.
+- Responses are built by code: requests come from validated tool results and a suggestion is dropped unless it came from `propose_status_update` and is still valid.
+- If Ollama or the model is missing, `POST /chat` returns 503 with a readable message; unusable model output (after one repair retry) returns 502. `GET /health` reports Ollama, the model and API reachability.
+
+**Not verified:** it has been tested only with a mocked LLM and API (67 assistant tests). It has not been run against a real Ollama model, so these are unverified: real tool-calling and JSON quality, the embedding and index build, latency, and the browser (CORS) integration with the app.
+
 ## Missing and next steps
 
-Instead of the AI assistant I prioritised correct validated status transitions, strict time-overlap spot reservations, and the two required screens on web and iOS.
-
-- **AI assistant (optional extension) is not built.** Planned approach:
-  - a deterministic query parser, or an LLM with structured output, turning questions into filters;
-  - read-only tools over the requests API; a suggested status change is only a proposal and needs explicit user confirmation;
-  - tests with mocked model responses and invalid-output cases.
-- Not done: auth, persistence, deployment and CI, e2e tests, an accessibility audit, Android testing.
-- Tests: `npm test` runs 126 API tests (11 files) and 3 shared tests. The mobile app has no automated tests.
-- Production concerns: CORS on the Function App, observability, pagination and filtering on the list endpoint, persisted reservations with transactional approval.
+- Not done: auth, persistence, deployment and CI, e2e tests, an accessibility audit, Android testing, and running the assistant against a real model.
+- Tests: `npm test` runs 126 API tests (11 files), 67 assistant tests (9 files) and 3 shared tests. The mobile app has no automated tests.
+- Production concerns: CORS on the Function App, observability, pagination and filtering on the list endpoint, persisted reservations with transactional approval, a hosted LLM or inference setup for the assistant.
 
 ## AI-assisted development
 
-Built with Claude Code using several role-separated agents (design in FigCraft, backend, frontend, a read-only reviewer and a dev-server operator) coordinated by one lead session. All code was reviewed by the author before submission.
+Built with Claude Code using several role-separated agents (design in FigCraft, backend, frontend, a read-only reviewer and a dev-server operator) coordinated by one lead session. All code was reviewed by the author before submission. The assistant feature itself uses a local LLM (Ollama) when run.
