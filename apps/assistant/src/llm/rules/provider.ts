@@ -14,6 +14,7 @@ import {
   suggestionAnswer,
   tonightAnswer,
   unusualAnswer,
+  VERBS,
   type Answer,
 } from './answers';
 import { parseIntent, type Intent } from './intent';
@@ -48,7 +49,7 @@ function suggestStep(
   question: string,
   results: ToolResult[],
 ): Step {
-  const verb = intent.status.replace(/_/g, ' ');
+  const verb = VERBS[intent.status];
   if (!done(results, 'list_requests')) return ask('list_requests');
   const requests = requestsOf(latest(results, 'list_requests'));
   if (!requests) return { answer: unreadable };

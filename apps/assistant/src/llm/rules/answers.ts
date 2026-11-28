@@ -4,6 +4,14 @@ import { EXAMPLE_PROMPTS } from './intent';
 export type Answer = { message: string; requestIds: string[]; examples?: string[] };
 
 const humanize = (value: string) => value.replace(/_/g, ' ');
+
+export const VERBS: Record<ParkingRequestStatus, string> = {
+  pending: 'reset',
+  approved: 'approve',
+  rejected: 'reject',
+  checked_in: 'check in',
+  checked_out: 'check out',
+};
 const MAX_LISTED = 5;
 
 const describe = (r: ParkingRequest) => `${r.driverName} (${r.licensePlate}, ${r.truckType})`;
@@ -86,7 +94,7 @@ export function suggestionAnswer(
 ): Answer {
   if (!outcome.valid) {
     return {
-      message: `I can't ${humanize(status)} that: ${outcome.problem ?? 'not possible'}.`,
+      message: `I can't ${VERBS[status]} that: ${outcome.problem ?? 'not possible'}.`,
       requestIds: [request.id],
     };
   }

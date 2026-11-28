@@ -144,6 +144,12 @@ describe('rules provider: suggestions', () => {
     expect((await ask('Approve B-TR 1234 in zone B')).suggestion?.parkingSpotId).toBe('b1');
   });
 
+  it('words the reason with the requested action', async () => {
+    expect((await ask('Approve Anna Schmidt')).suggestion?.reason).toBe(
+      'Operator asked to approve this request',
+    );
+  });
+
   it('suggests rejecting without a spot', async () => {
     const response = await ask('Reject the request for B-TR 1234');
     expect(response.suggestion).toEqual({
@@ -156,7 +162,9 @@ describe('rules provider: suggestions', () => {
   it('explains an invalid transition and suggests nothing', async () => {
     const response = await ask('Check in Anna Schmidt');
     expect(response.suggestion).toBeUndefined();
-    expect(response.message).toContain('Cannot change status from pending to checked in');
+    expect(response.message).toContain(
+      "I can't check in that: Cannot change status from pending to checked in",
+    );
     const closed = await ask('Approve Karl Schmidt');
     expect(closed.suggestion).toBeUndefined();
     expect(closed.message).toContain('closed');
