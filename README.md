@@ -133,14 +133,14 @@ routes -> withErrorHandling -> services -> domain (pure) + repositories
 - The rules provider is deterministic and needs no model: it answers pending, approved tankers, tonight, unusually long (24 h or more, or over twice the median), driver or plate lookups and rule questions ("tonight" uses the assistant server's local timezone), and turns `approve|reject|check in|check out <name, plate or id>` into proposals. Unknown questions get example prompts.
 - In `auto` mode a missing Ollama falls back to rules (`fallback: true`). With `ASSISTANT_PROVIDER=ollama` a missing model returns 503 with a readable message; unusable model output (after one repair retry) returns 502. `GET /health` reports the active provider, Ollama, the model and API reachability.
 
-**Verified:** the rules provider path end to end against the running API (the four example questions and suggestions through `POST /chat`, CORS preflight from `http://localhost:8081` with curl) and 112 assistant tests with a mocked API.
+**Verified:** the rules provider path end to end against the running API (the four example questions and suggestions through `POST /chat`, CORS preflight from `http://localhost:8081` with curl) and 115 assistant tests with a mocked API.
 
 **Not verified:** the Ollama path has never run against a real model: real tool-calling and JSON quality, the embedding and index build, and latency. The full browser integration of the app with the service is not verified either.
 
 ## Missing and next steps
 
 - Not done: auth, persistence, deployment and CI, e2e tests, an accessibility audit, Android testing, and running the assistant against a real Ollama model.
-- Tests: `npm test` runs 126 API tests (11 files), 112 assistant tests (13 files) and 3 shared tests. The mobile app has no automated tests.
+- Tests: `npm test` runs 126 API tests (11 files), 115 assistant tests (13 files) and 3 shared tests. The mobile app has no automated tests.
 - Production concerns: CORS on the Function App, observability, pagination and filtering on the list endpoint, persisted reservations with transactional approval, a hosted LLM or inference setup for the assistant beyond the rules fallback.
 
 ## AI-assisted development

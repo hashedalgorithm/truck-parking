@@ -192,6 +192,9 @@ describe('rules provider: negation and broad questions', () => {
     'Please do not reject B-TR 1234',
     'never check in Anna Schmidt',
     'do not approve anything yet',
+    'Don\u2019t approve Anna Schmidt',
+    'We cannot approve Anna Schmidt',
+    "You can't reject B-TR 1234",
   ])('does not propose anything for "%s"', async (question) => {
     const response = await ask(question);
     expect(response.suggestion).toBeUndefined();

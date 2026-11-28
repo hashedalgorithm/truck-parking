@@ -33,7 +33,7 @@ const TRUCKS: [RegExp, TruckType][] = [
 ];
 
 const NEGATED_ACTION =
-  /\b(?:do not|don't|dont|never|not)\b(?:\s+\w+){0,2}\s+(?:approve|reject|decline|deny|check[- ]?in|check[- ]?out|checkout)\b/;
+  /\b(?:do not|don't|dont|never|not|cannot|can't|cant)\b(?:\s+\w+){0,2}\s+(?:approve|reject|decline|deny|check[- ]?in|check[- ]?out|checkout)\b/;
 
 const REQUEST_NOUN = /\b(requests?|bookings?|reservations?|trucks?|drivers?)\b/;
 
@@ -41,7 +41,7 @@ const first = <T>(table: [RegExp, T][], text: string): T | undefined =>
   table.find(([pattern]) => pattern.test(text))?.[1];
 
 export function parseIntent(question: string): Intent {
-  const text = question.toLowerCase();
+  const text = question.toLowerCase().replace(/[\u2018\u2019\u02bc]/g, "'");
   const action = first(ACTIONS, text);
   if (action && NEGATED_ACTION.test(text)) return { kind: 'negated' };
   if (action) return { kind: 'suggest', status: action };
