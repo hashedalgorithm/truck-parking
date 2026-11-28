@@ -1,17 +1,17 @@
 import { isRecord } from '@/api/guards';
 
-const REQUEST_TIMEOUT_MS = 10_000;
-
-export type Service = { url: string; name: string };
+export type Service = { url: string; name: string; timeoutMs: number };
 
 export const API_SERVICE: Service = {
   url: process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:7071/api',
   name: 'the server',
+  timeoutMs: 10_000,
 };
 
 export const ASSISTANT_SERVICE: Service = {
   url: process.env.EXPO_PUBLIC_ASSISTANT_URL ?? 'http://localhost:8787',
   name: 'the assistant',
+  timeoutMs: 120_000,
 };
 
 export const withBaseUrl = (path: string, { url } = API_SERVICE) =>
@@ -34,7 +34,7 @@ export async function apiFetch(
   service = API_SERVICE,
 ): Promise<unknown> {
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  const timeout = setTimeout(() => controller.abort(), service.timeoutMs);
   let response: Response;
   try {
     response = await fetch(withBaseUrl(path, service), { ...init, signal: controller.signal });
