@@ -2,7 +2,7 @@ import { StyleSheet, View } from 'react-native';
 import { Button } from '@/components/ui/Button';
 import { spacing } from '@/constants/theme';
 import type { StatusActions } from '@/modules/detail/hooks/useStatusActions';
-import { actionFor } from '@/modules/detail/utils/actions';
+import { actionFor } from '@/lib/actions';
 import { ActionError } from '@/modules/detail/containers/ActionError';
 
 interface ActionButtonsProps {

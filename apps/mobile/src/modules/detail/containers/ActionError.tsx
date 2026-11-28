@@ -3,7 +3,7 @@ import { TriangleAlert } from 'lucide-react-native';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { interaction } from '@/components/ui/interaction';
 import { colors, radii, sizes, spacing, typography } from '@/constants/theme';
-import { actionFor } from '@/modules/detail/utils/actions';
+import { actionFor } from '@/lib/actions';
 
 interface ActionErrorProps {
   input: UpdateStatusInput;

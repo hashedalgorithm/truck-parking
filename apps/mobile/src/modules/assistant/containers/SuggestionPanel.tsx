@@ -19,7 +19,7 @@ import { useLayout } from '@/hooks/useLayout';
 import { formatDateTime } from '@/lib/format';
 import { SpotPicker } from '@/components/SpotPicker';
 import { useSpotSelection } from '@/hooks/useSpotSelection';
-import { actionFor } from '@/modules/detail/utils/actions';
+import { actionFor } from '@/lib/actions';
 import { confirmCopy } from '@/lib/confirm';
 
 interface SuggestionPanelProps {
