@@ -1,0 +1,119 @@
+import { z } from 'zod';
+import type { Config } from '../config';
+import {
+  LlmResponseError,
+  LlmUnavailableError,
+  type LlmMessage,
+  type LlmProvider,
+  type LlmReply,
+  type ToolSpec,
+} from './types';
+
+const chatResponseSchema = z.object({
+  message: z.object({
+    content: z.string().default(''),
+    tool_calls: z
+      .array(z.object({ function: z.object({ name: z.string(), arguments: z.unknown() }) }))
+      .optional(),
+  }),
+});
+
+const embedResponseSchema = z.object({ embeddings: z.array(z.array(z.number())) });
+
+const argumentsSchema = z.record(z.string(), z.unknown());
+
+function toWireMessage(message: LlmMessage) {
+  if (message.role === 'tool') {
+    return { role: 'tool', content: message.content, tool_name: message.toolName };
+  }
+  if (message.role === 'assistant' && message.toolCalls?.length) {
+    return {
+      role: 'assistant',
+      content: message.content,
+      tool_calls: message.toolCalls.map((c) => ({
+        function: { name: c.name, arguments: c.arguments },
+      })),
+    };
+  }
+  return { role: message.role, content: message.content };
+}
+
+export function createOllamaProvider(
+  config: Pick<
+    Config,
+    'OLLAMA_BASE_URL' | 'OLLAMA_MODEL' | 'OLLAMA_EMBED_MODEL' | 'LLM_TIMEOUT_MS'
+  >,
+  fetchImpl: typeof fetch = fetch,
+): LlmProvider {
+  const base = config.OLLAMA_BASE_URL.replace(/\/+$/, '');
+
+  async function post(path: string, body: unknown, model: string): Promise<unknown> {
+    let response: Response;
+    try {
+      response = await fetchImpl(`${base}${path}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+        signal: AbortSignal.timeout(config.LLM_TIMEOUT_MS),
+      });
+    } catch {
+      throw new LlmUnavailableError(`Ollama is not reachable at ${base}`);
+    }
+    if (response.status === 404) throw new LlmUnavailableError(`Model '${model}' is not pulled`);
+    if (!response.ok) throw new LlmResponseError(`Ollama returned ${response.status}`);
+    try {
+      return await response.json();
+    } catch {
+      throw new LlmResponseError('Ollama returned a non-JSON response');
+    }
+  }
+
+  return {
+    model: config.OLLAMA_MODEL,
+
+    async chat(messages, tools: ToolSpec[]): Promise<LlmReply> {
+      const raw = await post(
+        '/api/chat',
+        {
+          model: config.OLLAMA_MODEL,
+          stream: false,
+          messages: messages.map(toWireMessage),
+          tools: tools.map((t) => ({
+            type: 'function',
+            function: { name: t.name, description: t.description, parameters: t.parameters },
+          })),
+        },
+        config.OLLAMA_MODEL,
+      );
+      const parsed = chatResponseSchema.safeParse(raw);
+      if (!parsed.success) throw new LlmResponseError('Unexpected Ollama chat response');
+      const toolCalls = (parsed.data.message.tool_calls ?? []).flatMap((call) => {
+        const args = argumentsSchema.safeParse(call.function.arguments ?? {});
+        return args.success ? [{ name: call.function.name, arguments: args.data }] : [];
+      });
+      return { content: parsed.data.message.content, toolCalls };
+    },
+
+    async embed(texts) {
+      const raw = await post(
+        '/api/embed',
+        { model: config.OLLAMA_EMBED_MODEL, input: texts },
+        config.OLLAMA_EMBED_MODEL,
+      );
+      const parsed = embedResponseSchema.safeParse(raw);
+      if (!parsed.success || parsed.data.embeddings.length !== texts.length) {
+        throw new LlmResponseError('Unexpected Ollama embed response');
+      }
+      return parsed.data.embeddings;
+    },
+
+    async isAvailable() {
+      try {
+        const response = await fetchImpl(`${base}/api/tags`, { signal: AbortSignal.timeout(3000) });
+        return response.ok;
+      } catch {
+        return false;
+      }
+    },
+  };
+}
