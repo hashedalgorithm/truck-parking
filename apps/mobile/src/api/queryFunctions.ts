@@ -1,7 +1,18 @@
-import { apiFetch } from '@/api/api';
-import { isParkingRequest, isParkingRequestList, isParkingSpotList } from '@/api/guards';
+import { apiFetch, ASSISTANT_SERVICE } from '@/api/api';
+import {
+  isAssistantChatResponse,
+  isParkingRequest,
+  isParkingRequestList,
+  isParkingSpotList,
+} from '@/api/guards';
 import { toQueryString, type SpotQuery } from '@/api/spotQuery';
-import type { ParkingRequest, ParkingSpot, UpdateStatusInput } from '@truck-parking/shared';
+import type {
+  AssistantChatResponse,
+  AssistantMessage,
+  ParkingRequest,
+  ParkingSpot,
+  UpdateStatusInput,
+} from '@truck-parking/shared';
 
 function expect<T>(body: unknown, guard: (value: unknown) => value is T): T {
   if (!guard(body)) throw new Error('Unexpected response from the server');
@@ -30,4 +41,25 @@ export const updateRequestStatus = async (
       body: JSON.stringify(input),
     }),
     isParkingRequest,
+  );
+
+export const deleteRequest = async (id: string): Promise<void> => {
+  await apiFetch(`${requestPath(id)}/delete`, {
+    method: 'DELETE',
+    headers: { 'Content-Type': 'application/json' },
+  });
+};
+
+export const postChat = async (messages: AssistantMessage[]): Promise<AssistantChatResponse> =>
+  expect(
+    await apiFetch(
+      '/chat',
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ messages }),
+      },
+      ASSISTANT_SERVICE,
+    ),
+    isAssistantChatResponse,
   );

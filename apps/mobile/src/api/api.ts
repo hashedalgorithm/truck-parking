@@ -1,10 +1,21 @@
 import { isRecord } from '@/api/guards';
 
-const API_URL = process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:7071/api';
 const REQUEST_TIMEOUT_MS = 10_000;
 
-export const withBaseUrl = (path: string) =>
-  `${API_URL.replace(/\/+$/, '')}/${path.replace(/^\/+/, '')}`;
+export type Service = { url: string; name: string };
+
+export const API_SERVICE: Service = {
+  url: process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:7071/api',
+  name: 'the server',
+};
+
+export const ASSISTANT_SERVICE: Service = {
+  url: process.env.EXPO_PUBLIC_ASSISTANT_URL ?? 'http://localhost:8787',
+  name: 'the assistant',
+};
+
+export const withBaseUrl = (path: string, { url } = API_SERVICE) =>
+  `${url.replace(/\/+$/, '')}/${path.replace(/^\/+/, '')}`;
 
 async function readJson(response: Response): Promise<unknown> {
   try {
@@ -17,14 +28,18 @@ async function readJson(response: Response): Promise<unknown> {
 const messageOf = (body: unknown): string =>
   isRecord(body) && typeof body.message === 'string' ? body.message : 'Request failed';
 
-export async function apiFetch(path: string, init?: RequestInit): Promise<unknown> {
+export async function apiFetch(
+  path: string,
+  init?: RequestInit,
+  service = API_SERVICE,
+): Promise<unknown> {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
   let response: Response;
   try {
-    response = await fetch(withBaseUrl(path), { ...init, signal: controller.signal });
+    response = await fetch(withBaseUrl(path, service), { ...init, signal: controller.signal });
   } catch {
-    throw new Error('Couldn’t reach the server. Check your connection.');
+    throw new Error(`Couldn&apos;t reach ${service.name}. Check your connection and try again.`);
   } finally {
     clearTimeout(timeout);
   }

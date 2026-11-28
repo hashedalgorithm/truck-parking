@@ -1,6 +1,8 @@
 import {
   PARKING_REQUEST_STATUSES,
   TRUCK_TYPES,
+  type AssistantChatResponse,
+  type AssistantSuggestion,
   type ParkingRequest,
   type ParkingSpot,
 } from '@truck-parking/shared';
@@ -42,3 +44,16 @@ export const isParkingSpot = (value: unknown): value is ParkingSpot =>
 
 export const isParkingSpotList = (value: unknown): value is ParkingSpot[] =>
   Array.isArray(value) && value.every(isParkingSpot);
+
+const isSuggestion = (value: unknown): value is AssistantSuggestion =>
+  isRecord(value) &&
+  typeof value.requestId === 'string' &&
+  isOneOf(PARKING_REQUEST_STATUSES, value.status) &&
+  isOptionalString(value.parkingSpotId) &&
+  typeof value.reason === 'string';
+
+export const isAssistantChatResponse = (value: unknown): value is AssistantChatResponse =>
+  isRecord(value) &&
+  typeof value.message === 'string' &&
+  isParkingRequestList(value.requests) &&
+  (value.suggestion === undefined || isSuggestion(value.suggestion));

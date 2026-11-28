@@ -4,10 +4,16 @@ import {
   getParkingSpots,
   getRequest,
   getRequests,
+  postChat,
   updateRequestStatus,
 } from '@/api/queryFunctions';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { ParkingRequest, UpdateStatusInput } from '@truck-parking/shared';
+import type {
+  AssistantChatResponse,
+  AssistantMessage,
+  ParkingRequest,
+  UpdateStatusInput,
+} from '@truck-parking/shared';
 
 export const useGetRequests = () =>
   useQuery({ queryKey: requestKeys.list(), queryFn: getRequests });
@@ -55,3 +61,6 @@ export function useUpdateRequestStatus(id: string) {
     },
   });
 }
+
+export const useAssistantChat = () =>
+  useMutation<AssistantChatResponse, Error, AssistantMessage[]>({ mutationFn: postChat });
