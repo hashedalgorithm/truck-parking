@@ -11,15 +11,23 @@ export type AssistantSuggestion = {
   reason: string;
 };
 
+export type AssistantProviderName = 'ollama' | 'rules';
+
 export type AssistantChatResponse = {
   message: string;
   requests: ParkingRequest[];
   suggestion?: AssistantSuggestion;
+  examples?: string[];
+  provider?: AssistantProviderName;
+  fallback?: boolean;
 };
 
 export type AssistantHealth = {
   status: 'ok' | 'degraded';
   ollama: 'up' | 'down';
   model: string;
+  modelAvailable?: boolean;
   apiReachable: boolean;
+  provider?: AssistantProviderName;
+  fallback?: boolean;
 };
