@@ -23,10 +23,3 @@ export const REPAIR_PROMPT =
 
 export const NUDGE_PROMPT =
   'You answered without calling a tool. For any question about parking requests, spots, times or rules you must call a tool first: list_requests, requests_for_tonight, find_unusual_requests, list_parking_spots, get_request, propose_status_update or search_knowledge. Call the right tool now.';
-
-export const EXAMPLE_QUESTIONS = [
-  'Which requests are pending?',
-  'Show me all approved tankers',
-  'Which requests are scheduled for tonight?',
-  'Are there any unusually long requests?',
-];

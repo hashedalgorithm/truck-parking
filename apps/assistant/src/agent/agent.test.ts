@@ -45,7 +45,7 @@ async function setup(
     ragTopK: 3,
   });
   const tools = await connectToolClient(server);
-  const run = (question = 'q', maxIterations = 6) =>
+  const run = (question = 'Which requests are pending?', maxIterations = 6) =>
     runAgent([{ role: 'user', content: question }], {
       llm,
       tools,
@@ -196,17 +196,22 @@ describe('agent loop', () => {
     expect(llm.calls[1]?.at(-1)?.content).toContain('without calling a tool');
   });
 
-  it('accepts an answer without tools after one nudge (off-topic questions)', async () => {
-    const llm = scriptedLlm([
-      finalAnswer('I only help with parking.'),
-      finalAnswer('I only help with parking.'),
-    ]);
+  it('does not trust an on-topic answer without tool evidence', async () => {
+    const llm = scriptedLlm([finalAnswer('There are 5.'), finalAnswer('There are 5.')]);
     const { run } = await setup(llm);
     const response = await run();
-    expect(response.message).toBe('I only help with parking.');
+    expect(response.message).toContain("couldn't look that up");
     expect(response.requests).toEqual([]);
-    expect(response.examples).toContain('Which requests are pending?');
     expect(llm.calls).toHaveLength(2);
+  });
+
+  it('refuses an unrecognised off-topic question the model answered without tools', async () => {
+    const llm = scriptedLlm([finalAnswer('Quantum physics is the study of ...')]);
+    const { run } = await setup(llm);
+    const response = await run('Tell me about quantum physics');
+    expect(response.message).toContain('only help with parking requests');
+    expect(response.examples?.length).toBeGreaterThan(0);
+    expect(llm.calls).toHaveLength(1);
   });
 
   it('shows only the proposal target, not the lookup listing', async () => {

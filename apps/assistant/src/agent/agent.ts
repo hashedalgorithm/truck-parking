@@ -4,7 +4,16 @@ import type { ToolClient } from '../mcp/tool-client';
 import { AgentOutputError } from './errors';
 import { createEvidence } from './evidence';
 import { requestedStatuses } from './intent';
-import { EXAMPLE_QUESTIONS, NUDGE_PROMPT, REPAIR_PROMPT, extractAnswer } from './output';
+import { NUDGE_PROMPT, REPAIR_PROMPT, extractAnswer } from './output';
+import {
+  EXAMPLE_QUESTIONS,
+  CAPABILITIES_MESSAGE,
+  GREETING_MESSAGE,
+  LOOKUP_FAILED_MESSAGE,
+  REFUSAL_MESSAGE,
+  classifyScope,
+  looksOnTopic,
+} from './scope';
 
 export type AgentOptions = {
   llm: LlmProvider;
@@ -27,9 +36,20 @@ export async function runAgent(
   history: AssistantMessage[],
   { llm, tools, systemPrompt, maxIterations }: AgentOptions,
 ): Promise<AssistantChatResponse> {
+  const question = lastUserText(history);
+  const scope = classifyScope(question);
+  if (scope !== 'in_scope') {
+    const message =
+      scope === 'greeting'
+        ? GREETING_MESSAGE
+        : scope === 'capabilities'
+          ? CAPABILITIES_MESSAGE
+          : REFUSAL_MESSAGE;
+    return { message, requests: [], examples: EXAMPLE_QUESTIONS };
+  }
   const specs = await tools.listTools();
   const allowed = new Set(specs.map((s) => s.name));
-  const evidence = createEvidence(requestedStatuses(lastUserText(history)));
+  const evidence = createEvidence(requestedStatuses(question));
   let toolCallsMade = 0;
   let nudges = 0;
   const messages: LlmMessage[] = [{ role: 'system', content: systemPrompt }, ...history];
@@ -51,10 +71,14 @@ export async function runAgent(
     const message = extractAnswer(content);
     if (!message) return undefined;
     const suggestion = evidence.suggestion();
+    if (toolCallsMade === 0) {
+      // No tool evidence: the model answered from memory, so the answer is not trusted.
+      const fallback = looksOnTopic(question) ? LOOKUP_FAILED_MESSAGE : REFUSAL_MESSAGE;
+      return { message: fallback, requests: [], examples: EXAMPLE_QUESTIONS };
+    }
     return {
       message,
       requests: evidence.requests(),
-      ...(toolCallsMade === 0 && { examples: EXAMPLE_QUESTIONS }),
       ...(suggestion && { suggestion }),
     };
   };
@@ -75,7 +99,7 @@ export async function runAgent(
       continue;
     }
 
-    if (toolCallsMade === 0 && nudges < MAX_NUDGES) {
+    if (toolCallsMade === 0 && nudges < MAX_NUDGES && looksOnTopic(question)) {
       nudges += 1;
       messages.push({ role: 'assistant', content: reply.content });
       messages.push({ role: 'user', content: NUDGE_PROMPT });

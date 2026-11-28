@@ -18,6 +18,7 @@ describe('skills', () => {
   it('loads the shipped skills', async () => {
     const names = (await loadSkills(SKILLS_DIR)).map((s) => s.name);
     expect(names).toEqual([
+      'app-help',
       'operator-queries',
       'spot-reservation-rules',
       'status-workflow',
