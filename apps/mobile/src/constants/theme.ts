@@ -9,6 +9,7 @@ export const colors = {
   text3: '#8793A0',
   primary: '#1F5FBF',
   primaryBg: '#E8F0FC',
+  primaryBorder: '#A9C2EC',
   danger: '#C62828',
   dangerBg: '#FDE8E8',
   success: '#1E7B45',

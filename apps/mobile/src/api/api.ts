@@ -39,7 +39,7 @@ export async function apiFetch(
   try {
     response = await fetch(withBaseUrl(path, service), { ...init, signal: controller.signal });
   } catch {
-    throw new Error(`Couldn&apos;t reach ${service.name}. Check your connection and try again.`);
+    throw new Error(`Couldn’t reach ${service.name}. Check your connection and try again.`);
   } finally {
     clearTimeout(timeout);
   }
